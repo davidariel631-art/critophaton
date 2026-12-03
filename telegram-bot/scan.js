@@ -449,7 +449,7 @@ function lecturaDeLiquidez(candles, estructura, dirTesis, candles4h){
       liq4h, confluencia,
       texto: `💧 <b>LECTURA DE LIQUIDEZ</b>\n${lineas.join('\n')}\n\n📊 Estocástico: <b>${estadoStoch}</b>${k!=null?` (${k.toFixed(0)})`:''}\n\n🧠 <i>${interpretacion.join(' ') || 'Sin una lectura clara todavía: no hay niveles de liquidez suficientemente definidos cerca del precio.'}</i>`,
     };
-  }catch(e){ return null; }
+  }catch(e){ registrarFallo(`null#5`, e); return null; }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -602,6 +602,29 @@ function umbralWallet(marketCap){
 // y el problema era justamente entre corridas: el mismo mensaje 20 veces en 10 horas.
 // Guardándolas en state.json (que se commitea al repo) sí persisten.
 let _huellasEnviadas = new Map();
+
+// ═══ REGISTRO DE FALLOS SILENCIOSOS ═══
+// Antes había 44 bloques catch que se tragaban el error sin dejar rastro. Por eso las
+// wallets estuvieron rotas semanas sin que nadie lo notara: fallaban en silencio.
+// Ahora cada fallo se cuenta y se muestra al final de la corrida.
+const _fallos = [];
+function registrarFallo(donde, err){
+  _fallos.push({ donde, msg: err?.message || String(err), cuando: Date.now() });
+}
+function resumenFallos(){
+  if(!_fallos.length) return '  ✅ Sin errores silenciosos en esta corrida.';
+  // Se agrupan por mensaje: veinte fallos iguales son un problema, no veinte
+  const porMsg = {};
+  for(const f of _fallos){
+    const k = f.msg.slice(0, 60);
+    porMsg[k] = (porMsg[k] || 0) + 1;
+  }
+  const lineas = Object.entries(porMsg)
+    .sort((a,b) => b[1] - a[1])
+    .map(([m, n]) => `     ${n}× ${m}`);
+  return `  ⚠️ ${_fallos.length} error(es) silencioso(s):\n` + lineas.join('\n');
+}
+
 const VENTANA_ANTIREPETIDO = 6 * 3600 * 1000;   // 6 horas
 
 function cargarHuellas(state){
@@ -825,7 +848,7 @@ async function fetchPushSubscribers(){
     if(!res.ok) return [];
     const data = await res.json();
     return (data.documents||[]).map(d=>{
-      try{ return JSON.parse(d.fields.sub.stringValue); }catch(e){ return null; }
+      try{ return JSON.parse(d.fields.sub.stringValue); }catch(e){ registrarFallo(`null#6`, e); return null; }
     }).filter(Boolean);
   }catch(e){ console.error('Error trayendo suscripciones push:', e.message); return []; }
 }
@@ -953,7 +976,7 @@ function saveState(state){
     for(const [mes, datos] of Object.entries(porArchivar)){
       const ruta = `${dirHistorial}/${mes}.json`;
       let previo = { closedTrades:[], expiredTheses:[], shadowSignals:[], historialDrawdown:[] };
-      try{ if(fs.existsSync(ruta)) previo = JSON.parse(fs.readFileSync(ruta,'utf8')); }catch(e){}
+      try{ if(fs.existsSync(ruta)) previo = JSON.parse(fs.readFileSync(ruta,'utf8')); }catch(e){ registrarFallo(`silencioso#1`, e); }
       for(const clave of Object.keys(datos)){
         previo[clave] = (previo[clave]||[]).concat(datos[clave]);
       }
@@ -1232,7 +1255,7 @@ async function scanForTheses(state, candidates, capitalFlow, btcReference4h){
             confianza: result.confidence,
             precio: result.metrics.price,
             stop: setupSombra.stop, tp1: setupSombra.t1, tp2: setupSombra.t2,
-            marketPhase: (()=>{ try{ return detectMarketPhase(data.candles)?.fase ?? null; }catch(e){ return null; } })(),
+            marketPhase: (()=>{ try{ return detectMarketPhase(data.candles)?.fase ?? null; }catch(e){ registrarFallo(`null#7`, e); return null; } })(),
             detectadaEn: Date.now(),
             // Se evalúa sola más adelante, comparando contra el precio de ese momento
             evaluada: false, resultado: null,
@@ -2050,7 +2073,7 @@ async function confirmTheses(state, capitalFlow){
           // Contexto
           estocastico: result15.metrics?.lastStochK ?? null,
           rsi: result15.metrics?.lastRSI ?? null,
-          adx: (()=>{ try{ return adx(data15.candles); }catch(e){ return null; } })(),
+          adx: (()=>{ try{ return adx(data15.candles); }catch(e){ registrarFallo(`null#8`, e); return null; } })(),
           divergencia: result15.metrics?.divergencia?.tipo ?? null,
           triangulo: result15.metrics?.triangulo?.tipo ?? null,
           // Liquidez: si estaba a favor o en contra
@@ -2061,8 +2084,8 @@ async function confirmTheses(state, capitalFlow){
             const fuerte = a.toques > b.toques ? 'arriba' : b.toques > a.toques ? 'abajo' : 'pareja';
             if(fuerte==='pareja') return 'pareja';
             return (thesis.dir==='LONG' && fuerte==='arriba') || (thesis.dir==='SHORT' && fuerte==='abajo') ? 'a favor' : 'en contra';
-          }catch(e){ return null; } })(),
-          fuerzaVolumen: (()=>{ try{ const f = computeVolumeProbability(data15.candles,20); return f ? +f.probUp.toFixed(0) : null; }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#9`, e); return null; } })(),
+          fuerzaVolumen: (()=>{ try{ const f = computeVolumeProbability(data15.candles,20); return f ? +f.probUp.toFixed(0) : null; }catch(e){ registrarFallo(`null#10`, e); return null; } })(),
           // Caminos que confirmaron
           caminos: setupsActivos,
           // Cuánto tardó desde la detección
@@ -2090,41 +2113,41 @@ async function confirmTheses(state, capitalFlow){
           mfe: 0, mae: 0,
           // Señales estructurales que le dimos peso al score SIN medirlas. Registrarlas es la
           // única forma de saber después si aportan o si les dimos influencia por intuición.
-          ifvg: (()=>{ try{ const l = detectIFVG(data15.candles); return l?.length ? l[0].rolNuevo : null; }catch(e){ return null; } })(),
+          ifvg: (()=>{ try{ const l = detectIFVG(data15.candles); return l?.length ? l[0].rolNuevo : null; }catch(e){ registrarFallo(`null#11`, e); return null; } })(),
           imbalance: (()=>{ try{
             const fv = result15.structure?.fvgs || [];
             if(!fv.length) return null;
             const dentro = fv.find(g => entryPrice >= g.bottom*0.998 && entryPrice <= g.top*1.002);
             return dentro ? `dentro de imbalance ${dentro.type}` : `imbalance ${fv[0].type} cerca`;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#12`, e); return null; } })(),
           rupturaTriangulo: (()=>{ try{
             const tri = detectTrianguloCompresion(data15.candles);
             if(!tri) return null;
             const rup = analizarRupturaCompresion(data15.candles, tri);
             return rup ? `${tri.tipo}/${rup.sesgo}` : tri.tipo;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#13`, e); return null; } })(),
           // Qué dioses votaron a favor en el momento de entrar
           // Presión on-chain: se guarda como EVIDENCIA, no suma al score. Dentro de unas semanas
           // el Research Center va a poder decir si realmente predice algo.
           onChain: await (async()=>{ try{
             const oc = await fetchOnChainPressureCached(data15.contract, data15.network, thesis.dir);
             return oc ? { presion:oc.presion, direccion:oc.direccion, fuerza:oc.fuerza, acompana:oc.acompana } : null;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#14`, e); return null; } })(),
           apalancamiento: await (async()=>{ try{
             const r = await fetchRatiosApalancamiento(thesis.symbol, data15.marketCap, data15.vol24hSpot);
             return r ? { oiSobreMcap:r.oiSobreMcap, futSobreSpot:r.futSobreSpot,
                          lsGlobal:r.lsGlobal, lsGrandes:r.lsPosicionesTop,
                          divergencia: r.divergencia ? r.divergencia.grandes : null } : null;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#15`, e); return null; } })(),
           // Libro de órdenes y flujo real, para medir después si predicen algo
           libro: await (async()=>{ try{
             const l = await fetchLibroOrdenes(thesis.symbol, data15.source==='Bitunix'?'Bitunix':'Binance');
             return l ? { sesgo:l.sesgo, desbalance:l.desbalance, spreadPct:l.spreadPct, muros:l.muros.length } : null;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#16`, e); return null; } })(),
           flujoOrdenes: (()=>{ try{
             const f = calcularPresionFlujo(data15.candles, 24);
             return f ? { pctComprador:f.pctComprador, sesgo:f.sesgo, cambio:f.cambio } : null;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#17`, e); return null; } })(),
           // Wallet Intelligence: evidencia para medir después si predice algo
           wallets: await (async()=>{ try{
             const tr = await fetchTransferenciasTokenCached(data15.contract, data15.network, 24);
@@ -2136,17 +2159,17 @@ async function confirmTheses(state, capitalFlow){
             const ev = construirEvidenciaOnChain(a, thesis.dir);
             return ev ? { direccion:ev.direccion, confianza:ev.confianza, acompana:ev.acompana,
                           entradaUsd:ev.entradaUsd, salidaUsd:ev.salidaUsd, walletsNuevas:ev.walletsNuevas } : null;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#18`, e); return null; } })(),
           actividadAnomala: (()=>{ try{
             const a = detectActividadAnomala(data15.candles, { funding: data15.funding!=null?data15.funding*100:null });
             return a?.hayAlgo ? { nivel:a.nivel, puntaje:a.puntaje, tipos:a.señales.map(s=>s.tipo) } : null;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#19`, e); return null; } })(),
           diosesAFavor: (result15.committee||[]).filter(g=>g.vote===thesis.dir).map(g=>g.name.replace(/^[^\s]+\s/,'')),
           // Cómo venían las operaciones parecidas ANTES de abrir esta (para comparar después)
           parecidasAlEntrar: (()=>{ try{
             const p = buscarTesisParecidas(acc.closedTrades||[], { dir: thesis.dir, tipoSetup: setupsActivos, score: thesis.score4h, tag: thesis.tag||'', symbol: thesis.symbol });
             return p?.encontradas ? { cantidad: p.encontradas, winRate: p.winRate } : null;
-          }catch(e){ return null; } })(),
+          }catch(e){ registrarFallo(`null#20`, e); return null; } })(),
         };
         hito(thesis, '🟢 Confirmada', `por ${setupsActivos || 'confluencia'}`);
         hito(thesis, '🚀 Entrada', `$${fmtPrecio(entryPrice)}`);
@@ -2257,7 +2280,7 @@ async function confirmTheses(state, capitalFlow){
           const est = estadoWalletIntelligence(redFinal);
           if(!est.ok) console.log(`  🐋 ${thesis.symbol}: sin análisis de wallets — ${est.motivo}`);
           else console.log(`  🐋 ${thesis.symbol}: consultando wallets en ${redFinal} (${contratoFinal.slice(0,10)}...)`);
-        }catch(e){}
+        }catch(e){ registrarFallo(`silencioso#2`, e); }
 
         const wallets = await (async()=>{
           try{
@@ -2324,7 +2347,7 @@ async function confirmTheses(state, capitalFlow){
               }
             }catch(e){ /* si falla la alerta, el análisis de wallets sigue igual */ }
             return construirEvidenciaOnChain(analisis, thesis.dir);
-          }catch(e){ return null; }
+          }catch(e){ registrarFallo(`null#21`, e); return null; }
         })();
         if(wallets){
           const ic = wallets.acompana === 'acompaña' ? '🟢' : wallets.acompana === 'contradice' ? '🔴' : '⚪';
@@ -2546,8 +2569,8 @@ async function confirmTheses(state, capitalFlow){
                 liquidez: lecturaLiq, libro: libroOrdenes,
                 flujo: calcularPresionFlujo(data15.candles, 24),
                 wallets, onchain, apalancamiento: null,
-                compresion: (()=>{ try{ return detectTrianguloCompresion(data15.candles); }catch(e){ return null; } })(),
-          cinta: (()=>{ try{ return calidadTendenciaCinta(data15.candles); }catch(e){ return null; } })(),
+                compresion: (()=>{ try{ return detectTrianguloCompresion(data15.candles); }catch(e){ registrarFallo(`null#22`, e); return null; } })(),
+          cinta: (()=>{ try{ return calidadTendenciaCinta(data15.candles); }catch(e){ registrarFallo(`null#23`, e); return null; } })(),
                 matrizGrandes, fase: result15.marketPhase?.fase,
                 detalles: (()=>{ try{
                   return detallesQueImportan({
@@ -2555,7 +2578,7 @@ async function confirmTheses(state, capitalFlow){
                     marketCap: data15.marketCap, vol24hUsd: data15.vol24h,
                     atrPct: result15.metrics?.atrPct, dirTesis: thesis.dir });
                 }catch(e){ return []; } })(),
-                calendario: (()=>{ try{ return calendarioMacro(); }catch(e){ return null; } })(),
+                calendario: (()=>{ try{ return calendarioMacro(); }catch(e){ registrarFallo(`null#24`, e); return null; } })(),
                 dirTesis: thesis.dir,
               });
               if(!s) return '';
@@ -2573,7 +2596,7 @@ async function confirmTheses(state, capitalFlow){
                   flujo: calcularPresionFlujo(data15.candles, 24),
                   derivados: data15.derivados, estructura: result15.structure,
                   atrPct: result15.metrics?.atrPct });
-              }catch(e){ return null; } })();
+              }catch(e){ registrarFallo(`null#25`, e); return null; } })();
 
               // ═══ LA MEMORIA DEL SISTEMA ═══
               // El Research Center descubre patrones que rinden peor. Hasta ahora eso quedaba
@@ -2594,7 +2617,7 @@ async function confirmTheses(state, capitalFlow){
                   'Cinta de medias': k == null ? null : (k.limpia ? (k.direccion === thesis.dir ? 'limpia y alineada' : 'limpia pero contraria') : 'plana o comprimida'),
                   'Horario (UTC)': `${new Date().getUTCHours()}h`,
                 });
-              }catch(e){ return null; } })();
+              }catch(e){ registrarFallo(`null#26`, e); return null; } })();
 
               const d = decidirQueHacer({
                 pasos, memoria,
@@ -2605,22 +2628,22 @@ async function confirmTheses(state, capitalFlow){
                 maxPosiciones: 30,
                 sintesis: s, result: result15, setup,
                 liquidez: lecturaLiq, libro: libroOrdenes,
-                compresion: (()=>{ try{ return detectTrianguloCompresion(data15.candles); }catch(e){ return null; } })(),
-                cinta: (()=>{ try{ return calidadTendenciaCinta(data15.candles); }catch(e){ return null; } })(),
+                compresion: (()=>{ try{ return detectTrianguloCompresion(data15.candles); }catch(e){ registrarFallo(`null#27`, e); return null; } })(),
+                cinta: (()=>{ try{ return calidadTendenciaCinta(data15.candles); }catch(e){ registrarFallo(`null#28`, e); return null; } })(),
                 apalancamiento: null,
-                calendario: (()=>{ try{ return calendarioMacro(); }catch(e){ return null; } })(),
+                calendario: (()=>{ try{ return calendarioMacro(); }catch(e){ registrarFallo(`null#29`, e); return null; } })(),
                 flujo: calcularPresionFlujo(data15.candles, 24),
                 // El camino hasta el objetivo: si hay un muro en el medio, el TP no se alcanza
                 // Con el libro adentro, el mapa distingue niveles reales de niveles inferidos
                 obstaculos: (()=>{ try{
                   return mapaObstaculos(data15.candles, entryPrice, { libro: libroOrdenes });
-                }catch(e){ return null; } })(),
+                }catch(e){ registrarFallo(`null#30`, e); return null; } })(),
                 // La evolución de la liquidez: si un muro se está armando en el camino,
                 // el objetivo es cada vez menos alcanzable. Eso un corte estático no lo ve.
                 calorTemporal: (()=>{ try{
                   return mapaCalorTemporal(data15.candles, { columnas: 40, filas: 50 });
-                }catch(e){ return null; } })(),
-                retrocesoCinta: (()=>{ try{ return entradaRetrocesoCinta(data15.candles, result15.structure, thesis.dir, data4h?.candles); }catch(e){ return null; } })(),
+                }catch(e){ registrarFallo(`null#31`, e); return null; } })(),
+                retrocesoCinta: (()=>{ try{ return entradaRetrocesoCinta(data15.candles, result15.structure, thesis.dir, data4h?.candles); }catch(e){ registrarFallo(`null#32`, e); return null; } })(),
               });
               // ═══ LA DECISIÓN QUEDA EN EL REGISTRO ═══
               // El registro se arma más arriba, antes de calcular la decisión. Se agrega acá,
@@ -2824,7 +2847,7 @@ async function fetchPriceRange(symbol, sinceTs, entryTs){
       // Datos de auditoría: para poder demostrar después qué se midió y desde cuándo
       desde, velas: scope.length, excluyoVelaEntrada: !!velaEntrada,
     };
-  }catch(e){ return null; }
+  }catch(e){ registrarFallo(`null#33`, e); return null; }
 }
 
 async function manageActiveTheses(state){
@@ -3161,7 +3184,7 @@ async function getNewDexPools(){
       const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/${net}/new_pools?page=1`);
       const data = await r.json();
       pools = pools.concat((data.data||[]).map(p=>({...p.attributes, network:net})));
-    }catch(e){}
+    }catch(e){ registrarFallo(`silencioso#3`, e); }
     await new Promise(res=>setTimeout(res, 400));
   }
   return pools.filter(p=>{
@@ -3458,7 +3481,9 @@ async function main(){
             `<i>${sc.motivo}</i>\n\n` +
             `Entrada     <b>$${fmtPrecio(sc.entrada)}</b>\n` +
             `Stop        $${fmtPrecio(sc.stop)}  (−${sc.riesgoPct}%)\n` +
-            `Objetivo    $${fmtPrecio(sc.objetivo)}  (+${sc.gananciaPct}%)\n\n` +
+            `Objetivo    $${fmtPrecio(sc.objetivo)}  (+${sc.gananciaPct}% bruto · +${sc.gananciaPctNeta}% neto)\n` +
+            (sc.stopAmpliado ? `<i>El stop se amplió porque el ATR real no alcanzaba a cubrir comisión + spread.</i>\n` : '') +
+            `\n` +
             `Apalancamiento <b>${sc.apalancamiento}x</b> · R:R ${sc.rr}\n` +
             `Liquidación $${fmtPrecio(sc.liquidacion)} — el stop salta bastante antes\n\n` +
             `EMA50 $${fmtPrecio(sc.ema50)} · el precio está ${sc.distEma50 >= 0 ? '+' : ''}${sc.distEma50}% de ella` +
@@ -3479,13 +3504,40 @@ async function main(){
       }
     }catch(e){ console.log('  ⚠️ Scalp diario falló:', e.message); }
 
+    // ═══ RESUMEN DE LA CORRIDA ═══
+    // Todo lo que pasó, en un solo lugar. Antes había que leer 200 líneas de log para
+    // saber si algo había fallado.
+    console.log('');
+    console.log('═══ RESUMEN DE ESTA CORRIDA ═══');
+    console.log(resumenFallos());
+    try{
+      const act = (state.theses || []).filter(t => t.entry && !t.closedAt);
+      const obs = (state.theses || []).filter(t => !t.entry && !t.closedAt);
+      const cerradasHoy = (acc.closedTrades || []).filter(t =>
+        t.closedAt && Date.now() - t.closedAt < 24*3600e3);
+      console.log(`  📊 ${act.length} operación(es) abierta(s) · ${obs.length} en observación`);
+      if(cerradasHoy.length){
+        const g = cerradasHoy.filter(t => (t.pnlUsd || 0) > 0).length;
+        const suma = cerradasHoy.reduce((s,t) => s + (t.pnlUsd || 0), 0);
+        console.log(`  📈 ${cerradasHoy.length} cerrada(s) en 24h: ${g} ganadas · ${suma >= 0 ? '+' : ''}${suma.toFixed(2)} USDT`);
+      }
+      const total = (acc.closedTrades || []).length;
+      if(total){
+        const gan = (acc.closedTrades || []).filter(t => (t.pnlUsd || 0) > 0).length;
+        console.log(`  🏛 Histórico: ${total} operaciones · ${(gan/total*100).toFixed(0)}% de acierto · capital ${acc.capital?.toFixed(2)} USDT`);
+      } else {
+        console.log(`  🏛 Todavía no hay operaciones cerradas: nada que medir aún.`);
+      }
+    }catch(e){ console.log('  (no se pudo armar el resumen:', e.message + ')'); }
+    console.log('');
+
     console.log('═══ ESTADO DE LAS FUENTES ═══');
     console.log(`  🐋 Wallet Intelligence: ${est.ok ? 'clave configurada, funcionando' : est.motivo}`);
     console.log(`  📖 Libro de órdenes: sin clave, siempre disponible`);
     console.log(`  ⚡ Flujo comprador: real en Binance, estimado en OKX/Bybit/Bitunix`);
     console.log(`  📅 Calendario macro: fechas locales, sin API`);
     console.log('');
-  }catch(e){}
+  }catch(e){ registrarFallo(`silencioso#4`, e); }
 
   const resultados = await Promise.allSettled(sendPromises);
   const fallidos = resultados.filter(r => r.status === 'rejected');
