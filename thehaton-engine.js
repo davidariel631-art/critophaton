@@ -6297,10 +6297,24 @@ export function scalpDiario(candles15, candles1h, opciones = {}){
 
   // ── NIVELES: ajustados, es un scalp ──
   // El stop va a 0.8 ATR: suficiente para no salir por ruido, corto para permitir tamaño.
-  const stop = dir === 'LONG' ? precio - atrVal * 0.8 : precio + atrVal * 0.8;
+  // ═══ EL STOP NO PUEDE SER MÁS CHICO QUE LOS COSTOS ═══
+  // 0.8 ATR de 15m podía dar un stop de 0.07%. Con comisión taker ida y vuelta (0.08%),
+  // spread y slippage (~0.02% más), el costo total es ~0.10%. Un objetivo de 1.3R sobre
+  // ese riesgo daba 0.09% de ganancia BRUTA — la operación perdía plata aunque acertara.
+  // Se pone un piso: el riesgo nunca puede ser menor a 4 veces el costo estimado de
+  // operar, así el objetivo siempre cubre los costos con margen real.
+  const COSTO_IDA_VUELTA_PCT = 0.10;   // taker 0.04% x2 + spread + slippage, en Binance Futures
+  const riesgoMinimoPct = COSTO_IDA_VUELTA_PCT * 4;
+  const distanciaAtr = atrVal * 0.8;
+  const distanciaMinima = precio * riesgoMinimoPct / 100;
+  const distanciaStop = Math.max(distanciaAtr, distanciaMinima);
+  const stop = dir === 'LONG' ? precio - distanciaStop : precio + distanciaStop;
   const riesgoPct = Math.abs(precio - stop) / precio * 100;
-  // Objetivo a 1.3 veces el riesgo: alcanzable dentro del día
-  const objetivo = dir === 'LONG' ? precio + atrVal * 1.04 : precio - atrVal * 1.04;
+  // El objetivo mantiene la misma proporción 1.3R sobre la distancia ya corregida
+  const objetivo = dir === 'LONG' ? precio + distanciaStop * 1.3 : precio - distanciaStop * 1.3;
+  // Se guarda si el ATR tuvo que ampliarse: es una señal de que esta moneda/marco
+  // tiene muy poca volatilidad para hacer scalping rentable ahí
+  const stopAmpliado = distanciaMinima > distanciaAtr;
 
   // ── APALANCAMIENTO ──
   // Sale de cuánto riesgo se quiere por operación y de cuán lejos está el stop.
@@ -6314,11 +6328,28 @@ export function scalpDiario(candles15, candles1h, opciones = {}){
   const liquidacion = dir === 'LONG' ? precio * (1 - distLiq/100) : precio * (1 + distLiq/100);
   const stopSeguro = dir === 'LONG' ? stop > liquidacion : stop < liquidacion;
 
+  const gananciaPctBruta = Math.abs(objetivo - precio) / precio * 100;
+  const gananciaPctNeta = gananciaPctBruta - COSTO_IDA_VUELTA_PCT;
+
+  // ═══ SI NO CUBRE LOS COSTOS CON MARGEN, NO HAY ENTRADA ═══
+  // Esto es lo que faltaba: validar que después de comisiones, spread y slippage,
+  // quede algo real. Sin esto se podían mandar operaciones matemáticamente perdedoras.
+  if(gananciaPctNeta < COSTO_IDA_VUELTA_PCT * 0.5){
+    return {
+      hayEntrada: false, precio, posicionRango: +posicion.toFixed(2), tendencia, atrPct: +atrPct.toFixed(2),
+      ema50: ema50_15, distEma50: +distEma50.toFixed(2),
+      motivo: `Hay ${dir} por posición en el rango, pero el objetivo (${gananciaPctBruta.toFixed(2)}% bruto) apenas cubre los costos de operar (${COSTO_IDA_VUELTA_PCT.toFixed(2)}%). La ganancia neta quedaría en ${gananciaPctNeta.toFixed(2)}%: no vale la pena.`,
+      esperar: 'que aparezca más volatilidad, o buscar la operación en otra moneda',
+    };
+  }
+
   return {
     hayEntrada: true, dir, precio,
     entrada: precio, stop, objetivo,
     riesgoPct: +riesgoPct.toFixed(2),
-    gananciaPct: +(Math.abs(objetivo - precio) / precio * 100).toFixed(2),
+    gananciaPct: +gananciaPctBruta.toFixed(2),
+    gananciaPctNeta: +gananciaPctNeta.toFixed(2),
+    stopAmpliado,
     rr: +(Math.abs(objetivo - precio) / Math.abs(precio - stop)).toFixed(2),
     apalancamiento, liquidacion, stopSeguro,
     calidad: +calidad.toFixed(2),
