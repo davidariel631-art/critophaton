@@ -28,7 +28,7 @@ import webpush from 'web-push';
 import { alertaMovimiento, analizarTransferencias, construirEvidenciaOnChain } from '../wallet-intelligence.js';
 import {
   fetchTokenData, fetchMacroTrend, fetchRelevantNews,
-  fetchOpenInterestTrend, fetchFundingTrend, fetchCapitalFlowContext, fetchBTCReference, fetchUnlockRisk, fetchUsdStrength,
+  fetchOpenInterestTrend, fetchFundingTrend, divergenciasFlujo, fetchCapitalFlowContext, fetchBTCReference, fetchUnlockRisk, fetchUsdStrength,
   confluenceScore15m, fetchFearGreedIndex, getFOMCWindow, getHighImpactMacroWindow, fetchTopTraderRatio, fetchSpotFuturesFlow, computeLiquidityProfile, rsi, stochasticOscillator, macd, adx,
   computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem
 } from '../thehaton-engine.js';
@@ -2015,6 +2015,20 @@ async function confirmTheses(state, capitalFlow){
           continue;
         }
 
+        // ═══ DIVERGENCIAS DE FLUJO (CVD real + OI + funding) ═══
+        // Si 2+ puntos de fuerza apuntan al lado contrario de la tesis, no se entra todavía.
+        const divFlujo = (()=>{ try{
+          return divergenciasFlujo(data15.candles, { oiValues: oiTrendData?.values || null, funding: data15.funding });
+        }catch(e){ registrarFallo(`null#div`, e); return null; } })();
+        if(divFlujo?.items?.length){
+          const ptsContra = divFlujo.items.filter(i=>i.lado!==thesis.dir).reduce((a,i)=>a+i.fuerza,0);
+          if(ptsContra >= 2){
+            journal(thesis, `Todavía esperando: divergencia de flujo en contra (${divFlujo.items.filter(i=>i.lado!==thesis.dir).map(i=>i.titulo).join(' + ')}).`);
+            stillWatching.push(thesis);
+            continue;
+          }
+        }
+
         // Comité con pesos automáticos: cada Dios ya tiene su historial real de aciertos guardado
         // (computeGodPerformance). PERO solo lo usamos como filtro una vez que un Dios tiene AL MENOS
         // 15 votos de muestra — con menos que eso, actuar sobre el número sería repetir el mismo
@@ -2620,7 +2634,7 @@ async function confirmTheses(state, capitalFlow){
               }catch(e){ registrarFallo(`null#26`, e); return null; } })();
 
               const d = decidirQueHacer({
-                pasos, memoria,
+                pasos, memoria, divergencias: (()=>{ try{ return divergenciasFlujo(data15.candles, { oiValues: oiTrendData?.values || null, funding: data15.funding }); }catch(e){ return null; } })(),
                 calidadDatos: result15.dataQuality?.score ?? null,
                 posicionesAbiertas: (acc.theses || []).filter(t => t.entry).length,
                 // No hay una constante de límite en el código: se usa 30 como referencia,
