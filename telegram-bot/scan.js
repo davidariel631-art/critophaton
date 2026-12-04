@@ -24,6 +24,9 @@
 // GitHub) para el "Dios Memoria" del comité y el panel TheHaton.
 
 import fs from 'fs';
+
+// Si es true, una entrada con decisión ESPERAR o DESCARTAR no se abre (queda en observación).
+const BLOQUEAR_ENTRADA_SI_ESPERAR = true;
 import webpush from 'web-push';
 import { alertaMovimiento, analizarTransferencias, construirEvidenciaOnChain } from '../wallet-intelligence.js';
 import {
@@ -2027,6 +2030,42 @@ async function confirmTheses(state, capitalFlow){
             stillWatching.push(thesis);
             continue;
           }
+        }
+
+        // ═══ LA DECISIÓN DEL MOTOR MANDA ═══
+        // Con 40 operaciones cerradas, las 14 que entraron con decisión "ESPERAR" ganaron 14,3%
+        // contra 42,5% del total. La decisión se calculaba recién al armar el mensaje, cuando la
+        // posición ya estaba abierta, así que no frenaba nada. Ahora se calcula ANTES de entrar.
+        // Si el cálculo falla por cualquier motivo, NO bloquea (falla abierta): nunca frena por error.
+        // Se apaga con BLOQUEAR_ENTRADA_SI_ESPERAR = false.
+        if(BLOQUEAR_ENTRADA_SI_ESPERAR){
+          const pre = await (async()=>{ try{
+            const libroPre = await fetchLibroOrdenes(thesis.symbol, data15.source==='Bitunix'?'Bitunix':'Binance').catch(()=>null);
+            const liqPre = lecturaDeLiquidez(data15.candles, result15.structure, thesis.dir, data4h?.candles);
+            const flujoPre = calcularPresionFlujo(data15.candles, 24);
+            const pasosPre = analizarPorPasos({ result: result15, candles: data15.candles, macro, btcRef: btcReference,
+              marketContext: marketContext15, liquidez: liqPre, libro: libroPre, flujo: flujoPre,
+              derivados: data15.derivados, estructura: result15.structure, atrPct: result15.metrics?.atrPct });
+            return decidirQueHacer({
+              sintesis: { direccion: thesis.dir }, result: result15, setup, liquidez: liqPre, libro: libroPre,
+              compresion: detectTrianguloCompresion(data15.candles), cinta: calidadTendenciaCinta(data15.candles),
+              calendario: calendarioMacro(), flujo: flujoPre, pasos: pasosPre,
+              obstaculos: mapaObstaculos(data15.candles, entryPrice, { libro: libroPre }),
+              divergencias: divFlujo,
+              posicionesAbiertas: (acc.theses || []).filter(t => t.entry).length, maxPosiciones: 30,
+              calidadDatos: result15.dataQuality?.score ?? null,
+            });
+          }catch(e){ registrarFallo('null#gate', e); return null; } })();
+          state.gateDecision = state.gateDecision || { bloqueadas: 0, pasaron: 0, porMotivo: {} };
+          if(pre && (pre.accion === 'ESPERAR' || pre.accion === 'DESCARTAR')){
+            state.gateDecision.bloqueadas++;
+            const motivo = (pre.esperas?.[0]?.motivo || pre.bloqueos?.[0]?.motivo || pre.accion).slice(0, 70);
+            state.gateDecision.porMotivo[motivo] = (state.gateDecision.porMotivo[motivo] || 0) + 1;
+            journal(thesis, `Entrada frenada por la decisión del motor (${pre.accion}): ${motivo}.`);
+            stillWatching.push(thesis);
+            continue;
+          }
+          if(pre) state.gateDecision.pasaron++;
         }
 
         // Comité con pesos automáticos: cada Dios ya tiene su historial real de aciertos guardado
