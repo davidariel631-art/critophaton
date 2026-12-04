@@ -2678,7 +2678,7 @@ async function confirmTheses(state, capitalFlow){
               // El checklist numerado: qué tiene que pasar, en orden, para poder entrar
               if(d.checklist?.length){
                 out += `\n<b>Para entrar tiene que pasar:</b>\n` +
-                  d.checklist.map(x => `${x.n}. ${x.texto}`).join('\n') + `\n`;
+                  d.checklist.slice(0,3).map(x => `${x.n}. ${x.texto}`).join('\n') + `\n`;
               }
               if(d.invalidacion?.length){
                 out += `\n<b>Invalidación:</b> ${d.invalidacion.join(' · ')}\n`;
@@ -2689,7 +2689,7 @@ async function confirmTheses(state, capitalFlow){
                   `fuerza ${pasos.fuerza.tiene ? 'sí' : 'no'} (${pasos.fuerza.proporcion}) · ` +
                   `ubicación ${pasos.ubicacion.buena ? 'buena' : 'mala'}</i>\n`;
               }
-              out += `\n<b>LA TESIS</b> — ${s.veredicto}\n${s.texto}\n\n`;
+              out += `\n<b>TESIS</b> — ${s.veredicto}\n\n`;
               return out;
             }catch(e){ return ''; }
           })() +
@@ -2711,18 +2711,6 @@ async function confirmTheses(state, capitalFlow){
           })() : '') +
 
           `${DIV}\n🧠 <b>CONFLUENCIA</b>\n${confluenciaLineas}\n\n` +
-
-          // EXPLAIN ENGINE: de dónde sale el score, componente por componente.
-          (result15.explainEngine ? `${DIV}\n🔬 <b>DE DÓNDE SALE EL SCORE</b>\n` +
-            result15.explainEngine.componentes
-              .filter(cp => Math.abs(cp.aporte) >= 0.01)
-              .map(cp => `${cp.aporte>=0?'🟢':'🔴'} ${cp.nombre}: <b>${cp.aporte>=0?'+':''}${cp.aporte}</b> <i>(${cp.detalle})</i>`)
-              .join('\n') +
-            `\n⚪ Base: +${result15.explainEngine.base}` +
-            (result15.explainEngine.ajusteCalidad ? `\n⚙️ Ajuste por volumen/volatilidad: ${result15.explainEngine.ajusteCalidad.efectoEnScore>=0?'+':''}${result15.explainEngine.ajusteCalidad.efectoEnScore}` : '') +
-            `\n<i>${result15.explainEngine.informativos.length} señales más se calculan pero no votan en el score.</i>\n\n` : '') +
-
-          `${DIV}\n📖 <b>LECTURA COMPLETA</b>\n<i>${relatoCompleto}</i>\n\n` +
 
           // Timeline: los hitos de esta tesis, no el diario completo
           // Market Phase: en qué etapa del ciclo está. Un score de 8 en clímax no es lo mismo que
