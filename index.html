@@ -457,6 +457,7 @@
     <button class="tab-btn active" data-tab="analizar">Analizar</button>
     <button class="tab-btn" data-tab="heatmap">Heatmap</button>
     <button class="tab-btn" data-tab="liquidez">Liquidez</button>
+    <button class="tab-btn" data-tab="grafico">Gráfico</button>
     <button class="tab-btn" data-tab="dexnuevos">DEX Nuevos</button>
     <button class="tab-btn" data-tab="comparar">Comparar</button>
     <button class="tab-btn" data-tab="historial">Historial</button>
@@ -482,6 +483,7 @@
         <div class="subrow" id="huntStatus" style="margin-top:8px;">Desactivado.</div>
         <div id="huntFound" style="margin-top:8px;"></div>
       </div>
+      <button class="more-item" data-tab="grafico">Gráfico</button>
       <button class="more-item" data-tab="wallet">Wallet</button>
       <button class="more-item" data-tab="dexnuevos">DEX Nuevos</button>
       <button class="more-item" data-tab="comparar">Comparar</button>
@@ -889,6 +891,10 @@
             <canvas id="liqCalorCanvas" style="width:100%;height:380px;display:block;"></canvas>
           </div>
           <div id="liqCalorLeg" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:9.5px;color:#8b98a8;letter-spacing:.06em;"></div>
+
+          <div style="margin-top:24px;font-family:var(--display);font-size:14px;font-weight:700;">Flujo</div>
+          <div style="font-size:11.5px;color:#a8b4c0;margin:3px 0 12px;line-height:1.4;">Si el precio, el CVD real, el open interest y el funding coinciden o se contradicen</div>
+          <div id="liqFlujoBox" style="border:1px solid var(--border);border-radius:10px;background:#0a0c0f;padding:4px 12px;font-size:12px;color:#a8b4c0;">Calculando...</div>
         </div>
 
       </div>
@@ -913,6 +919,33 @@
       </div>
       <div id="liqLiveStatus" class="subrow" style="margin-top:8px;"></div>
       <div id="liqLiveFeed" style="margin-top:10px;max-height:280px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="panel-grafico">
+    <div id="gfWrap" style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input id="gfSym" value="BTC" autocapitalize="characters" autocomplete="off" style="width:84px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:#0a0c0f;color:#e6edf3;font:600 13px 'JetBrains Mono',monospace;text-transform:uppercase;">
+        <div id="gfTfs" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+        <span id="gfLive" style="margin-left:auto;font:600 10px 'JetBrains Mono',monospace;color:#8b98a8;">● conectando</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+        <span id="gfPrice" style="font:700 26px 'JetBrains Mono',monospace;color:#e6edf3;">—</span>
+        <span id="gfChg" style="font:600 12px 'JetBrains Mono',monospace;color:#8b98a8;"></span>
+        <span id="gfOhlc" style="font:500 10.5px 'JetBrains Mono',monospace;color:#8b98a8;"></span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gfTools"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gfInds"></div>
+      <div style="position:relative;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#0a0c0f;">
+        <div id="gfChart" style="width:100%;height:440px;"></div>
+        <canvas id="gfDraw" style="z-index:5;position:absolute;left:0;top:0;width:100%;height:440px;pointer-events:none;touch-action:none;"></canvas>
+        <div id="gfHint" style="z-index:6;position:absolute;left:10px;bottom:8px;font:500 10px 'JetBrains Mono',monospace;color:#8b98a8;pointer-events:none;"></div>
+      </div>
+      <div id="gfRsiBox" style="display:none;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#0a0c0f;">
+        <div style="font:600 9.5px 'JetBrains Mono',monospace;color:#8b98a8;padding:6px 10px 0;">RSI 14</div>
+        <div id="gfRsi" style="width:100%;height:120px;"></div>
+      </div>
+      <div style="font-size:11px;color:#8b98a8;line-height:1.5;">Arrastrá para mover el gráfico, pellizcá o usá la rueda para acercar. Con una herramienta activa: tocá y arrastrá para dibujar (o tocá dos puntos). Los dibujos se guardan por moneda.</div>
     </div>
   </div>
 
@@ -1158,6 +1191,205 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
 </script>
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+// ═══ GRÁFICO PROPIO: velas en vivo, indicadores y dibujo ═══
+(function(){
+  const $ = id => document.getElementById(id);
+  const UP='#089981', DN='#F23645', GOLD='#F5A524', TXT='#e6edf3', MUT='#8b98a8';
+  const TFS = {'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400};
+  const S = { sym:'BTCUSDT', tf:'15m', candles:[], ready:false, ws:null, loadingMore:false, tool:'cursor',
+              ind:{ema20:true,ema50:true,ema200:false,vwap:false,bb:false,vol:true,rsi:false}, draws:[], pend:null, preview:null, wsTry:0 };
+  let chart, cs, vs, rsiChart, rsiS, series={}, started=false, raf=0, pollT=0;
+
+  const fp = v => v==null?'—':(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):v>=1?v.toFixed(4):v.toPrecision(5));
+  const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } },
+                  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+
+  // ── indicadores ──
+  const ema = (c,n)=>{ const k=2/(n+1); let e=null; return c.map((x,i)=>{ e = e==null? x.close : x.close*k+e*(1-k); return i<n-1?null:{time:x.time,value:e}; }).filter(Boolean); };
+  const boll = (c,n=20,m=2)=>{ const u=[],l=[],mid=[]; for(let i=n-1;i<c.length;i++){ let s=0; for(let j=i-n+1;j<=i;j++) s+=c[j].close; const a=s/n; let v=0; for(let j=i-n+1;j<=i;j++) v+=(c[j].close-a)**2; const sd=Math.sqrt(v/n); mid.push({time:c[i].time,value:a}); u.push({time:c[i].time,value:a+m*sd}); l.push({time:c[i].time,value:a-m*sd}); } return {u,l,mid}; };
+  const vwap = c=>{ let pv=0,vv=0,day=-1; return c.map(x=>{ const d=Math.floor(x.time/86400); if(d!==day){day=d;pv=0;vv=0;} const tp=(x.high+x.low+x.close)/3; pv+=tp*x.vol; vv+=x.vol; return {time:x.time,value:vv?pv/vv:tp}; }); };
+  const rsi = (c,n=14)=>{ const out=[]; let g=0,l=0; for(let i=1;i<c.length;i++){ const d=c[i].close-c[i-1].close; const up=Math.max(d,0), dn=Math.max(-d,0);
+      if(i<=n){ g+=up; l+=dn; if(i===n){ g/=n; l/=n; out.push({time:c[i].time,value:l===0?100:100-100/(1+g/l)}); } }
+      else { g=(g*(n-1)+up)/n; l=(l*(n-1)+dn)/n; out.push({time:c[i].time,value:l===0?100:100-100/(1+g/l)}); } } return out; };
+
+  function applyInd(){
+    const c = S.candles; if(!c.length) return;
+    const on = (k,fn)=>{ series[k].applyOptions({visible:!!S.ind[k.split('_')[0]]}); if(S.ind[k.split('_')[0]]) fn(); };
+    on('ema20', ()=>series.ema20.setData(ema(c,20)));
+    on('ema50', ()=>series.ema50.setData(ema(c,50)));
+    on('ema200',()=>series.ema200.setData(ema(c,200)));
+    on('vwap',  ()=>series.vwap.setData(vwap(c)));
+    if(S.ind.bb){ const b=boll(c); series.bb_u.setData(b.u); series.bb_l.setData(b.l); series.bb_m.setData(b.mid); }
+    ['bb_u','bb_l','bb_m'].forEach(k=>series[k].applyOptions({visible:S.ind.bb}));
+    vs.applyOptions({visible:S.ind.vol});
+    $('gfRsiBox').style.display = S.ind.rsi?'':'none';
+    if(S.ind.rsi){ rsiS.setData(rsi(c)); rsiChart.applyOptions({width:$('gfRsi').clientWidth}); }
+  }
+
+  // ── datos ──
+  const toBar = k => ({time:Math.floor(k[0]/1000), open:+k[1], high:+k[2], low:+k[3], close:+k[4], vol:+k[5]});
+  async function loadHist(){
+    $('gfLive').textContent='● cargando'; 
+    const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${S.sym}&interval=${S.tf}&limit=1000`);
+    if(!r.ok) throw new Error('no existe');
+    S.candles = (await r.json()).map(toBar);
+    setAll(); chart.timeScale().scrollToPosition(6,false);
+  }
+  function setAll(){
+    cs.setData(S.candles); vs.setData(S.candles.map(c=>({time:c.time,value:c.vol,color:c.close>=c.open?'rgba(8,153,129,.35)':'rgba(242,54,69,.35)'})));
+    applyInd(); head();
+  }
+  async function loadMore(){
+    if(S.loadingMore||!S.candles.length) return; S.loadingMore=true;
+    try{
+      const end = S.candles[0].time*1000-1;
+      const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${S.sym}&interval=${S.tf}&limit=1000&endTime=${end}`);
+      const a = (await r.json()).map(toBar);
+      if(a.length){ const range = chart.timeScale().getVisibleLogicalRange(); S.candles = a.concat(S.candles); setAll();
+        if(range) chart.timeScale().setVisibleLogicalRange({from:range.from+a.length,to:range.to+a.length}); }
+    }catch(e){} S.loadingMore=false;
+  }
+  let lastUpd=0, pend=null;
+  function onKline(k){
+    const b = {time:Math.floor(k.t/1000), open:+k.o, high:+k.h, low:+k.l, close:+k.c, vol:+k.v};
+    const last = S.candles[S.candles.length-1];
+    if(last && b.time===last.time) S.candles[S.candles.length-1]=b; else if(!last || b.time>last.time) S.candles.push(b); else return;
+    cs.update(b); vs.update({time:b.time,value:b.vol,color:b.close>=b.open?'rgba(8,153,129,.35)':'rgba(242,54,69,.35)'});
+    const now=Date.now(); if(now-lastUpd>400){ lastUpd=now; applyInd(); }
+    head();
+  }
+  function connect(){
+    clearInterval(pollT); if(S.ws){ try{ S.ws.onclose=null; S.ws.close(); }catch(e){} }
+    const sym=S.sym, tf=S.tf;
+    try{
+      const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${sym.toLowerCase()}@kline_${tf}`); S.ws=ws;
+      ws.onopen=()=>{ S.wsTry=0; live(true); };
+      ws.onmessage=e=>{ try{ const m=JSON.parse(e.data); if(m.k && sym===S.sym && tf===S.tf) onKline(m.k); }catch(_){} };
+      ws.onclose=()=>{ live(false); if(sym===S.sym && tf===S.tf && $('panel-grafico').classList.contains('active')){ S.wsTry++; if(S.wsTry>3) poll(); else setTimeout(connect, 1500*S.wsTry); } };
+      ws.onerror=()=>{ try{ws.close();}catch(e){} };
+    }catch(e){ poll(); }
+  }
+  function poll(){ // respaldo si el WebSocket está bloqueado
+    clearInterval(pollT); live('poll');
+    pollT=setInterval(async()=>{ try{ const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${S.sym}&interval=${S.tf}&limit=2`); const a=(await r.json()); a.forEach(k=>onKline({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4],v:k[5]})); }catch(e){} }, 3000);
+  }
+  function live(s){ const el=$('gfLive'); el.textContent = s===true?'● en vivo': s==='poll'?'● actualiza cada 3s':'● reconectando'; el.style.color = s===true?UP: s==='poll'?GOLD:DN; }
+  let open24=null;
+  async function stats24(){ try{ const t=await (await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${S.sym}`)).json(); open24=+t.openPrice; head(); }catch(e){} }
+  function head(){
+    const last=S.candles[S.candles.length-1]; if(!last) return;
+    $('gfPrice').textContent = fp(last.close);
+    const up = last.close>=last.open; $('gfPrice').style.color = up?UP:DN;
+    if(open24){ const p=(last.close-open24)/open24*100; $('gfChg').textContent=(p>=0?'+':'')+p.toFixed(2)+'% 24h'; $('gfChg').style.color=p>=0?UP:DN; }
+  }
+
+  // ── dibujo ──
+  const iv = ()=>TFS[S.tf];
+  function tToX(t){ let x=chart.timeScale().timeToCoordinate(t); if(x!=null) return x;
+    const n=S.candles.length; if(!n) return null; const idx=(t-S.candles[n-1].time)/iv()+(n-1); return chart.timeScale().logicalToCoordinate(idx); }
+  function xToT(x){ const l=chart.timeScale().coordinateToLogical(x); if(l==null) return null; const n=S.candles.length; const i=Math.round(l);
+    return i>=0&&i<n? S.candles[i].time : S.candles[n-1].time+(i-(n-1))*iv(); }
+  const pToY = p=>cs.priceToCoordinate(p), yToP = y=>cs.coordinateToPrice(y);
+  function key(){ return 'gf_draw_'+S.sym; }
+  function saveDraws(){ store.set(key(), S.draws); }
+  function pt(e){ const r=$('gfDraw').getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; return {x,y,time:xToT(x),price:yToP(y)}; }
+  function setTool(t){ S.tool=t; S.pend=null; S.preview=null;
+    $('gfDraw').style.pointerEvents = t==='cursor'?'none':'auto';
+    document.querySelectorAll('#gfTools [data-t]').forEach(b=>b.style.cssText=btnCss(b.dataset.t===t));
+    $('gfHint').textContent = t==='cursor'?'': t==='hline'?'Tocá donde va la línea': 'Tocá y arrastrá (o tocá dos puntos)'; }
+  const btnCss = on=>`padding:7px 11px;border-radius:7px;border:1px solid ${on?GOLD:'var(--border)'};background:${on?'rgba(245,165,36,.12)':'#0a0c0f'};color:${on?GOLD:'#c4cdd6'};font:600 11px 'JetBrains Mono',monospace;cursor:pointer;`;
+  function bindDraw(){
+    const cv=$('gfDraw');
+    cv.addEventListener('pointerdown',e=>{
+      if(S.tool==='cursor') return; e.preventDefault(); const p=pt(e); if(p.time==null) return;
+      if(S.tool==='hline'){ S.draws.push({t:'hline',a:{price:p.price}}); saveDraws(); setTool('cursor'); return; }
+      if(!S.pend){ S.pend={a:{time:p.time,price:p.price},x:p.x,y:p.y}; S.preview={t:S.tool,a:S.pend.a,b:{time:p.time,price:p.price}}; cv.setPointerCapture(e.pointerId); }
+      else { S.draws.push({t:S.tool,a:S.pend.a,b:{time:p.time,price:p.price}}); S.pend=null; S.preview=null; saveDraws(); setTool('cursor'); }
+    });
+    cv.addEventListener('pointermove',e=>{ if(!S.pend) return; const p=pt(e); if(p.time!=null) S.preview.b={time:p.time,price:p.price}; });
+    cv.addEventListener('pointerup',e=>{ if(!S.pend) return; const p=pt(e);
+      if(Math.hypot(p.x-S.pend.x,p.y-S.pend.y)>10 && p.time!=null){ S.draws.push({t:S.tool,a:S.pend.a,b:{time:p.time,price:p.price}}); S.pend=null; S.preview=null; saveDraws(); setTool('cursor'); } });
+  }
+  function drawAll(){
+    raf=requestAnimationFrame(drawAll);
+    if(!started||!$('panel-grafico').classList.contains('active')) return;
+    const cv=$('gfDraw'), W=cv.clientWidth, H=cv.clientHeight, dpr=window.devicePixelRatio||1;
+    if(cv.width!==W*dpr||cv.height!==H*dpr){ cv.width=W*dpr; cv.height=H*dpr; }
+    const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const axisX = W-58;
+    const one=(d,prev)=>{
+      g.save(); g.lineWidth=1.5; g.strokeStyle=prev?'rgba(245,165,36,.7)':GOLD; g.fillStyle=GOLD; g.font="600 10px 'JetBrains Mono',monospace";
+      if(d.t==='hline'){ const y=pToY(d.a.price); if(y==null){g.restore();return;} g.setLineDash([6,4]); g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]);
+        const tx=fp(d.a.price), w=g.measureText(tx).width+10; g.fillRect(axisX,y-9,w,18); g.fillStyle='#0a0c0f'; g.fillText(tx,axisX+5,y+3.5); }
+      else { const x1=tToX(d.a.time), y1=pToY(d.a.price), x2=tToX(d.b.time), y2=pToY(d.b.price);
+        if([x1,y1,x2,y2].some(v=>v==null)){g.restore();return;}
+        if(d.t==='trend'){ g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); [[x1,y1],[x2,y2]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,3,0,7);g.fill();}); }
+        if(d.t==='rect'){ g.fillStyle='rgba(245,165,36,.10)'; g.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1)); g.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1)); }
+        if(d.t==='fib'){ const lv=[0,.236,.382,.5,.618,.786,1]; const xa=Math.min(x1,x2), xb=Math.max(x1,x2,xa+80);
+          lv.forEach(l=>{ const p=d.a.price+(d.b.price-d.a.price)*l, y=pToY(p); if(y==null) return; g.globalAlpha=l===0||l===1?1:.75; g.beginPath(); g.moveTo(xa,y); g.lineTo(xb,y); g.stroke(); g.globalAlpha=1; const tx=`${l} · ${fp(p)}`, w=g.measureText(tx).width+8, lx=xb+4+w>axisX?xa+2:xb+4; g.fillStyle='rgba(10,12,15,.85)'; g.fillRect(lx,y-12,w,12); g.fillStyle=MUT; g.fillText(tx,lx+4,y-2.5); }); }
+        if(d.t==='ruler'){ const pc=(d.b.price-d.a.price)/d.a.price*100, bars=Math.round((d.b.time-d.a.time)/iv()); g.setLineDash([4,3]); g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.setLineDash([]);
+          const tx=`${pc>=0?'+':''}${pc.toFixed(2)}% · ${bars} velas`; g.fillStyle=pc>=0?UP:DN; const w=g.measureText(tx).width+12; g.fillRect(x2+6,y2-10,w,20); g.fillStyle='#fff'; g.fillText(tx,x2+12,y2+3.5); }
+      }
+      g.restore();
+    };
+    S.draws.forEach(d=>one(d,false)); if(S.preview) one(S.preview,true);
+  }
+
+  // ── interfaz ──
+  function build(){
+    $('gfTfs').innerHTML = Object.keys(TFS).map(t=>`<button data-tf="${t}">${t}</button>`).join('');
+    const tf = on=>`padding:7px 10px;border-radius:7px;border:1px solid ${on?GOLD:'var(--border)'};background:${on?'rgba(245,165,36,.12)':'#0a0c0f'};color:${on?GOLD:'#c4cdd6'};font:600 11px 'JetBrains Mono',monospace;cursor:pointer;`;
+    const paintTf=()=>document.querySelectorAll('#gfTfs [data-tf]').forEach(b=>b.style.cssText=tf(b.dataset.tf===S.tf));
+    paintTf();
+    $('gfTfs').onclick=e=>{ const t=e.target.dataset.tf; if(!t) return; S.tf=t; paintTf(); reload(); };
+    $('gfTools').innerHTML = [['cursor','Mover'],['hline','Línea H'],['trend','Tendencia'],['rect','Zona'],['fib','Fibo'],['ruler','Regla']].map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('')
+      + `<button data-a="undo">Deshacer</button><button data-a="clear">Borrar todo</button>`;
+    $('gfTools').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.t) setTool(b.dataset.t);
+      if(b.dataset.a==='undo'){ S.draws.pop(); saveDraws(); } if(b.dataset.a==='clear'){ S.draws=[]; saveDraws(); } };
+    document.querySelectorAll('#gfTools [data-a]').forEach(b=>b.style.cssText=btnCss(false));
+    const names={ema20:'EMA 20',ema50:'EMA 50',ema200:'EMA 200',vwap:'VWAP',bb:'Bollinger',vol:'Volumen',rsi:'RSI'};
+    const paintI=()=>{ $('gfInds').innerHTML=Object.keys(names).map(k=>`<button data-i="${k}" style="${btnCss(S.ind[k])}">${names[k]}</button>`).join(''); };
+    paintI();
+    $('gfInds').onclick=e=>{ const k=e.target.dataset.i; if(!k) return; S.ind[k]=!S.ind[k]; store.set('gf_ind',S.ind); paintI(); applyInd(); };
+    $('gfSym').addEventListener('keydown',e=>{ if(e.key==='Enter'){ let v=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''); if(!v) return; S.sym=v.endsWith('USDT')?v:v+'USDT'; reload(); e.target.blur(); } });
+    setTool('cursor'); bindDraw();
+  }
+  async function reload(){
+    S.draws = store.get(key()) || []; open24=null; S.candles=[];
+    try{ await loadHist(); connect(); stats24(); }
+    catch(e){ $('gfLive').textContent='● moneda no encontrada en Binance'; $('gfLive').style.color=DN; }
+  }
+  function init(){
+    started=true;
+    const saved=store.get('gf_ind'); if(saved) Object.assign(S.ind,saved);
+    build();
+    const base={ layout:{background:{color:'#0a0c0f'},textColor:'#8b98a8',fontFamily:'JetBrains Mono, monospace',fontSize:10},
+      grid:{vertLines:{color:'rgba(255,255,255,.035)'},horzLines:{color:'rgba(255,255,255,.035)'}},
+      rightPriceScale:{borderColor:'rgba(255,255,255,.08)'}, timeScale:{borderColor:'rgba(255,255,255,.08)',timeVisible:true,secondsVisible:false},
+      crosshair:{mode:LightweightCharts.CrosshairMode.Normal} };
+    chart=LightweightCharts.createChart($('gfChart'),{...base,width:$('gfChart').clientWidth,height:440});
+    cs=chart.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN});
+    vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
+    chart.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}});
+    const line=(c,w=1.5)=>chart.addLineSeries({color:c,lineWidth:w,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+    series.ema20=line('#4aa3ff'); series.ema50=line(GOLD); series.ema200=line('#c678dd'); series.vwap=line('#e6edf3',1);
+    series.bb_u=line('rgba(139,152,168,.8)',1); series.bb_l=line('rgba(139,152,168,.8)',1); series.bb_m=line('rgba(139,152,168,.4)',1);
+    rsiChart=LightweightCharts.createChart($('gfRsi'),{...base,width:$('gfRsi').clientWidth,height:120,timeScale:{...base.timeScale,visible:false}});
+    rsiS=rsiChart.addLineSeries({color:'#4aa3ff',lineWidth:1.5,priceLineVisible:false});
+    [70,30].forEach(p=>rsiS.createPriceLine({price:p,color:'rgba(139,152,168,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false}));
+    chart.timeScale().subscribeVisibleLogicalRangeChange(r=>{ if(!r) return; if(r.from<30) loadMore(); if(S.ind.rsi) { try{ rsiChart.timeScale().setVisibleLogicalRange(r); }catch(e){} } });
+    chart.subscribeCrosshairMove(p=>{ const d=p.seriesData&&p.seriesData.get(cs); const el=$('gfOhlc');
+      el.textContent = d? `A ${fp(d.open)}  M ${fp(d.high)}  m ${fp(d.low)}  C ${fp(d.close)}` : ''; });
+    new ResizeObserver(()=>{ const w=$('gfChart').clientWidth; chart.applyOptions({width:w}); rsiChart.applyOptions({width:w}); }).observe($('gfChart'));
+    drawAll(); reload();
+  }
+  document.addEventListener('click',e=>{ const b=e.target.closest('[data-tab="grafico"]'); if(!b) return;
+    setTimeout(()=>{ if(!started) init(); else { chart.applyOptions({width:$('gfChart').clientWidth}); if(!S.ws||S.ws.readyState>1) connect(); } },60); });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && started && $('panel-grafico').classList.contains('active') && (!S.ws||S.ws.readyState>1)) connect(); });
+})();
+</script>
+
 <script>
 const BINANCE = 'https://api.binance.com';
 const FUTURES = 'https://fapi.binance.com';
@@ -2989,6 +3221,22 @@ document.getElementById('liqGoBtn').addEventListener('click', async ()=>{
         // análisis completo, que es de la pestaña Analizar.
         const result = E.computeScore(data, null, [], {}, {}, null);
         wrap.style.display = '';
+        // ── FLUJO: precio vs CVD real vs OI vs funding (solo lectura, no toca los gráficos) ──
+        (async () => {
+          const fb = document.getElementById('liqFlujoBox');
+          try{
+            const oi = data.source==='Binance' ? await E.fetchOpenInterestTrend(q, liqCurrentTf).catch(()=>null) : null;
+            const d = E.divergenciasFlujo(data.candles, { oiValues: oi?.values || null, funding: data.funding });
+            const col = l => l==='LONG' ? '#089981' : '#F23645';
+            const filas = d.items.length ? d.items.map(i => `<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);">
+                <span style="font:600 10px 'JetBrains Mono',monospace;color:${col(i.lado)};min-width:44px;padding-top:2px;">${i.tipo}</span>
+                <div><div style="color:#e6edf3;font-weight:600;">${i.titulo} <span style="color:${col(i.lado)};font:600 10px 'JetBrains Mono',monospace;">${i.lado==='LONG'?'FAVORECE LONG':'FAVORECE SHORT'}</span></div>
+                <div style="font-size:11.5px;line-height:1.45;margin-top:2px;">${i.texto}</div></div></div>`).join('')
+              : `<div style="padding:12px 0;">Sin divergencias: precio, CVD, OI y funding coinciden.</div>`;
+            const pie = `<div style="padding:8px 0;font:500 10px 'JetBrains Mono',monospace;color:#8b98a8;">CVD ${d.cvdReal?'real (volumen agresivo)':'aproximado'}${oi?'':' · sin OI'}${data.funding==null?' · sin funding':''}${d.sesgo?` · sesgo ${d.sesgo}`:''}</div>`;
+            fb.innerHTML = filas + pie;
+          }catch(e){ fb.textContent = 'Sin datos de flujo para esta moneda.'; }
+        })();
         const precio = data.price;
 
         // ── BASE COMÚN: escala, rejilla y velas ──
