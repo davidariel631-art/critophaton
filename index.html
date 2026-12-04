@@ -186,10 +186,10 @@
   .bn-btn .bn-icon{line-height:1;display:flex;}
   .bn-btn .bn-icon svg{width:21px;height:21px;}
   .bn-btn.active{color:var(--amber);}
+  .tabnav{display:none;}
+  .bottom-nav{display:flex;}
+  .wrap{padding-bottom:96px;}
   @media (display-mode: standalone){
-    .tabnav{display:none;}
-    .bottom-nav{display:flex;}
-    .wrap{padding-bottom:96px;}
     header{padding-top:4px;}
     header h1{font-size:19px;}
   }
@@ -299,7 +299,7 @@
   .prob-row .pr-fill{height:100%;border-radius:4px;}
 </style>
 </head>
-<body>
+<body class="gf-mode">
   <!-- Splash de bienvenida: arranca con el MISMO color exacto que la pantalla del sistema (así la
        transición es invisible), y solo se muestra en celular (no en PC). Se saca recién cuando la
        app termina de cargar de verdad, no con un tiempo fijo. -->
@@ -449,15 +449,15 @@
     <div class="t-item"><div class="t-k">Petróleo (USO)</div><div class="t-v" id="tOil">—</div></div>
   </div>
 
-  <div style="text-align:right;margin-top:-10px;margin-bottom:8px;"><span class="info-btn" data-info-titulo="Sobre estos datos" data-info-texto="USD Strength es un proxy propio (EUR/GBP/JPY vs USD, datos del BCE vía Frankfurter.app) — no es el índice DXY real. S&amp;P500/Nasdaq/Dow/Oro/Plata/Petróleo son sus ETFs más líquidos (SPY/QQQ/DIA/GLD/SLV/USO vía Twelve Data), no el índice o futuro puro — se actualizan cada 30 min.">ⓘ</span></div>
+  <div id="infoDatosBar" style="text-align:right;margin-top:-10px;margin-bottom:8px;"><span class="info-btn" data-info-titulo="Sobre estos datos" data-info-texto="USD Strength es un proxy propio (EUR/GBP/JPY vs USD, datos del BCE vía Frankfurter.app) — no es el índice DXY real. S&amp;P500/Nasdaq/Dow/Oro/Plata/Petróleo son sus ETFs más líquidos (SPY/QQQ/DIA/GLD/SLV/USO vía Twelve Data), no el índice o futuro puro — se actualizan cada 30 min.">ⓘ</span></div>
 
   <div class="subrow" id="greetingBanner" style="display:none;margin-bottom:14px;"></div>
 
   <div class="tabnav" id="tabNav">
-    <button class="tab-btn active" data-tab="analizar">Analizar</button>
+    <button class="tab-btn active" data-tab="grafico">Gráfico</button>
+    <button class="tab-btn" data-tab="analizar">Consultar</button>
     <button class="tab-btn" data-tab="heatmap">Heatmap</button>
     <button class="tab-btn" data-tab="liquidez">Liquidez</button>
-    <button class="tab-btn" data-tab="grafico">Gráfico</button>
     <button class="tab-btn" data-tab="dexnuevos">DEX Nuevos</button>
     <button class="tab-btn" data-tab="comparar">Comparar</button>
     <button class="tab-btn" data-tab="historial">Historial</button>
@@ -467,10 +467,10 @@
   </div>
 
   <nav class="bottom-nav" id="bottomNav">
-    <button class="bn-btn active" data-tab="analizar"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.1-3.4-3.4-4.2 4.2"/></svg></span><span>Analizar</span></button>
+    <button class="bn-btn active" data-tab="grafico"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 3 5-7"/></svg></span><span>Gráfico</span></button>
     <button class="bn-btn" data-tab="liquidez"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69s5 5.5 5 9.31a5 5 0 0 1-10 0c0-3.81 5-9.31 5-9.31z"/></svg></span><span>Liquidez</span></button>
+    <button class="bn-btn" data-tab="analizar"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span>Consultar</span></button>
     <button class="bn-btn" data-tab="thehaton"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 10h16M12 3l8 5H4l8-5zM6 10v8M10 10v8M14 10v8M18 10v8"/></svg></span><span>TheHaton</span></button>
-    <button class="bn-btn" data-tab="heatmap"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span><span>Heatmap</span></button>
     <button class="bn-btn" id="bnMoreBtn"><span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span><span>Más</span></button>
   </nav>
 
@@ -483,7 +483,7 @@
         <div class="subrow" id="huntStatus" style="margin-top:8px;">Desactivado.</div>
         <div id="huntFound" style="margin-top:8px;"></div>
       </div>
-      <button class="more-item" data-tab="grafico">Gráfico</button>
+      <button class="more-item" data-tab="heatmap">Heatmap</button>
       <button class="more-item" data-tab="wallet">Wallet</button>
       <button class="more-item" data-tab="dexnuevos">DEX Nuevos</button>
       <button class="more-item" data-tab="comparar">Comparar</button>
@@ -551,7 +551,7 @@
     </div>
   </div>
 
-  <div class="tabpanel active" id="panel-analizar">
+  <div class="tabpanel" id="panel-analizar">
   <div class="card search-card-v2">
     <div class="search-card-titulo">🔍 Analizar una moneda</div>
     <div class="searchrow">
@@ -922,50 +922,61 @@
     </div>
   </div>
 
-  <div class="tabpanel" id="panel-grafico">
+  <div class="tabpanel active" id="panel-grafico">
     <style>
       #panel-grafico{--bg:#07070B;--line:rgba(255,255,255,.07);--mut:#8b98a8;--gold:#F5A524;--up:#089981;--dn:#F23645}
-      #gfWrap{display:flex;flex-direction:column;gap:6px;height:80dvh;min-height:520px;background:var(--bg);border-radius:12px;padding:8px}
-      #panel-grafico.fs #gfWrap{position:fixed;inset:0;z-index:2000;height:auto;border-radius:0;padding:max(env(safe-area-inset-top),8px) 8px max(env(safe-area-inset-bottom),8px)}
+      body.gf-mode header,body.gf-mode #tickerBar,body.gf-mode #greetingBanner,body.gf-mode #infoDatosBar{display:none!important}
+      body.gf-mode .wrap{padding:0!important;max-width:none!important;margin:0!important}
+      #panel-grafico.active{display:block;position:fixed;left:0;right:0;top:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:40;background:var(--bg)}
+      #gfWrap{display:flex;flex-direction:column;gap:4px;height:100%;background:var(--bg);padding:max(env(safe-area-inset-top),6px) 6px 4px}
       .gf-row{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;flex:none}
       .gf-row::-webkit-scrollbar{display:none}
       .gf-chip{flex:none;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:#0d0e14;color:#c4cdd6;font:600 11px 'JetBrains Mono',monospace;cursor:pointer;white-space:nowrap}
       .gf-chip.on{border-color:var(--gold);color:var(--gold);background:rgba(245,165,36,.1)}
-      .gf-sep{flex:none;width:1px;height:18px;background:var(--line)}
-      #gfStage{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+      .gf-chip.sm{padding:3px 7px;font-size:9.5px;background:rgba(7,7,11,.82)}
+      #gfStage{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);position:relative}
       .gf-box{position:relative;flex:none;border-top:1px solid var(--line)}
-      #gfMainBox{position:relative;flex:1;min-height:200px}
-      .gf-tag{position:absolute;left:8px;top:4px;z-index:6;font:600 9.5px 'JetBrains Mono',monospace;color:var(--mut);pointer-events:none}
-      #gfRail{position:absolute;left:6px;top:30px;z-index:7;display:flex;flex-direction:column;gap:4px}
-      #gfRail button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:rgba(13,14,20,.92);color:#c4cdd6;font:600 14px 'JetBrains Mono',monospace;cursor:pointer;padding:0}
+      #gfMainBox{position:relative;flex:1;min-height:160px}
+      .gf-tag{position:absolute;left:8px;top:3px;z-index:6;font:600 9px 'JetBrains Mono',monospace;color:var(--mut);pointer-events:none}
+      #gfRail{position:absolute;left:5px;top:34px;z-index:7;display:flex;flex-direction:column;gap:3px}
+      #gfRail button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(13,14,20,.9);color:#c4cdd6;font:600 13px 'JetBrains Mono',monospace;cursor:pointer;padding:0}
       #gfRail button.on{border-color:var(--gold);color:var(--gold)}
+      #gfSheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#0d0e14;border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding:8px 10px 12px;transform:translateY(105%);transition:transform .22s ease;max-height:60%}
+      #gfSheet.open{transform:none}
+      #gfSheetBody{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
+      .gf-seg{display:flex;gap:4px}
+      .gf-seg button{flex:1;padding:7px 4px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 11px 'JetBrains Mono',monospace}
+      .gf-seg button.on{background:rgba(245,165,36,.12);border-color:var(--gold);color:var(--gold)}
     </style>
     <div id="gfWrap">
       <div class="gf-row" style="justify-content:space-between;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <input id="gfSym" value="BTC" autocapitalize="characters" autocomplete="off" style="width:78px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0d0e14;color:#e6edf3;font:700 13px 'JetBrains Mono',monospace;text-transform:uppercase;">
-          <span id="gfPrice" style="font:700 22px 'JetBrains Mono',monospace;color:#e6edf3;">—</span>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <input id="gfSym" value="BTC" autocapitalize="characters" autocomplete="off" style="width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d0e14;color:#e6edf3;font:700 12.5px 'JetBrains Mono',monospace;text-transform:uppercase;">
+          <span id="gfPrice" style="font:700 19px 'JetBrains Mono',monospace;color:#e6edf3;">—</span>
           <span id="gfChg" style="font:600 11px 'JetBrains Mono',monospace;color:#8b98a8;"></span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span id="gfLive" style="font:600 10px 'JetBrains Mono',monospace;color:#8b98a8;">●</span>
-          <button class="gf-chip" id="gfFs" title="Pantalla completa">⛶</button>
+          <button class="gf-chip" id="gfGear">Capas ▴</button>
         </div>
       </div>
-      <div class="gf-row" id="gfHoy"></div>
       <div class="gf-row" id="gfTfs"></div>
-      <div class="gf-row" id="gfInds"></div>
       <div id="gfStage">
         <div id="gfMainBox">
           <div id="gfChart" style="position:absolute;inset:0;"></div>
           <canvas id="gfDraw" style="z-index:5;position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;touch-action:none;"></canvas>
           <div id="gfRail"></div>
-          <div id="gfOhlc" class="gf-tag" style="left:46px;"></div>
-          <div id="gfHint" style="z-index:6;position:absolute;left:46px;bottom:6px;font:500 10px 'JetBrains Mono',monospace;color:#8b98a8;pointer-events:none;"></div>
+          <div id="gfOhlc" class="gf-tag" style="left:44px;"></div>
+          <div id="gfHoy" style="position:absolute;left:44px;top:17px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 120px);pointer-events:none;"></div>
+          <div id="gfHint" style="z-index:6;position:absolute;left:44px;bottom:5px;font:500 10px 'JetBrains Mono',monospace;color:#8b98a8;pointer-events:none;"></div>
         </div>
-        <div class="gf-box" id="gfCvdBox" style="height:120px;"><div class="gf-tag" id="gfCvdTag">CVD</div><div id="gfCvd" style="position:absolute;inset:0;"></div></div>
-        <div class="gf-box" id="gfOiBox" style="height:100px;"><div class="gf-tag">OPEN INTEREST</div><div id="gfOi" style="position:absolute;inset:0;"></div></div>
-        <div class="gf-box" id="gfRsiBox" style="height:90px;display:none;"><div class="gf-tag">RSI 14</div><div id="gfRsi" style="position:absolute;inset:0;"></div></div>
+        <div class="gf-box" id="gfCvdBox" style="height:84px;"><div class="gf-tag" id="gfCvdTag">CVD</div><div id="gfCvd" style="position:absolute;inset:0;"></div></div>
+        <div class="gf-box" id="gfOiBox" style="height:72px;"><div class="gf-tag">OPEN INTEREST</div><div id="gfOi" style="position:absolute;inset:0;"></div></div>
+        <div class="gf-box" id="gfRsiBox" style="height:64px;display:none;"><div class="gf-tag">RSI 14</div><div id="gfRsi" style="position:absolute;inset:0;"></div></div>
+        <div id="gfSheet">
+          <div class="gf-seg" id="gfSeg"></div>
+          <div id="gfSheetBody"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1220,8 +1231,8 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   const TFS = {'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400};
   const OIP = {'1m':'5m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d'};
   const S = { sym:'BTCUSDT', tf:'15m', fut:true, candles:[], oi:[], ws:null, wsTry:0, loadingMore:false, tool:'cursor',
-    ind:{ema20:true,ema50:true,ema200:false,vwap:false,bb:false,vol:true,rsi:false,cvd:true,delta:false,oi:true,div:true,walls:true,bubbles:true,pools:true},
-    draws:[], pend:null, preview:null, walls:null, trades:[], tradeSizes:[], divs:[], pivH:[], pivL:[], pools:[], funding:null };
+    ind:{ema20:true,ema50:true,ema200:false,vwap:false,bb:false,vol:true,rsi:false,cvd:true,delta:false,oi:true,div:true,walls:true,bubbles:true,pools:true,perfil:false},
+    draws:[], pend:null, preview:null, walls:null, trades:[], tradeSizes:[], divs:[], pivH:[], pivL:[], pools:[], funding:null, sheet:'ind' };
   window._gfEstado = S;
   let chart,cs,vs, cvdChart,cvdS,dltS, oiChart,oiS, rsiChart,rsiS, series={}, started=false, pollT=0, open24=null, lastUpd=0, syncing=false;
   const fp = v => v==null?'—':(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):v>=1?v.toFixed(4):v.toPrecision(5));
@@ -1285,7 +1296,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const h=hoy(), el=$('gfHoy'); if(!Array.isArray(h)){ el.innerHTML=''; return; }
     const uniq=[]; h.forEach(x=>{ if(!uniq.find(u=>u.t===x.t)) uniq.push(x); });
     const f=S.funding!=null?`<span class="gf-chip" style="color:${Math.abs(S.funding)>=0.05?GOLD:'#c4cdd6'}">Funding ${S.funding.toFixed(3)}%</span>`:'';
-    el.innerHTML = `<span class="gf-chip" style="color:#8b98a8">HOY</span>` + (uniq.length? uniq.map(x=>`<span class="gf-chip" style="border-color:${x.l==='LONG'?UP:DN};color:${x.l==='LONG'?UP:DN}">${x.t}${x.live?' · formándose':''}</span>`).join('') : `<span class="gf-chip">Sin divergencias</span>`) + f;
+    el.innerHTML = (uniq.length? uniq.map(x=>`<span class="gf-chip sm" style="border-color:${x.l==='LONG'?UP:DN};color:${x.l==='LONG'?UP:DN}">${x.t}${x.live?' · formándose':''}</span>`).join('') : `<span class="gf-chip sm">Sin divergencias</span>`) + f.replace('class="gf-chip"','class="gf-chip sm"');
   }
   function markers(){
     const m=[]; const c=S.candles;
@@ -1419,6 +1430,12 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     if(S.ind.bubbles) S.trades.forEach(t=>{ const x=tToX(t.time), y=pToY(t.price); if(x==null||y==null||x<0||x>axisX) return; const r=Math.min(18,3+Math.sqrt(t.usd)/60);
       g.fillStyle=t.side==='buy'?'rgba(8,153,129,.35)':'rgba(242,54,69,.35)'; g.strokeStyle=t.side==='buy'?UP:DN; g.lineWidth=1; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.stroke();
       if(r>9){ g.fillStyle='#fff'; g.fillText(fm(t.usd),x-8,y+3); } });
+    // perfil de volumen (POC / VAH / VAL) sobre las últimas 300 velas
+    if(S.ind.perfil&&c.length>50){ const v=c.slice(-300), lo=Math.min(...v.map(x=>x.low)), hi=Math.max(...v.map(x=>x.high)), N=48, st=(hi-lo)/N||1, pf=new Array(N).fill(0);
+      v.forEach(x=>{ const a=Math.max(0,Math.floor((x.low-lo)/st)), b=Math.min(N-1,Math.floor((x.high-lo)/st)), r=x.vol/(b-a+1); for(let i=a;i<=b;i++) pf[i]+=r; });
+      const tot=pf.reduce((p,q)=>p+q,0), mx=Math.max(...pf), poc=pf.indexOf(mx); let a=poc,b=poc,acc=pf[poc]; while(acc<tot*0.7&&(a>0||b<N-1)){ const dn=a>0?pf[a-1]:-1, up=b<N-1?pf[b+1]:-1; if(up>=dn){b++;acc+=pf[b];} else {a--;acc+=pf[a];} }
+      for(let i=0;i<N;i++){ const y1=pToY(lo+(i+1)*st), y2=pToY(lo+i*st); if(y1==null||y2==null) continue; const w=70*pf[i]/mx; g.fillStyle=i>=a&&i<=b?'rgba(245,165,36,.20)':'rgba(255,255,255,.09)'; g.fillRect(axisX-w,y1+.5,w,Math.max(1,y2-y1-1)); }
+      [[poc+.5,'POC',GOLD],[b+1,'VAH',MUT],[a,'VAL',MUT]].forEach(([i,t,col])=>{ const p=lo+i*st, y=pToY(p); if(y==null) return; g.strokeStyle=col; g.globalAlpha=.8; g.lineWidth=t==='POC'?1.5:1; g.setLineDash(t==='POC'?[]:[3,3]); g.beginPath(); g.moveTo(axisX-90,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); g.globalAlpha=1; pill(`${t} ${fp(p)}`,axisX-90-g.measureText(`${t} ${fp(p)}`).width-10,y,'rgba(7,7,11,.88)',col); }); }
     // dibujos del usuario
     const one=(d,prev)=>{ g.save(); g.lineWidth=1.5; g.strokeStyle=prev?'rgba(245,165,36,.7)':GOLD; g.fillStyle=GOLD;
       if(d.t==='hline'){ const y=pToY(d.a.price); if(y!=null){ g.setLineDash([6,4]); g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); pill(fp(d.a.price),axisX,y,GOLD,BG); } }
@@ -1441,11 +1458,19 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     $('gfTfs').onclick=e=>{ const t=e.target.dataset.tf; if(!t) return; S.tf=t; paintTf(); reload(); };
     $('gfRail').innerHTML=TOOLS.map(([k,g,n])=>`<button data-t="${k}" title="${n}">${g}</button>`).join('');
     $('gfRail').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const t=b.dataset.t; if(t==='undo'){S.draws.pop();saveDraws();} else if(t==='clear'){S.draws=[];saveDraws();} else setTool(t); };
-    const names=[['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['vwap','VWAP'],['bb','Bollinger'],['vol','Volumen Δ'],['rsi','RSI'],'|',['cvd','CVD velas'],['delta','Delta'],['oi','OI velas'],['div','Divergencias'],['walls','Muros'],['bubbles','Burbujas'],['pools','Liquidez']];
-    const paintI=()=>{ $('gfInds').innerHTML=names.map(n=>n==='|'?'<span class="gf-sep"></span>':`<button class="gf-chip ${S.ind[n[0]]?'on':''}" data-i="${n[0]}">${n[1]}</button>`).join(''); }; paintI();
-    $('gfInds').onclick=e=>{ const k=e.target.dataset.i; if(!k) return; S.ind[k]=!S.ind[k]; if(k==='delta'&&S.ind.delta) S.ind.cvd=false; if(k==='cvd'&&S.ind.cvd) S.ind.delta=false; store.set('gf_ind',S.ind); paintI(); applyInd(); if(k==='walls') loadBook(); };
+    const G={ind:[['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['vwap','VWAP'],['bb','Bollinger'],['vol','Volumen Δ'],['rsi','RSI']],
+              flow:[['cvd','CVD velas'],['delta','Delta'],['oi','OI velas'],['div','Divergencias'],['bubbles','Burbujas']],
+              liq:[['walls','Muros'],['pools','Pools EQH/EQL'],['perfil','Perfil POC/VAH/VAL']]};
+    const SEG=[['ind','Indicadores'],['flow','Order flow'],['liq','Liquidez']];
+    const paintI=()=>{ $('gfSeg').innerHTML=SEG.map(([k,n])=>`<button data-s="${k}" class="${S.sheet===k?'on':''}">${n}</button>`).join('');
+      $('gfSheetBody').innerHTML=G[S.sheet].map(n=>`<button class="gf-chip ${S.ind[n[0]]?'on':''}" data-i="${n[0]}">${n[1]}</button>`).join('')
+        +(S.sheet==='liq'?`<button class="gf-chip" data-go="liq" style="width:100%;margin-top:4px;">Abrir mi mapa de liquidez completo (Camino · Evolución) ›</button>`:''); }; paintI();
+    $('gfSeg').onclick=e=>{ const k=e.target.dataset.s; if(!k) return; S.sheet=k; paintI(); };
+    $('gfSheetBody').onclick=e=>{ if(e.target.dataset.go==='liq'){ $('gfSheet').classList.remove('open'); const li=document.getElementById('liqInput'); if(li) li.value=S.sym.replace('USDT',''); switchTab('liquidez'); setTimeout(()=>{ const b=document.getElementById('liqGoBtn'); if(b) b.click(); },200); return; }
+      const k=e.target.dataset.i; if(!k) return; S.ind[k]=!S.ind[k]; if(k==='delta'&&S.ind.delta) S.ind.cvd=false; if(k==='cvd'&&S.ind.cvd) S.ind.delta=false; store.set('gf_ind',S.ind); paintI(); applyInd(); if(k==='walls') loadBook(); };
+    $('gfGear').onclick=()=>{ const o=$('gfSheet').classList.toggle('open'); $('gfGear').textContent=o?'Capas ▾':'Capas ▴'; };
+    $('gfMainBox').addEventListener('pointerdown',()=>{ if($('gfSheet').classList.contains('open')&&S.tool==='cursor'){ $('gfSheet').classList.remove('open'); $('gfGear').textContent='Capas ▴'; } });
     $('gfSym').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''); if(!v) return; S.sym=v.endsWith('USDT')?v:v+'USDT'; reload(); e.target.blur(); } });
-    $('gfFs').onclick=()=>{ $('panel-grafico').classList.toggle('fs'); setTimeout(resize,80); };
     setTool('cursor'); bindDraw();
   }
   async function reload(){
@@ -1482,6 +1507,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   }
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-tab="grafico"]'); if(!b) return;
     setTimeout(()=>{ if(!started) init(); else { resize(); if(!S.ws||S.ws.readyState>1) connect(); } },80); });
+  setTimeout(()=>{ if(!started&&$('panel-grafico').classList.contains('active')) init(); },700);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&started&&$('panel-grafico').classList.contains('active')&&(!S.ws||S.ws.readyState>1)) connect(); });
 })();
 </script>
@@ -2955,6 +2981,7 @@ if(!window.matchMedia('(display-mode: standalone)').matches){
 }
 
 function switchTab(tabName){
+  document.body.classList.toggle('gf-mode', tabName==='grafico');
   // ═══ EL ENCABEZADO SOLO EN "ANALIZAR" ═══
   // La barra de datos macro (Fear&Greed, dominancias, índices) y el saludo con el último
   // análisis solo tienen sentido en la pantalla de análisis. En Liquidez, Heatmap o TheHaton
