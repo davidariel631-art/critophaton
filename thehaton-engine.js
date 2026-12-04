@@ -2186,7 +2186,9 @@ function computeCVD(candles, lookback=50){
   for(const c of recent){
     const range = (c.h-c.l) || 1e-9;
     const buyRatio = (c.c-c.l)/range; // 1 = cerró en el máximo (todo comprador), 0 = cerró en el mínimo (todo vendedor)
-    const delta = c.v*(buyRatio*2-1); // escala a -volumen..+volumen
+    // Si la vela trae el volumen comprador agresivo real (Binance), el delta es REAL: compra - venta.
+    // Solo se cae a la aproximación por cierre cuando el exchange no lo entrega.
+    const delta = (c.vc != null && c.vc > 0 && c.vv != null) ? (c.vc - c.vv) : c.v*(buyRatio*2-1);
     cvd += delta;
     series.push(cvd);
   }
@@ -2197,7 +2199,7 @@ function computeCVD(candles, lookback=50){
   const minPriceIdx = priceCloses.indexOf(Math.min(...priceCloses));
   const bearishDivergence = maxPriceIdx===priceCloses.length-1 && series.at(-1) < Math.max(...series.slice(0,-5));
   const bullishDivergence = minPriceIdx===priceCloses.length-1 && series.at(-1) > Math.min(...series.slice(0,-5));
-  return { cvd: series.at(-1), series, bearishDivergence, bullishDivergence };
+  return { cvd: series.at(-1), series, bearishDivergence, bullishDivergence, real: recent.every(c=>c.vc>0) };
 }
 
 function detectCandlePattern(candles){
@@ -6374,6 +6376,66 @@ export function scalpDiario(candles15, candles1h, opciones = {}){
 //   2. Lo que obliga a esperar (la idea sirve, el momento no)
 //   3. Lo que reduce el tamaño (se opera, pero con menos)
 //   4. Lo que confirma (se opera normal)
+
+// ═══ DIVERGENCIAS DE FLUJO: PRECIO vs CVD vs OPEN INTEREST vs FUNDING ═══
+// Cada uno por separado dice poco; lo que vale es cuando se contradicen:
+//  - precio sube y el CVD real no acompaña  -> compran pero sin agresividad (techo débil)
+//  - precio sube con OI cayendo             -> cierre de shorts, no plata nueva (sube sin combustible)
+//  - precio sube con OI subiendo + funding alto -> longs apilados, combustible para barrida
+// Es EVIDENCIA para decidir y para mostrar, no un voto del score.
+export function divergenciasFlujo(candles, { oiValues = null, funding = null, velasOI = null } = {}){
+  const out = { items: [], sesgo: null, resumen: null };
+  if(!candles || candles.length < 30) return out;
+  const vel = candles.slice(-40);
+  // CVD real acumulado sobre la ventana
+  let acc = 0; const cvd = vel.map(c => { acc += (c.vc>0 && c.vv!=null) ? (c.vc-c.vv) : 0; return acc; });
+  const real = vel.every(c => c.vc > 0);
+  const px = vel.map(c => c.c);
+  const rec = 8, prev = px.length - rec;
+  const maxPrev = Math.max(...px.slice(0, prev)), minPrev = Math.min(...px.slice(0, prev));
+  const cvdMaxPrev = Math.max(...cvd.slice(0, prev)), cvdMinPrev = Math.min(...cvd.slice(0, prev));
+  const pxRec = Math.max(...px.slice(prev)), pxRecMin = Math.min(...px.slice(prev));
+  const cvdRec = Math.max(...cvd.slice(prev)), cvdRecMin = Math.min(...cvd.slice(prev));
+  if(real){
+    if(pxRec > maxPrev && cvdRec < cvdMaxPrev) out.items.push({ tipo:'CVD', lado:'SHORT', fuerza:2,
+      titulo:'Precio hace máximo, CVD no', texto:'El precio marca un máximo nuevo pero el volumen comprador agresivo real no lo acompaña. Techo débil.' });
+    if(pxRecMin < minPrev && cvdRecMin > cvdMinPrev) out.items.push({ tipo:'CVD', lado:'LONG', fuerza:2,
+      titulo:'Precio hace mínimo, CVD no', texto:'El precio marca un mínimo nuevo pero la venta agresiva real no lo acompaña. Piso débil.' });
+  }
+  // OI vs precio sobre la misma ventana
+  if(oiValues && oiValues.length >= 4){
+    const n = oiValues.length - 1;
+    const oiPct = (oiValues.at(-1) - oiValues[0]) / (oiValues[0] || 1) * 100;
+    const k = Math.min(n, px.length - 1);
+    const pxPct = (px.at(-1) - px.at(-1 - k)) / (px.at(-1 - k) || 1) * 100;
+    const mueveP = Math.abs(pxPct) >= 0.6, mueveOI = Math.abs(oiPct) >= 2;
+    if(mueveP && mueveOI){
+      if(pxPct > 0 && oiPct > 0) out.items.push({ tipo:'OI', lado:'LONG', fuerza:1, titulo:'Sube con OI subiendo',
+        texto:`Precio ${pxPct.toFixed(1)}% con OI +${oiPct.toFixed(1)}%: entra plata nueva a favor. Sano, salvo que el funding ya esté alto.` });
+      if(pxPct > 0 && oiPct < 0) out.items.push({ tipo:'OI', lado:'SHORT', fuerza:2, titulo:'Sube con OI cayendo',
+        texto:`Precio ${pxPct.toFixed(1)}% pero OI ${oiPct.toFixed(1)}%: es cierre de shorts, no compra nueva. Sube sin combustible.` });
+      if(pxPct < 0 && oiPct > 0) out.items.push({ tipo:'OI', lado:'SHORT', fuerza:1, titulo:'Baja con OI subiendo',
+        texto:`Precio ${pxPct.toFixed(1)}% con OI +${oiPct.toFixed(1)}%: shorts nuevos empujando. Si el funding es muy negativo, ojo con el squeeze.` });
+      if(pxPct < 0 && oiPct < 0) out.items.push({ tipo:'OI', lado:'LONG', fuerza:2, titulo:'Baja con OI cayendo',
+        texto:`Precio ${pxPct.toFixed(1)}% y OI ${oiPct.toFixed(1)}%: cierre de longs. La caída se agota, el piso puede estar cerca.` });
+    }
+  }
+  // Funding extremo = posicionamiento apilado
+  if(funding != null && isFinite(funding)){
+    const f = funding * 100; // % por período
+    if(f >= 0.05) out.items.push({ tipo:'FUND', lado:'SHORT', fuerza: f >= 0.1 ? 2 : 1, titulo:'Funding alto',
+      texto:`Funding ${f.toFixed(3)}%: longs apilados pagando caro. Combustible para una barrida hacia abajo.` });
+    else if(f <= -0.05) out.items.push({ tipo:'FUND', lado:'LONG', fuerza: f <= -0.1 ? 2 : 1, titulo:'Funding muy negativo',
+      texto:`Funding ${f.toFixed(3)}%: shorts apilados. Combustible para un squeeze hacia arriba.` });
+  }
+  const pL = out.items.filter(i=>i.lado==='LONG').reduce((s,i)=>s+i.fuerza,0);
+  const pS = out.items.filter(i=>i.lado==='SHORT').reduce((s,i)=>s+i.fuerza,0);
+  out.sesgo = pL - pS >= 2 ? 'LONG' : pS - pL >= 2 ? 'SHORT' : null;
+  out.cvdReal = real;
+  out.resumen = out.items.length ? out.items.map(i=>i.titulo).join(' · ') : 'Sin divergencias: precio, CVD, OI y funding coinciden';
+  return out;
+}
+
 export function decidirQueHacer({ sintesis, result, setup, liquidez, libro, compresion,
                                    cinta, apalancamiento, calendario, flujo, retrocesoCinta,
                                    // Los cuatro pasos: contexto, sesgo, fuerza y ubicación.
@@ -6390,7 +6452,9 @@ export function decidirQueHacer({ sintesis, result, setup, liquidez, libro, comp
                                    // Cuántas posiciones abiertas hay: la 25ª no es como la 1ª
                                    posicionesAbiertas, maxPosiciones,
                                    // Calidad de los datos con los que se está decidiendo
-                                   calidadDatos }){
+                                   calidadDatos,
+                                   // Divergencias precio/CVD/OI/funding
+                                   divergencias }){
   const dir = sintesis?.direccion;
   const precio = result?.metrics?.price;
   const fmtP = v => v == null ? '—' : fmtPrecio(v);
@@ -6464,6 +6528,17 @@ export function decidirQueHacer({ sintesis, result, setup, liquidez, libro, comp
     });
   }
 
+  // Divergencias de flujo en contra: 2+ puntos de fuerza del lado contrario = esperar
+  if(divergencias?.items?.length && dir){
+    const contra = divergencias.items.filter(i => i.lado !== dir);
+    const pts = contra.reduce((s,i)=>s+i.fuerza,0);
+    if(pts >= 2) esperas.push({
+      motivo: `Divergencia en contra: ${contra.map(i=>i.titulo).join(' + ')}`,
+      queEsperar: 'que el flujo (CVD / OI / funding) vuelva a coincidir con el precio',
+      nivel: null,
+      porque: contra.map(i=>i.texto).join(' '),
+    });
+  }
   // Sin fuerza: la dirección puede ser correcta pero el movimiento no llega
   if(pasos?.fuerza && !pasos.fuerza.tiene && dir){
     esperas.push({
