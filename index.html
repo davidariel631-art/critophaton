@@ -1032,6 +1032,7 @@
         </div>
         <div class="gf-box" id="gfCvdBox" style="height:84px;"><div class="gf-tag" id="gfCvdTag">CVD</div><div id="gfCvd" style="position:absolute;inset:0;"></div></div>
         <div class="gf-box" id="gfOiBox" style="height:72px;"><div class="gf-tag" id="gfOiTag">OPEN INTEREST</div><div id="gfOi" style="position:absolute;inset:0;"></div></div>
+        <div class="gf-box" id="gfLsBox" style="height:70px;display:none;"><div class="gf-tag" id="gfLsTag">LONG/SHORT</div><div id="gfLs" style="position:absolute;inset:0;"></div></div>
         <div class="gf-box" id="gfRsiBox" style="height:70px;display:none;"><div class="gf-tag" id="gfRsiTag">RSI</div><div id="gfRsi" style="position:absolute;inset:0;"></div></div>
         <div class="gf-box" id="gfMacdBox" style="height:80px;display:none;"><div class="gf-tag" id="gfMacdTag">MACD</div><div id="gfMacd" style="position:absolute;inset:0;"></div></div>
         <div id="gfSheet">
@@ -1292,10 +1293,10 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   const TFS = {'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400,'3d':259200,'1w':604800,'1M':2592000};
   const OIP = {'1m':'5m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','3d':'1d','1w':'1d','1M':'1d'};
   const S = { sym:'BTCUSDT', tf:'15m', fut:true, candles:[], oi:[], ws:null, wsTry:0, loadingMore:false, tool:'cursor',
-    ind:{ema20:true,ema50:true,ema200:false,vwap:false,bb:false,vol:true,rsi:false,cvd:true,delta:false,oi:true,div:true,walls:true,bubbles:true,pools:true,perfil:false,calor:false,macd:false,rsiDiv:true,agot:false,vwap7:false,vwap30:false,oisplit:false,liqLive:true,libroH:false,liqEst:false,ifbox:false,vpD:false,vpW:false,vpM:false},
+    ind:{ls:false,deriv:true,opts:false,ema20:true,ema50:true,ema200:false,vwap:false,bb:false,vol:true,rsi:false,cvd:true,delta:false,oi:true,div:true,walls:true,bubbles:true,pools:true,perfil:false,calor:false,macd:false,rsiDiv:true,agot:false,vwap7:false,vwap30:false,oisplit:false,liqLive:true,libroH:false,liqEst:false,ifbox:false,vpD:false,vpW:false,vpM:false},
     cfg:{agotN:8,rsi:14,macdF:12,macdS:26,macdG:9,macdSm:1,ema1:20,ema2:50,ema3:200,bbN:20,bbK:2}, mc:null, mcAt:0, mcVer:0, heatCache:null, liqs:[], bookH:new Map(), bookVer:0, est:null, agots:[], vps:[], draws:[], sel:-1, drag:null, pend:null, preview:null, walls:null, trades:[], tradeSizes:[], divs:[], pivH:[], pivL:[], pools:[], funding:null, sheet:'ind' };
   window._gfEstado = S;
-  let chart,cs,vs, cvdChart,cvdS,dltS, oiChart,oiS,oiH, rsiChart,rsiS, macdChart,mHist,mLine,mSig, series={}, started=false, pollT=0, open24=null, lastUpd=0, syncing=false;
+  let lsChart,lsA,lsB,lsC,lsT, chart,cs,vs, cvdChart,cvdS,dltS, oiChart,oiS,oiH, rsiChart,rsiS, macdChart,mHist,mLine,mSig, series={}, started=false, pollT=0, open24=null, lastUpd=0, syncing=false;
   const fp = v => v==null?'—':(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):v>=1?v.toFixed(4):v.toPrecision(5));
   const fm = v => { const a=Math.abs(v); return (v<0?'-':'')+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':a.toFixed(0)); };
   const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
@@ -1416,7 +1417,8 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const uniq=[]; h.forEach(x=>{ if(!uniq.find(u=>u.t===x.t)) uniq.push(x); });
     let mac=''; try{ const fo=window.TheHatonEngine.calendarioMacro().fomc; if(fo&&fo.proxima) mac=`<span class="gf-chip sm">FOMC ${fo.diasParaLaProxima===0?'hoy':fo.diasParaLaProxima+'d'}</span>`; }catch(e){}
     const f=S.funding!=null?`<span class="gf-chip" style="color:${Math.abs(S.funding)>=0.05?GOLD:'#c4cdd6'}">Funding ${S.funding.toFixed(3)}%</span>`:'';
-    el.innerHTML = (uniq.length? uniq.map(x=>`<span class="gf-chip sm" style="border-color:${x.l==='LONG'?UP:DN};color:${x.l==='LONG'?UP:DN}">${x.t}${x.live?' · formándose':''}</span>`).join('') : `<span class="gf-chip sm">Sin divergencias</span>`) + f.replace('class="gf-chip"','class="gf-chip sm"') + mac;
+    const D=S.deriv, dv=(S.ind.deriv&&D)?[ D.prem!=null?`<span class="gf-chip sm" style="color:${D.prem>=0?UP:DN}">Premium CB ${D.prem>=0?'+':''}${D.prem.toFixed(3)}%</span>`:'', D.fAvg!=null?`<span class="gf-chip sm" title="${D.fTxt}" style="color:${Math.abs(D.fAvg)>=0.05?GOLD:'#c4cdd6'}">Fund ${D.nEx}x ${D.fAvg.toFixed(3)}%</span>`:'', D.oiTot?`<span class="gf-chip sm">OI ${D.nEx}x $${(D.oiTot/1e9).toFixed(2)}B</span>`:'', D.lsG?`<span class="gf-chip sm" style="color:${D.lsG>1.1?UP:D.lsG<.9?DN:'#c4cdd6'}">L/S ${D.lsG.toFixed(2)}</span>`:'', D.tkr?`<span class="gf-chip sm" style="color:${D.tkr>1?UP:DN}">Taker ${D.tkr.toFixed(2)}</span>`:'', D.opt?`<span class="gf-chip sm" title="Deribit" style="color:#c678dd">Max pain ${fp(D.opt.maxPain)} · P/C ${D.opt.pc.toFixed(2)}</span>`:'' ].join(''):'';
+    el.innerHTML = dv + (uniq.length? uniq.map(x=>`<span class="gf-chip sm" style="border-color:${x.l==='LONG'?UP:DN};color:${x.l==='LONG'?UP:DN}">${x.t}${x.live?' · formándose':''}</span>`).join('') : `<span class="gf-chip sm">Sin divergencias</span>`) + f.replace('class="gf-chip"','class="gf-chip sm"') + mac;
   }
   function markers(){
     const m=[]; const c=S.candles;
@@ -1445,6 +1447,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     cvdS.applyOptions({visible:!S.ind.delta}); dltS.applyOptions({visible:S.ind.delta});
     $('gfCvdBox').style.display = (S.ind.cvd||S.ind.delta)?'':'none';
     const oiOn = S.ind.oi && S.fut && S.oi.length; $('gfOiBox').style.display = oiOn?'':'none'; if(oiOn){ oiS.setData(oiData()); oiS.applyOptions({visible:!S.ind.oisplit}); oiH.applyOptions({visible:!!S.ind.oisplit}); if(S.ind.oisplit) oiH.setData(oiSplitData()); }
+    lsPaint();
     $('gfRsiBox').style.display=S.ind.rsi?'':'none'; if(S.ind.rsi){ const r=rsi(c,S.cfg.rsi); rsiS.setData(r); const v=r.at(-1)?.value; $('gfRsiTag').innerHTML=`RSI ${S.cfg.rsi} · <span style="color:${v>=70?DN:v<=30?UP:'#e6edf3'}">${v!=null?v.toFixed(1):'—'}</span>`; }
     $('gfMacdBox').style.display=S.ind.macd?'':'none';
     if(S.ind.macd){ const d=macdCalc(c); mHist.setData(d.map(x=>({time:x.t,value:x.h,color:x.h>=0?(x.h>=x.ph?'rgba(8,153,129,.9)':'rgba(8,153,129,.4)'):(x.h<=x.ph?'rgba(242,54,69,.9)':'rgba(242,54,69,.4)')})));
@@ -1499,11 +1502,69 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       ws.onerror=()=>{try{ws.close();}catch(e){}};
     }catch(e){ poll(); }
   }
+  function connectBybitLiq(){ try{ if(S.wsB){ S.wsB.onclose=null; S.wsB.close(); } }catch(e){} const sym=S.sym; if(!S.fut) return;
+    try{ const w=new WebSocket('wss://stream.bybit.com/v5/public/linear'); S.wsB=w; w.onopen=()=>{try{w.send(JSON.stringify({op:'subscribe',args:['allLiquidation.'+sym]}));}catch(e){}};
+      w.onmessage=e=>{ try{ const m=JSON.parse(e.data); if(sym!==S.sym||!m.data) return; (Array.isArray(m.data)?m.data:[m.data]).forEach(o=>{ const px=+o.p, q=+o.v; if(px&&q){ S.liqs.push({time:Math.floor((+o.T||Date.now())/1000),price:px,usd:px*q,long:o.S==='Buy',ex:'BY'}); if(S.liqs.length>300) S.liqs.shift(); } }); }catch(_){} };
+      w.onclose=()=>{ if(sym===S.sym&&$('panel-grafico').classList.contains('active')) setTimeout(connectBybitLiq,5000); }; w.onerror=()=>{try{w.close();}catch(e){}}; }catch(e){} }
   function poll(){ clearInterval(pollT); live('poll'); pollT=setInterval(async()=>{ try{ (await jget(`${base()}/klines?symbol=${S.sym}&interval=${S.tf}&limit=2`)).forEach(k=>onKline({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4],v:k[5],V:k[9]})); }catch(e){} },3000); }
   function live(s){ const el=$('gfLive'); el.textContent = s===true?'● vivo':s==='poll'?'● 3s':s==='load'?'● …':'● recon.'; el.style.color = s===true?UP:s==='poll'?GOLD:s==='load'?MUT:DN; }
+
+  // ── DERIVADOS multi-exchange (APIs públicas gratis, sin clave) ──
+  const BYB='https://api.bybit.com', OKX='https://www.okx.com', DBT='https://www.deribit.com';
+  const perBn=tf=>({'1m':'5m','5m':'5m','15m':'15m','30m':'30m','1h':'1h','2h':'2h','4h':'4h'}[tf]||'1d');
+  const perBy=tf=>({'1m':'5min','5m':'5min','15m':'15min','30m':'30min','1h':'1h','2h':'1h','4h':'4h'}[tf]||'1d');
+  function maxPainOf(rows){ const ks=[...new Set(rows.map(r=>r.k))].sort((a,b)=>a-b); let best=null,bv=Infinity;
+    ks.forEach(x=>{ let t=0; rows.forEach(r=>{ t+=r.oi*(r.c?Math.max(0,x-r.k):Math.max(0,r.k-x)); }); if(t<bv){bv=t;best=x;} }); return best; }
+  async function loadDeriv(){
+    const sym=S.sym, b=sym.replace('USDT',''); const D={ls:[],top:[],byb:[],tk:[]}; const G=u=>jget(u).catch(()=>null);
+    const [ls,top,tk,byr,byt,okf,oko,cb,sp]=await Promise.all([
+      S.fut?G(`${FUT}/futures/data/globalLongShortAccountRatio?symbol=${sym}&period=${perBn(S.tf)}&limit=500`):null,
+      S.fut?G(`${FUT}/futures/data/topLongShortPositionRatio?symbol=${sym}&period=${perBn(S.tf)}&limit=500`):null,
+      S.fut?G(`${FUT}/futures/data/takerlongshortRatio?symbol=${sym}&period=${perBn(S.tf)}&limit=500`):null,
+      G(`${BYB}/v5/market/account-ratio?category=linear&symbol=${sym}&period=${perBy(S.tf)}&limit=500`),
+      G(`${BYB}/v5/market/tickers?category=linear&symbol=${sym}`),
+      G(`${OKX}/api/v5/public/funding-rate?instId=${b}-USDT-SWAP`),
+      G(`${OKX}/api/v5/public/open-interest?instType=SWAP&instId=${b}-USDT-SWAP`),
+      G(`https://api.exchange.coinbase.com/products/${b}-USD/ticker`),
+      G(`${SPOT}/api/v3/ticker/price?symbol=${sym}`)]);
+    if(sym!==S.sym) return;
+    if(Array.isArray(ls)) D.ls=ls.map(x=>({t:Math.floor(x.timestamp/1000),v:+x.longShortRatio})).filter(x=>isFinite(x.v));
+    if(Array.isArray(top)) D.top=top.map(x=>({t:Math.floor(x.timestamp/1000),v:+x.longShortRatio})).filter(x=>isFinite(x.v));
+    if(Array.isArray(tk)) D.tk=tk.map(x=>({t:Math.floor(x.timestamp/1000),v:+x.buyVol-+x.sellVol,r:+x.buySellRatio})).filter(x=>isFinite(x.v));
+    const bl=byr&&byr.result&&byr.result.list; if(bl) D.byb=bl.map(x=>({t:Math.floor(+x.timestamp/1000),v:+x.buyRatio/Math.max(1e-9,+x.sellRatio)})).filter(x=>isFinite(x.v)).sort((a,b)=>a.t-b.t);
+    D.ls.sort((a,b)=>a.t-b.t); D.top.sort((a,b)=>a.t-b.t); D.tk.sort((a,b)=>a.t-b.t);
+    D.lsG=D.ls.length?D.ls.at(-1).v:null; D.tkr=D.tk.length?D.tk.at(-1).r:null;
+    // funding y OI agregados (Binance + Bybit + OKX)
+    const f=[]; if(S.funding!=null) f.push(['Binance',S.funding]);
+    const bt=byt&&byt.result&&byt.result.list&&byt.result.list[0]; let oi=0; if(bt){ if(isFinite(+bt.fundingRate)) f.push(['Bybit',+bt.fundingRate*100]); if(isFinite(+bt.openInterestValue)) oi+=+bt.openInterestValue; }
+    const of=okf&&okf.data&&okf.data[0]; if(of&&isFinite(+of.fundingRate)) f.push(['OKX',+of.fundingRate*100]);
+    const oo=oko&&oko.data&&oko.data[0]; if(oo&&isFinite(+oo.oiUsd)) oi+=+oo.oiUsd;
+    const last=S.candles.at(-1)&&S.candles.at(-1).close; if(S.oi.length&&last) oi+=S.oi.at(-1).value*last;
+    D.nEx=Math.max(1,f.length); D.fAvg=f.length?f.reduce((a,x)=>a+x[1],0)/f.length:null; D.fTxt=f.map(x=>x[0]+' '+x[1].toFixed(4)+'%').join(' · '); D.oiTot=oi||null;
+    // premium Coinbase vs Binance spot
+    D.prem=(cb&&sp&&isFinite(+cb.price)&&isFinite(+sp.price))?(+cb.price-+sp.price)/+sp.price*100:null;
+    S.deriv=D; paintHoy(); lsPaint();
+    // opciones Deribit (solo BTC/ETH)
+    if(b==='BTC'||b==='ETH'){ const o=await G(`${DBT}/api/v2/public/get_book_summary_by_currency?currency=${b}&kind=option`);
+      if(sym!==S.sym||!o||!o.result) return; const MS={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+      const rows=o.result.map(r=>{ const m=/^\w+-(\d+)([A-Z]{3})(\d+)-(\d+)-([CP])$/.exec(r.instrument_name); if(!m) return null; const y=2000+ +m[3]; return {exp:Date.UTC(y,MS[m[2]],+m[1],8),k:+m[4],c:m[5]==='C',oi:+r.open_interest||0}; }).filter(Boolean).filter(r=>r.exp>Date.now());
+      if(!rows.length) return; const exps=[...new Set(rows.map(r=>r.exp))].sort((a,b)=>a-b); const near=rows.filter(r=>r.exp===exps[0]);
+      const callOI=rows.filter(r=>r.c).reduce((a,r)=>a+r.oi,0), putOI=rows.filter(r=>!r.c).reduce((a,r)=>a+r.oi,0);
+      const byK={}; rows.forEach(r=>{ const q=byK[r.k]||(byK[r.k]={k:r.k,c:0,p:0}); if(r.c) q.c+=r.oi; else q.p+=r.oi; });
+      const arr=Object.values(byK); const px=last||0;
+      D.opt={maxPain:maxPainOf(near),maxPainAll:maxPainOf(rows),exp:exps[0],pc:putOI/Math.max(1e-9,callOI),
+        calls:arr.filter(q=>q.k>px).sort((a,b)=>b.c-a.c).slice(0,3), puts:arr.filter(q=>q.k<px).sort((a,b)=>b.p-a.p).slice(0,3)}; paintHoy(); }
+  }
+  function lsPaint(){
+    const D=S.deriv, on=S.ind.ls&&D&&(D.ls.length||D.top.length||D.byb.length); $('gfLsBox').style.display=on?'':'none'; if(!on||!S.candles.length) return;
+    const al=(arr)=>{ const out=[]; let j=0,last=null; S.candles.forEach(c=>{ while(j<arr.length&&arr[j].t<=c.time){ last=arr[j].v; j++; } out.push(last==null?{time:c.time}:{time:c.time,value:last}); }); return out; };
+    lsA.setData(al(D.ls)); lsB.setData(al(D.top)); lsC.setData(al(D.byb));
+    const tk=al(D.tk); lsT.setData(tk.map(x=>x.value==null?{time:x.time}:{time:x.time,value:x.value,color:x.value>=0?'rgba(8,153,129,.45)':'rgba(242,54,69,.45)'}));
+    const f=a=>a.length?a.at(-1).v.toFixed(2):'–'; $('gfLsTag').innerHTML=`L/S · <span style="color:#4aa3ff">Binance ${f(D.ls)}</span> · <span style="color:${GOLD}">Top traders ${f(D.top)}</span> · <span style="color:#c678dd">Bybit ${f(D.byb)}</span> · barras = taker neto`;
+    try{ lsChart.timeScale().setVisibleLogicalRange(chart.timeScale().getVisibleLogicalRange()); }catch(e){} }
   async function side(){ // 24h, funding y libro de órdenes
     try{ const t=await jget(`${base()}/ticker/24hr?symbol=${S.sym}`); open24=+t.openPrice; head(); }catch(e){}
-    if(S.fut){ try{ const p=await jget(`${FUT}/fapi/v1/premiumIndex?symbol=${S.sym}`); const f=+p.lastFundingRate*100; if(isFinite(f)){ S.funding=f; paintHoy(); } }catch(e){} } }
+    if(S.fut){ try{ const p=await jget(`${FUT}/fapi/v1/premiumIndex?symbol=${S.sym}`); const f=+p.lastFundingRate*100; if(isFinite(f)){ S.funding=f; paintHoy(); } }catch(e){} } loadDeriv(); }
   async function loadBook(){
     if(!started||!$('panel-grafico').classList.contains('active')||!(S.ind.walls||S.ind.libroH||S.ind.ifbox)) return;
     const mid=S.candles.at(-1)?.close; if(!mid) return;
@@ -1636,6 +1697,8 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     // liquidaciones reales en vivo
     if(S.ind.liqLive) S.liqs.forEach(l=>{ const x=tToX(l.time), y=pToY(l.price); if(x==null||y==null||x<0||x>axisX) return; const r=Math.min(14,4+Math.sqrt(l.usd)/90); g.save(); g.translate(x,y); g.rotate(Math.PI/4); g.fillStyle=l.long?'rgba(242,54,69,.75)':'rgba(8,153,129,.75)'; g.strokeStyle='#fff'; g.lineWidth=.8; g.fillRect(-r/2,-r/2,r,r); g.strokeRect(-r/2,-r/2,r,r); g.restore(); });
     // niveles de agotamiento
+    if(S.ind.opts&&S.deriv&&S.deriv.opt){ const O=S.deriv.opt; const ln=(price,txt,col,dash,w)=>{ const y=pToY(price); if(y==null||y<0||y>H) return; g.strokeStyle=col; g.lineWidth=w; g.setLineDash(dash); g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); pill(txt,axisX-150,y,'rgba(7,7,11,.88)',col); };
+      const u=S.sym.startsWith('ETH')?'ETH':'BTC'; O.calls.forEach(q=>ln(q.k,`CALL ${fp(q.k)} · ${q.c.toFixed(0)}${u}`,'rgba(8,153,129,.85)',[3,4],1)); O.puts.forEach(q=>ln(q.k,`PUT ${fp(q.k)} · ${q.p.toFixed(0)}${u}`,'rgba(242,54,69,.85)',[3,4],1)); ln(O.maxPain,`MAX PAIN ${fp(O.maxPain)}`,'#c678dd',[8,4],1.6); }
     if(S.ind.agot) S.agots.filter(a=>a.hit==null).slice(-6).forEach(a=>{ const y=pToY(a.price), x0=tToX(c[a.i].time), x1=a.hit!=null?tToX(c[a.hit].time):axisX; if(y==null||x0==null||x1==null||y<0||y>H||x1<0) return;
       g.strokeStyle=a.hit!=null?'rgba(245,165,36,.35)':'rgba(245,165,36,.9)'; g.lineWidth=1.2; g.setLineDash([2,3]); g.beginPath(); g.moveTo(Math.max(0,x0),y); g.lineTo(Math.min(axisX,x1),y); g.stroke(); g.setLineDash([]); pill(`AGOT ${a.tipo} ${a.run}`,Math.max(48,x0),y+(a.tipo==='↑'?-10:10),'rgba(7,7,11,.88)',GOLD); });
     // perfiles de volumen por periodo (día / semana / mes)
@@ -1665,7 +1728,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   // ── interfaz modo aplicación ──
   function resize(){ const w=$('gfMainBox').clientWidth; if(!w||!chart) return;
     chart.resize(w,$('gfMainBox').clientHeight);
-    [['gfCvd',cvdChart],['gfOi',oiChart],['gfRsi',rsiChart],['gfMacd',macdChart]].forEach(([id,c])=>{ const el=$(id); if(el.clientWidth&&el.clientHeight) c.resize(el.clientWidth,el.clientHeight); }); }
+    [['gfCvd',cvdChart],['gfOi',oiChart],['gfRsi',rsiChart],['gfMacd',macdChart],['gfLs',lsChart]].forEach(([id,c])=>{ const el=$(id); if(el.clientWidth&&el.clientHeight) c.resize(el.clientWidth,el.clientHeight); }); }
   function build(){
     $('gfTfs').innerHTML=Object.keys(TFS).map(t=>`<button class="gf-chip" data-tf="${t}">${t}</button>`).join('');
     const paintTf=()=>document.querySelectorAll('#gfTfs [data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===S.tf)); paintTf();
@@ -1673,8 +1736,8 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     $('gfRail').innerHTML=TOOLS.map(([k,g,n])=>`<button data-t="${k}" title="${n}">${g}</button>`).join('');
     $('gfRail').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const t=b.dataset.t; if(t==='undo'){S.draws.pop();saveDraws();} else if(t==='clear'){S.draws=[];saveDraws();} else setTool(t); };
     const G={ind:[['ema20','EMA'],['ema50','EMA'],['ema200','EMA'],['vwap','VWAP día'],['vwap7','VWAP 7d'],['vwap30','VWAP 30d'],['bb','Bollinger'],['vol','Volumen Δ'],['rsi','RSI'],['rsiDiv','Div. RSI'],['macd','MACD'],['agot','Agotamiento']],
-              flow:[['cvd','CVD velas'],['delta','Delta'],['oi','OI velas'],['oisplit','OI long/short'],['div','Divergencias'],['bubbles','Burbujas'],['liqLive','Liquidaciones vivo']],
-              liq:[['calor','Mapa de calor'],['libroH','Libro (heatmap)'],['walls','Muros combinados'],['liqEst','Liq. estimadas'],['ifbox','Si llega aquí'],['pools','Pools EQH/EQL'],['perfil','Perfil visible'],['vpD','Perfil día'],['vpW','Perfil semana'],['vpM','Perfil mes']]};
+              flow:[['cvd','CVD velas'],['delta','Delta'],['oi','OI velas'],['oisplit','OI long/short'],['div','Divergencias'],['bubbles','Burbujas'],['liqLive','Liquidaciones vivo'],['ls','Long/Short + Taker'],['deriv','Derivados (chips)']],
+              liq:[['calor','Mapa de calor'],['libroH','Libro (heatmap)'],['walls','Muros combinados'],['liqEst','Liq. estimadas'],['ifbox','Si llega aquí'],['opts','Opciones Deribit'],['pools','Pools EQH/EQL'],['perfil','Perfil visible'],['vpD','Perfil día'],['vpW','Perfil semana'],['vpM','Perfil mes']]};
     const nom=k=>k==='ema20'?`EMA ${S.cfg.ema1}`:k==='ema50'?`EMA ${S.cfg.ema2}`:k==='ema200'?`EMA ${S.cfg.ema3}`:k==='rsi'?`RSI ${S.cfg.rsi}`:k==='macd'?'MACD':null;
     const SEG=[['ind','Indicadores'],['flow','Order flow'],['liq','Liquidez'],['cfg','Ajustes']];
     const ROWS=[['EMA 1','ema1',2,400,1],['EMA 2','ema2',2,400,1],['EMA 3','ema3',2,500,1],['RSI período','rsi',2,50,1],['MACD rápida','macdF',2,60,1],['MACD lenta','macdS',3,120,1],['MACD señal','macdG',2,50,1],['MACD suave','macdSm',1,9,1],['Agotamiento: racha','agotN',4,20,1],['Bollinger período','bbN',5,100,1],['Bollinger desvío','bbK',1,4,0.5]];
@@ -1694,8 +1757,8 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     setTool('cursor'); bindDraw();
   }
   async function reload(){
-    S.draws=store.get(key())||[]; S.sel=-1; selUi(); open24=null; S.candles=[]; S.oi=[]; S.walls=null; S.bookH=new Map(); S.liqs=[]; S.est=null; S.trades=[]; S.tradeSizes=[]; S.funding=null;
-    try{ await loadHist(); connect(); side(); loadBook(); }
+    S.draws=store.get(key())||[]; S.sel=-1; selUi(); open24=null; S.candles=[]; S.oi=[]; S.walls=null; S.bookH=new Map(); S.liqs=[]; S.est=null; S.trades=[]; S.tradeSizes=[]; S.funding=null; S.deriv=null;
+    try{ await loadHist(); connect(); connectBybitLiq(); side(); loadBook(); }
     catch(e){ $('gfLive').textContent='● no existe en Binance'; $('gfLive').style.color=DN; } }
   function init(){
     started=true; const saved=store.get('gf_ind'); if(saved) Object.assign(S.ind,saved); const sc=store.get('gf_cfg'); if(sc) Object.assign(S.cfg,sc);
@@ -1713,13 +1776,14 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     series.vw7=line('#2ec4b6',1); series.vw30=line('#ff9f6e',1); series.vwap7=series.vw7; series.vwap30=series.vw30;
     series.bb_u=line('rgba(139,152,168,.8)',1); series.bb_l=line('rgba(139,152,168,.8)',1); series.bb_m=line('rgba(139,152,168,.4)',1);
     const pane=(id)=>LightweightCharts.createChart($(id),opt({width:$(id).clientWidth||320,height:$(id).clientHeight||100,handleScroll:false,handleScale:false,timeScale:{borderColor:'rgba(255,255,255,.07)',visible:false,rightOffset:6},crosshair:{mode:LightweightCharts.CrosshairMode.Magnet}}));
-    cvdChart=pane('gfCvd'); oiChart=pane('gfOi'); rsiChart=pane('gfRsi'); macdChart=pane('gfMacd');
+    cvdChart=pane('gfCvd'); oiChart=pane('gfOi'); rsiChart=pane('gfRsi'); macdChart=pane('gfMacd'); lsChart=pane('gfLs');
+    { const L=(c,w=1.5)=>lsChart.addLineSeries({color:c,lineWidth:w,priceLineVisible:false,lastValueVisible:false}); lsA=L('#4aa3ff'); lsB=L(GOLD); lsC=L('#c678dd',1); lsT=lsChart.addHistogramSeries({priceScaleId:'tk',priceLineVisible:false,lastValueVisible:false}); lsChart.priceScale('tk').applyOptions({scaleMargins:{top:.65,bottom:0}}); lsA.createPriceLine({price:1,color:'rgba(139,152,168,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false}); }
     mHist=macdChart.addHistogramSeries({priceLineVisible:false,lastValueVisible:false}); mLine=macdChart.addLineSeries({color:'#4aa3ff',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false}); mSig=macdChart.addLineSeries({color:GOLD,lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
     const cd={upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,priceLineVisible:false};
     cvdS=cvdChart.addCandlestickSeries(cd); dltS=cvdChart.addHistogramSeries({priceLineVisible:false}); oiS=oiChart.addCandlestickSeries(cd); oiH=oiChart.addHistogramSeries({priceLineVisible:false,lastValueVisible:false,visible:false});
     rsiS=rsiChart.addLineSeries({color:'#4aa3ff',lineWidth:1.5,priceLineVisible:false}); [70,50,30].forEach(p=>rsiS.createPriceLine({price:p,color:'rgba(139,152,168,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false}));
     chart.timeScale().subscribeVisibleLogicalRangeChange(r=>{ if(!r) return; if(r.from<30) loadMore(); if(syncing) return; syncing=true;
-      [cvdChart,oiChart,rsiChart,macdChart].forEach(c=>{ try{c.timeScale().setVisibleLogicalRange(r);}catch(e){} }); syncing=false; });
+      [cvdChart,oiChart,rsiChart,macdChart,lsChart].forEach(c=>{ try{c.timeScale().setVisibleLogicalRange(r);}catch(e){} }); syncing=false; });
     chart.subscribeCrosshairMove(p=>{ const d=p.seriesData&&p.seriesData.get(cs); $('gfOhlc').textContent=d?`A ${fp(d.open)}  M ${fp(d.high)}  m ${fp(d.low)}  C ${fp(d.close)}`:'';
       if(p.time){ const sync=(c,s,v)=>{ try{ c.setCrosshairPosition(v,p.time,s); }catch(e){} };
         const cv=cvdS.options().visible; const i=S.candles.findIndex(x=>x.time===p.time); if(i>=0){ const k=cvdData().cv[i]; if(k) sync(cvdChart,S.ind.delta?dltS:cvdS,S.ind.delta?k.delta:k.close); } }

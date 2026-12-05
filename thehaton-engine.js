@@ -8586,3 +8586,35 @@ export {
   computeScore, buildAnalystMode, buildSetup,
   fmt, fmtPct, detectSFP
 };
+
+// ═══ DERIVADOS GRATIS multi-exchange (Bybit · OKX · Coinbase · Deribit) — todo fail-open ═══
+export async function fetchDerivadosLibres(symbol){
+  const b = String(symbol||'').replace(/USDT$/,''); const G = async u => { try{ const r = await fetch(u); return r.ok ? await r.json() : null; }catch(e){ return null; } };
+  const [byr, byt, okf, cb, sp] = await Promise.all([
+    G(`https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=${b}USDT&period=1h&limit=1`),
+    G(`https://api.bybit.com/v5/market/tickers?category=linear&symbol=${b}USDT`),
+    G(`https://www.okx.com/api/v5/public/funding-rate?instId=${b}-USDT-SWAP`),
+    G(`https://api.exchange.coinbase.com/products/${b}-USD/ticker`),
+    G(`https://api.bybit.com/v5/market/tickers?category=spot&symbol=${b}USDT`) ]);
+  const out = { buyRatio:null, funding:[], premium:null, opt:null };
+  const r0 = byr?.result?.list?.[0]; if(r0 && +r0.buyRatio>0) out.buyRatio = +r0.buyRatio;
+  const f1 = +byt?.result?.list?.[0]?.fundingRate; if(isFinite(f1) && byt?.result?.list?.[0]) out.funding.push(f1*100);
+  const f2 = +okf?.data?.[0]?.fundingRate; if(isFinite(f2) && okf?.data?.[0]) out.funding.push(f2*100);
+  const pc = +cb?.price, ps = +sp?.result?.list?.[0]?.lastPrice; if(pc>0 && ps>0) out.premium = (pc-ps)/ps*100;
+  if(b==='BTC' || b==='ETH'){
+    const o = await G(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${b}&kind=option`);
+    const MS = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+    const rows = (o?.result||[]).map(r=>{ const m=/^\w+-(\d+)([A-Z]{3})(\d+)-(\d+)-([CP])$/.exec(r.instrument_name); return m?{exp:Date.UTC(2000+ +m[3],MS[m[2]],+m[1],8),k:+m[4],c:m[5]==='C',oi:+r.open_interest||0}:null; }).filter(r=>r&&r.exp>Date.now());
+    if(rows.length){ const e0 = Math.min(...rows.map(r=>r.exp)); const near = rows.filter(r=>r.exp===e0); let best=null,bv=Infinity;
+      [...new Set(near.map(r=>r.k))].forEach(x=>{ let t=0; near.forEach(r=>{ t+=r.oi*(r.c?Math.max(0,x-r.k):Math.max(0,r.k-x)); }); if(t<bv){bv=t;best=x;} });
+      out.opt = { maxPain:best, dias:(e0-Date.now())/864e5 }; } }
+  return out;
+}
+export function lecturaDerivados(d, precio){
+  const items = []; if(!d) return items;
+  if(d.buyRatio!=null){ if(d.buyRatio>=0.62) items.push({tipo:'LS',lado:'SHORT',fuerza:1,titulo:`longs apretados (${(d.buyRatio*100).toFixed(0)}% largos)`}); else if(d.buyRatio<=0.38) items.push({tipo:'LS',lado:'LONG',fuerza:1,titulo:`shorts apretados (${((1-d.buyRatio)*100).toFixed(0)}% cortos)`}); }
+  if(d.funding?.length){ const f = d.funding.reduce((a,x)=>a+x,0)/d.funding.length; if(f>=0.05) items.push({tipo:'FUND',lado:'SHORT',fuerza:1,titulo:`funding multi-exchange alto ${f.toFixed(3)}%`}); else if(f<=-0.03) items.push({tipo:'FUND',lado:'LONG',fuerza:1,titulo:`funding multi-exchange negativo ${f.toFixed(3)}%`}); }
+  if(d.premium!=null){ if(d.premium>=0.05) items.push({tipo:'PREM',lado:'LONG',fuerza:1,titulo:`premium Coinbase +${d.premium.toFixed(2)}%`}); else if(d.premium<=-0.05) items.push({tipo:'PREM',lado:'SHORT',fuerza:1,titulo:`descuento Coinbase ${d.premium.toFixed(2)}%`}); }
+  if(d.opt && d.opt.maxPain && precio && d.opt.dias<=7){ const dist=(precio-d.opt.maxPain)/d.opt.maxPain*100; if(dist>=5) items.push({tipo:'OPC',lado:'SHORT',fuerza:1,titulo:`precio ${dist.toFixed(1)}% sobre max pain`}); else if(dist<=-5) items.push({tipo:'OPC',lado:'LONG',fuerza:1,titulo:`precio ${Math.abs(dist).toFixed(1)}% bajo max pain`}); }
+  return items;
+}
