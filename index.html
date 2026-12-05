@@ -320,6 +320,36 @@
   .avatar-wrap .avatar-btn{margin-right:0!important;width:36px;height:36px;min-height:0;font-size:15px}
   header .pill.live{margin-left:0!important}
   #tv-attr-logo{display:none!important}
+  /* ── pulido visual v2 ── */
+  body:not(.gf-mode) header{position:sticky;top:0;z-index:35;margin:-16px -14px 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(7,7,11,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+  header .mark{width:34px;height:34px}
+  header .mark img{width:34px;height:34px;border-radius:9px}
+  header h1{font-size:15px;letter-spacing:.14em}
+  header small,header .pill.live{display:none}
+  #infoDatosBar{display:none}
+  input[type=checkbox]{appearance:none;-webkit-appearance:none;width:38px!important;height:22px!important;border-radius:22px;background:#1b1e27;border:1px solid var(--border);position:relative;cursor:pointer;flex:none;transition:background .2s;vertical-align:middle}
+  input[type=checkbox]::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8b98a8;transition:transform .2s,background .2s}
+  input[type=checkbox]:checked{background:rgba(245,165,36,.25);border-color:var(--amber)}
+  input[type=checkbox]:checked::after{transform:translateX(16px);background:var(--amber)}
+  .dual-hero{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  .dual-hero>div{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-align:left!important}
+  .dual-hero>div:first-child{grid-column:1/-1}
+  .dual-hero>div>div:last-child{font-family:'JetBrains Mono',monospace!important;font-size:22px!important}
+  .mini-ring-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+  .indi-col{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px}
+  .indi-col h3{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);margin:0 0 8px}
+  .more-sheet-inner{border-radius:22px 22px 0 0;gap:0;padding-top:10px}
+  .more-sheet-inner::before{content:'';display:block;width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.18);margin:0 auto 12px}
+  .more-sheet-inner>.card{display:none;margin:0 0 8px!important}
+  .more-sheet-inner>.card.abierto{display:block}
+  .more-item{display:flex;align-items:center;gap:12px;font-size:14px;padding:15px 6px}
+  .more-item::after{content:'›';margin-left:auto;color:var(--sub);font-size:18px}
+  #moreCloseBtn::after{content:''}
+  #moreCloseBtn{justify-content:center;color:var(--sub);border-bottom:none}
+  .dual-hero .mini-ring-label{text-align:left!important;display:block;margin-bottom:4px}
+  #moreCloseBtn{justify-content:center!important;text-align:center!important}
+  .tabpanel>.card:first-child{margin-top:0}
+  .tf-btn{min-width:44px}
 </style>
 </head>
 <body class="gf-mode">
@@ -506,6 +536,7 @@
         <div class="subrow" id="huntStatus" style="margin-top:8px;">Desactivado.</div>
         <div id="huntFound" style="margin-top:8px;"></div>
       </div>
+      <button class="more-item" id="abrirCazadorBtn">Modo Cazador</button>
       <button class="more-item" data-tab="heatmap">Heatmap</button>
       <button class="more-item" data-tab="wallet">Wallet</button>
       <button class="more-item" data-tab="dexnuevos">DEX Nuevos</button>
@@ -3075,7 +3106,7 @@ document.getElementById('photoPreviewCancel').addEventListener('click', ()=>{
 // dos veces), pero "Más" solo se puede abrir en modo app instalada (bottom-nav). Si se está viendo
 // desde el navegador normal (donde se usa el menú de arriba, tabnav), lo mudamos a un lugar visible
 // ahí mismo, para no dejarlo inaccesible en PC/navegador.
-if(!window.matchMedia('(display-mode: standalone)').matches){
+if(false){ // la barra inferior ahora existe siempre: Modo Cazador queda dentro de "Más"
   const cazadorCard = document.querySelector('#moreSheet .card');
   const tabNavEl = document.getElementById('tabNav');
   if(cazadorCard && tabNavEl) tabNavEl.insertAdjacentElement('afterend', cazadorCard);
@@ -3138,6 +3169,7 @@ document.getElementById('bottomNav').addEventListener('click', e=>{
   if(btn.id==='bnMoreBtn'){ document.getElementById('moreSheet').classList.add('open'); return; }
   switchTab(btn.dataset.tab);
 });
+document.getElementById('abrirCazadorBtn').addEventListener('click',()=>{ const c=document.querySelector('#moreSheet .card'); if(c) c.classList.toggle('abierto'); });
 document.getElementById('moreSheet').addEventListener('click', e=>{
   if(e.target.id==='moreSheet' || e.target.id==='moreCloseBtn'){ document.getElementById('moreSheet').classList.remove('open'); return; }
   if(e.target.id==='abrirAjustesBtn'){ document.getElementById('moreSheet').classList.remove('open'); document.getElementById('ajustesSheet').classList.add('open'); return; }
