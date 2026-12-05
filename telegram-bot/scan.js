@@ -31,7 +31,7 @@ import webpush from 'web-push';
 import { alertaMovimiento, analizarTransferencias, construirEvidenciaOnChain } from '../wallet-intelligence.js';
 import {
   fetchTokenData, fetchMacroTrend, fetchRelevantNews,
-  fetchOpenInterestTrend, fetchFundingTrend, divergenciasFlujo, fetchCapitalFlowContext, fetchBTCReference, fetchUnlockRisk, fetchUsdStrength,
+  fetchOpenInterestTrend, fetchFundingTrend, divergenciasFlujo, fetchDerivadosLibres, lecturaDerivados, fetchCapitalFlowContext, fetchBTCReference, fetchUnlockRisk, fetchUsdStrength,
   confluenceScore15m, fetchFearGreedIndex, getFOMCWindow, getHighImpactMacroWindow, fetchTopTraderRatio, fetchSpotFuturesFlow, computeLiquidityProfile, rsi, stochasticOscillator, macd, adx,
   computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem
 } from '../thehaton-engine.js';
@@ -2023,6 +2023,11 @@ async function confirmTheses(state, capitalFlow){
         const divFlujo = (()=>{ try{
           return divergenciasFlujo(data15.candles, { oiValues: oiTrendData?.values || null, funding: data15.funding });
         }catch(e){ registrarFallo(`null#div`, e); return null; } })();
+        try{ // derivados gratis (Bybit/OKX/Coinbase/Deribit): suman evidencia, nunca rompen el flujo
+          const dl = await fetchDerivadosLibres(thesis.symbol || thesis.sym || thesis.token);
+          const extra = lecturaDerivados(dl, data15.candles.at(-1)?.c);
+          if(extra.length && divFlujo){ divFlujo.items.push(...extra); thesis.derivados = extra.map(i=>i.titulo); }
+        }catch(e){ registrarFallo(`null#deriv`, e); }
         if(divFlujo?.items?.length){
           const ptsContra = divFlujo.items.filter(i=>i.lado!==thesis.dir).reduce((a,i)=>a+i.fuerza,0);
           if(ptsContra >= 2){
