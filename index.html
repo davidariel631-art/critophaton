@@ -1024,8 +1024,8 @@
           <div id="gfOhlc" class="gf-tag" style="left:44px;"></div>
           <div id="gfHoy" style="position:absolute;left:44px;top:17px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 120px);pointer-events:none;"></div>
           <div id="gfSelBar" style="display:none;position:absolute;right:8px;top:8px;z-index:9;gap:6px;"><button class="gf-chip" id="gfSelDel" style="border-color:#F23645;color:#F23645">Borrar</button><button class="gf-chip" id="gfSelOk">Listo</button></div>
-          <div id="gfIf" style="display:none;position:absolute;left:44px;bottom:8px;z-index:12;width:min(250px,calc(100% - 60px));font-size:9px;opacity:.92;background:rgba(13,14,20,.94);border:1px solid var(--line);border-radius:10px;padding:8px 10px;backdrop-filter:blur(6px);">
-            <div id="gfIfHead" style="display:flex;justify-content:space-between;align-items:center;cursor:grab;touch-action:none;font:600 9.5px 'JetBrains Mono',monospace;color:#8b98a8;margin-bottom:6px;"><span>SI EL PRECIO LLEGA AQUÍ · estimado</span><span id="gfIfX" style="padding:0 4px;cursor:pointer">✕</span></div>
+          <style>#panel-grafico,#gfMainBox{overflow:hidden}.gfr:active{background:rgba(245,165,36,.18)}</style><div id="gfTip" style="display:none;position:absolute;z-index:14;max-width:210px;background:rgba(13,14,20,.96);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:500 10px 'JetBrains Mono',monospace;color:#c4cdd6;pointer-events:none"></div><div id="gfIf" style="display:none;position:absolute;left:44px;top:34px;z-index:12;width:min(172px,calc(100% - 120px));max-height:62%;overflow-y:auto;font-size:9px;opacity:.94;background:rgba(13,14,20,.94);border:1px solid var(--line);border-radius:10px;padding:8px 10px;backdrop-filter:blur(6px);">
+            <div id="gfIfHead" style="display:flex;justify-content:space-between;align-items:center;cursor:grab;touch-action:none;font:600 9.5px 'JetBrains Mono',monospace;color:#8b98a8;margin-bottom:6px;"><span>MAPA DE LIQUIDEZ · toca un nivel</span><span id="gfIfX" style="padding:0 4px;cursor:pointer">✕</span></div>
             <div id="gfIfBody"></div>
           </div>
           <div id="gfHint" style="z-index:6;position:absolute;left:44px;bottom:5px;font:500 10px 'JetBrains Mono',monospace;color:#8b98a8;pointer-events:none;"></div>
@@ -1293,7 +1293,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   const TFS = {'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400,'1d':86400,'3d':259200,'1w':604800,'1M':2592000};
   const OIP = {'1m':'5m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','3d':'1d','1w':'1d','1M':'1d'};
   const S = { sym:'BTCUSDT', tf:'15m', fut:true, candles:[], oi:[], ws:null, wsTry:0, loadingMore:false, tool:'cursor',
-    ind:{ls:false,deriv:true,opts:false,ema20:true,ema50:true,ema200:false,vwap:false,bb:false,vol:true,rsi:false,cvd:true,delta:false,oi:true,div:true,walls:true,bubbles:true,pools:true,perfil:false,calor:false,macd:false,rsiDiv:true,agot:false,vwap7:false,vwap30:false,oisplit:false,liqLive:true,libroH:false,liqEst:false,ifbox:false,vpD:false,vpW:false,vpM:false},
+    ind:{liqHeat:false,liqHL:false,ls:false,deriv:true,opts:false,ema20:true,ema50:true,ema200:false,vwap:false,bb:false,vol:true,rsi:false,cvd:true,delta:false,oi:true,div:true,walls:true,bubbles:true,pools:true,perfil:false,calor:false,macd:false,rsiDiv:true,agot:false,vwap7:false,vwap30:false,oisplit:false,liqLive:true,libroH:false,liqEst:false,ifbox:true,vpD:false,vpW:false,vpM:false},
     cfg:{agotN:8,rsi:14,macdF:12,macdS:26,macdG:9,macdSm:1,ema1:20,ema2:50,ema3:200,bbN:20,bbK:2}, mc:null, mcAt:0, mcVer:0, heatCache:null, liqs:[], bookH:new Map(), bookVer:0, est:null, agots:[], vps:[], draws:[], sel:-1, drag:null, pend:null, preview:null, walls:null, trades:[], tradeSizes:[], divs:[], pivH:[], pivL:[], pools:[], funding:null, sheet:'ind' };
   window._gfEstado = S;
   let lsChart,lsA,lsB,lsC,lsT, chart,cs,vs, cvdChart,cvdS,dltS, oiChart,oiS,oiH, rsiChart,rsiS, macdChart,mHist,mLine,mSig, series={}, started=false, pollT=0, open24=null, lastUpd=0, syncing=false;
@@ -1316,17 +1316,15 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const skip=Math.max(S.cfg.macdS,2);
     return c.map((x,i)=>({t:x.time,m:m[i],s:sg[i],h:h[i],ph:i?h[i-1]:h[i]})).slice(skip); }
   const vwapRoll=(c,secs)=>{ let pv=0,vv=0,j=0; return c.map((x,i)=>{ const tp=(x.high+x.low+x.close)/3; pv+=tp*x.vol; vv+=x.vol; while(c[j].time<x.time-secs){ const y=c[j],tq=(y.high+y.low+y.close)/3; pv-=tq*y.vol; vv-=y.vol; j++; } return {time:x.time,value:vv>0?pv/vv:tp}; }); };
-  function oiSplitData(){ const cm=new Map(S.candles.map(x=>[x.time,x])); const o=S.oi, r=[];
-    for(let i=1;i<o.length;i++){ const x=cm.get(o[i].time); if(!x) continue; const d=o[i].value-o[i-1].value, up=x.close>=x.open;
-      const col=d>=0?(up?'rgba(8,153,129,.95)':'rgba(242,54,69,.95)'):(up?'rgba(8,153,129,.40)':'rgba(242,54,69,.40)'); r.push({time:o[i].time,value:d,color:col}); } return r; }
+  function oiSplitData(){ const r=[]; let pv=null; S.candles.forEach(x=>{ const v=oiAt(x.time); if(v==null){ r.push({time:x.time}); return; } const d=pv==null?0:v-pv; pv=v; const up=x.close>=x.open;
+      r.push({time:x.time,value:d,color:d>=0?(up?'rgba(8,153,129,.95)':'rgba(242,54,69,.95)'):(up?'rgba(8,153,129,.40)':'rgba(242,54,69,.40)')}); }); return r; }
   // ── order flow: CVD y delta en velas ──
   function cvdData(){ let cum=0; const cv=[], dl=[];
     S.candles.forEach(c=>{ const d=(c.vc||0)-((c.vol)-(c.vc||0)); const o=cum; cum+=d;
       cv.push({time:c.time,open:o,high:Math.max(o,cum),low:Math.min(o,cum),close:cum,delta:d});
       dl.push({time:c.time,value:d,color:d>=0?'rgba(8,153,129,.8)':'rgba(242,54,69,.8)'}); });
     return {cv,dl}; }
-  function oiData(){ const o=S.oi, r=[]; for(let i=0;i<o.length;i++){ const p=i?o[i-1].value:o[i].value, c=o[i].value;
-      r.push({time:o[i].time,open:p,high:Math.max(p,c),low:Math.min(p,c),close:c}); } return r; }
+  function oiData(){ const r=[]; let pv=null; S.candles.forEach(x=>{ const v=oiAt(x.time); if(v==null){ r.push({time:x.time}); return; } const o=pv==null?v:pv; pv=v; r.push({time:x.time,open:o,high:Math.max(o,v),low:Math.min(o,v),close:v}); }); return r; }
   const oiAt = t => { const o=S.oi; if(!o.length||t<o[0].time) return null; let lo=0,hi=o.length-1; while(lo<hi){const m=(lo+hi+1)>>1; if(o[m].time<=t) lo=m; else hi=m-1;} return o[lo].value; };
 
   // ── pivotes, divergencias y pools de liquidez ──
@@ -1376,10 +1374,14 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
           S.vps.push({k,i,j:j-1,lo,st,pf,mx,poc:pocP,vah:lo+(b+1)*st,val:lo+a*st,tocado}); }
         i=j; } }); }
   // liquidaciones estimadas a partir del interés abierto (aproximación, no datos reales de posiciones)
-  function liqEstimar(){ S.est=null; if(!S.ind.liqEst&&!S.ind.ifbox) return; if(S.oi.length<8||!S.candles.length) return;
-    const c=S.candles, cm=new Map(c.map((x,i)=>[x.time,i])), L=[[5,.10],[10,.25],[25,.30],[50,.20],[100,.15]], mm=.005;
+  function nearPools(){ const lp=S.candles.at(-1)?.close; if(!lp) return []; return S.pools.filter(x=>x.price>lp).sort((a,b)=>a.price-b.price).slice(0,3).concat(S.pools.filter(x=>x.price<lp).sort((a,b)=>b.price-a.price).slice(0,3)); }
+  function liqEstimar(){ S.est=null; S.estHL=null; if(!(S.ind.liqEst||S.ind.ifbox||S.ind.liqHeat||S.ind.liqHL)) return; if(S.oi.length<8||!S.candles.length) return;
+    S.est=estRun([[5,.10],[10,.25],[25,.30],[50,.20],[100,.15]]);
+    const hl=S.deriv&&S.deriv.hl; if(S.ind.liqHL&&hl&&hl.oiUsd){ const e=estRun([[3,.12],[5,.18],[10,.30],[20,.22],[40,.18]]); const tot=e.long.concat(e.short).reduce((a,x)=>a+x.usd,0)||1, k=hl.oiUsd/tot; S.estHL={long:e.long.map(x=>({price:x.price,usd:x.usd*k})),short:e.short.map(x=>({price:x.price,usd:x.usd*k})),bs:e.bs}; } }
+  function estRun(L){
+    const c=S.candles, ts=c.map(x=>x.time), ci=t=>{ if(t<ts[0]) return null; let lo=0,hi=ts.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(ts[m]<=t) lo=m; else hi=m-1; } return lo; }, mm=.005;
     const last=c[c.length-1].close, bs=last*.001, longs=new Map(), shorts=new Map(); let prev=S.oi[0].value;
-    for(let k=1;k<S.oi.length;k++){ const o=S.oi[k], i=cm.get(o.time); const d=o.value-prev, base=prev; prev=o.value; if(i==null) continue; const x=c[i], px=(x.high+x.low+x.close)/3;
+    for(let k=1;k<S.oi.length;k++){ const o=S.oi[k], i=ci(o.time); const d=o.value-prev, base=prev; prev=o.value; if(i==null) continue; const x=c[i], px=(x.high+x.low+x.close)/3;
       // 1) lo ya liquidado desaparece: un long se liquida si el mínimo llegó a su nivel, un short si el máximo llegó
       for(const [key] of longs) if(key*bs>=x.low) longs.delete(key);
       for(const [key] of shorts) if(key*bs<=x.high) shorts.delete(key);
@@ -1387,20 +1389,26 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       if(d>0){ const usd=d*px, isLong=x.close>=x.open; L.forEach(([lev,w])=>{ const liq=isLong?px*(1-1/lev+mm):px*(1+1/lev-mm); const key=Math.round(liq/bs); const m=isLong?longs:shorts; m.set(key,(m.get(key)||0)+usd*w); }); }
       else if(d<0&&base>0){ const f=1+d/base; [longs,shorts].forEach(m=>m.forEach((v,key)=>m.set(key,v*f))); } }
     const arr=(m,isL)=>[...m.entries()].map(([k,v])=>({price:k*bs,usd:v})).filter(x=>isL?x.price<last&&x.price>last*.82:x.price>last&&x.price<last*1.18);
-    S.est={long:arr(longs,true),short:arr(shorts,false),bs}; }
+    return {long:arr(longs,true),short:arr(shorts,false),bs}; }
+  function allLevels(){ const last=S.candles.at(-1)?.close; if(!last) return []; const L=[];
+    const E=S.est; if(E){ E.short.forEach(x=>L.push({price:x.price,usd:x.usd,k:'Liq S'})); E.long.forEach(x=>L.push({price:x.price,usd:x.usd,k:'Liq L'})); }
+    const H=S.estHL; if(H){ H.short.forEach(x=>L.push({price:x.price,usd:x.usd,k:'HL S'})); H.long.forEach(x=>L.push({price:x.price,usd:x.usd,k:'HL L'})); }
+    const W=S.walls; if(W){ W.ask.forEach(x=>L.push({price:x.price,usd:x.usd,k:'Muro V'})); W.bid.forEach(x=>L.push({price:x.price,usd:x.usd,k:'Muro C'})); }
+    nearPools().forEach(p=>L.push({price:p.price,usd:0,k:p.tipo}));
+    const O=S.deriv&&S.deriv.opt; if(O&&S.ind.opts){ O.calls.forEach(q=>L.push({price:q.k,usd:q.c*last,k:'Call'})); O.puts.forEach(q=>L.push({price:q.k,usd:q.p*last,k:'Put'})); L.push({price:O.maxPain,usd:0,k:'Max pain'}); }
+    return L; }
+  function bucketLevels(){ const last=S.candles.at(-1)?.close; if(!last) return []; const bs=last*.0015, M=new Map();
+    allLevels().forEach(l=>{ if(Math.abs(l.price-last)/last>.12) return; const key=Math.round(l.price/bs); const e=M.get(key)||{w:0,usd:0,ks:new Set(),pxs:0}; e.usd+=l.usd; e.w+=Math.max(l.usd,1); e.pxs+=l.price*Math.max(l.usd,1); e.ks.add(l.k); M.set(key,e); });
+    return [...M.values()].map(e=>({price:e.pxs/e.w,usd:e.usd,ks:[...e.ks]})); }
+  const KC=k=>/S$|Muro V|EQH|Put/.test(k)?'#f23645':/L$|Muro C|EQL|Call/.test(k)?'#089981':'#c678dd';
   function ifBox(){ const el=$('gfIf'); if(!S.ind.ifbox){ el.style.display='none'; return; } el.style.display='block';
-    const last=S.candles.at(-1)?.close; if(!last) return; const est=S.est, W=S.walls;
-    const sum=(arr,lo,hi)=>arr.filter(x=>x.price>=lo&&x.price<=hi).reduce((p,q)=>p+q.usd,0);
-    const rows=[1,2,3,5,10].map(p=>{ const up=last*(1+p/100), dn=last*(1-p/100);
-      const lu=est?sum(est.short,last,up):0, ld=est?sum(est.long,dn,last):0;
-      const mu=W?sum(W.ask,last,up):0, md=W?sum(W.bid,dn,last):0;
-      const pu=S.pools.filter(x=>x.price>last&&x.price<=up).length, pd=S.pools.filter(x=>x.price<last&&x.price>=dn).length;
-      return {p,lu,ld,mu,md,pu,pd}; });
-    const tU=rows.reduce((q,r)=>q+r.lu,0), tD=rows.reduce((q,r)=>q+r.ld,0), tot=(tU+tD)||1;
-    const cell=(v,col)=>`<span style="color:${v?col:'#5c6773'}">${v?'$'+fm(v):'·'}</span>`;
-    el.querySelector('#gfIfBody').innerHTML=`<div style="display:grid;grid-template-columns:34px 1fr 1fr;gap:3px 8px;font:500 10px 'JetBrains Mono',monospace;color:#8b98a8;"><span></span><span style="color:${UP}">▲ sube</span><span style="color:${DN}">▼ baja</span>`
-      +rows.map(r=>`<span>${r.p}%</span><span>${cell(r.lu,'#c678dd')} <span style="color:#5c6773">liq</span> ${cell(r.mu,'#e6edf3')} <span style="color:#5c6773">libro</span>${r.pu?` · ${r.pu}EQH`:''}</span><span>${cell(r.ld,'#4aa3ff')} <span style="color:#5c6773">liq</span> ${cell(r.md,'#e6edf3')} <span style="color:#5c6773">libro</span>${r.pd?` · ${r.pd}EQL`:''}</span>`).join('')+`</div>`
-      +(est?`<div style="margin-top:8px;height:5px;border-radius:3px;background:#4aa3ff;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:${tU/tot*100}%;background:#c678dd"></div></div><div style="display:flex;justify-content:space-between;font:500 9px 'JetBrains Mono',monospace;color:#8b98a8;margin-top:3px"><span>shorts ${(tU/tot*100)|0}%</span><span>longs ${(100-tU/tot*100)|0}%</span></div>`:`<div style="margin-top:6px;font:500 9.5px 'JetBrains Mono',monospace;color:#8b98a8">Sin OI para esta moneda: solo libro y pools.</div>`); }
+    const last=S.candles.at(-1)?.close; if(!last) return; const B=bucketLevels(); const up=B.filter(x=>x.price>last).sort((a,b)=>a.price-b.price).slice(0,7).reverse(), dn=B.filter(x=>x.price<=last).sort((a,b)=>b.price-a.price).slice(0,7);
+    const mx=Math.max(1,...up.concat(dn).map(x=>x.usd)); const E=S.est;
+    const sum=(a,lo,hi)=>a.filter(x=>x.price>=lo&&x.price<=hi).reduce((p,q)=>p+q.usd,0); const sh=E?sum(E.short,last,last*1.05):0, lg=E?sum(E.long,last*.95,last):0;
+    const row=x=>{ const c=KC(x.ks.find(k=>x.usd>0?true:true)||''); const col=x.usd>0?KC(x.ks[0]):KC(x.ks[0]); return `<div class="gfr" data-p="${x.price}" style="position:relative;display:flex;justify-content:space-between;gap:6px;padding:2px 4px;margin:1px 0;cursor:pointer;border-radius:4px;overflow:hidden"><i style="position:absolute;inset:0 auto 0 0;width:${x.usd/mx*100}%;background:${col};opacity:.22"></i><b style="position:relative;color:#e6edf3;font-weight:600">${fp(x.price)}</b><span style="position:relative;color:${col}">${x.usd?'$'+fm(x.usd):''} <small style="color:#8b98a8">${x.ks.join('·')}</small></span></div>`; };
+    el.querySelector('#gfIfBody').innerHTML=row0(up,row)+`<div style="text-align:center;padding:3px 0;margin:2px 0;border-block:1px solid var(--line);color:#f5a524;font-weight:700">${fp(last)}</div>`+row0(dn,row)
+      +`<div style="margin-top:5px;color:#8b98a8">Σ ±5% · <span style="color:#c678dd">short $${fm(sh)}</span> · <span style="color:#4aa3ff">long $${fm(lg)}</span></div>`; }
+  const row0=(a,f)=>a.length?a.map(f).join(''):'<div style="color:#5c6773;padding:2px 4px">sin niveles</div>';
   // divergencia que se está formando AHORA (el pivote todavía no se confirmó)
   function hoy(){
     const c=S.candles, n=c.length; if(n<30) return {txt:'Sin datos',col:MUT};
@@ -1436,7 +1444,9 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const E=window.TheHatonEngine; if(!E||!E.mapaCalorTemporal||S.candles.length<90) return;
     const now=Date.now(); if(now-S.mcAt<20000&&S.mc) return; S.mcAt=now;
     try{ S.mc=E.mapaCalorTemporal(S.candles.slice(-500).map(c=>({t:c.time*1000,o:c.open,h:c.high,l:c.low,c:c.close,v:c.vol,vc:c.vc,vv:c.vol-c.vc})),{columnas:70,filas:84,rangoPct:9}); S.mcVer++; S.heatCache=null; }catch(e){ S.mc=null; } }
-  function applyInd(){
+  const padC=a=>{ if(!a.length||!S.candles.length) return a; const m=new Map(a.map(x=>[x.time,x])); return S.candles.map(c=>m.get(c.time)||{time:c.time}); };
+  function syncPanes(){ try{ resize(); const r=chart.timeScale().getVisibleLogicalRange(); if(!r) return; syncing=true; [cvdChart,oiChart,rsiChart,macdChart,lsChart].forEach(c=>{ try{ c.timeScale().setVisibleLogicalRange(r); }catch(e){} }); syncing=false; }catch(e){ syncing=false; } }
+  function applyInd(){ setTimeout(syncPanes,30);
     const c=S.candles; if(!c.length) return;
     const on=(k,fn)=>{ series[k].applyOptions({visible:!!S.ind[k]}); if(S.ind[k]) fn(); };
     on('ema20',()=>series.ema20.setData(ema(c,S.cfg.ema1))); on('ema50',()=>series.ema50.setData(ema(c,S.cfg.ema2))); on('ema200',()=>series.ema200.setData(ema(c,S.cfg.ema3))); on('vwap',()=>series.vwap.setData(vwap(c))); on('vwap7',()=>series.vw7.setData(vwapRoll(c,7*86400))); on('vwap30',()=>series.vw30.setData(vwapRoll(c,30*86400)));
@@ -1448,10 +1458,10 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     $('gfCvdBox').style.display = (S.ind.cvd||S.ind.delta)?'':'none';
     const oiOn = S.ind.oi && S.fut && S.oi.length; $('gfOiBox').style.display = oiOn?'':'none'; if(oiOn){ oiS.setData(oiData()); oiS.applyOptions({visible:!S.ind.oisplit}); oiH.applyOptions({visible:!!S.ind.oisplit}); if(S.ind.oisplit) oiH.setData(oiSplitData()); }
     lsPaint();
-    $('gfRsiBox').style.display=S.ind.rsi?'':'none'; if(S.ind.rsi){ const r=rsi(c,S.cfg.rsi); rsiS.setData(r); const v=r.at(-1)?.value; $('gfRsiTag').innerHTML=`RSI ${S.cfg.rsi} · <span style="color:${v>=70?DN:v<=30?UP:'#e6edf3'}">${v!=null?v.toFixed(1):'—'}</span>`; }
+    $('gfRsiBox').style.display=S.ind.rsi?'':'none'; if(S.ind.rsi){ const r=rsi(c,S.cfg.rsi); rsiS.setData(padC(r)); const v=r.at(-1)?.value; $('gfRsiTag').innerHTML=`RSI ${S.cfg.rsi} · <span style="color:${v>=70?DN:v<=30?UP:'#e6edf3'}">${v!=null?v.toFixed(1):'—'}</span>`; }
     $('gfMacdBox').style.display=S.ind.macd?'':'none';
-    if(S.ind.macd){ const d=macdCalc(c); mHist.setData(d.map(x=>({time:x.t,value:x.h,color:x.h>=0?(x.h>=x.ph?'rgba(8,153,129,.9)':'rgba(8,153,129,.4)'):(x.h<=x.ph?'rgba(242,54,69,.9)':'rgba(242,54,69,.4)')})));
-      mLine.setData(d.map(x=>({time:x.t,value:x.m}))); mSig.setData(d.map(x=>({time:x.t,value:x.s})));
+    if(S.ind.macd){ const d=macdCalc(c); mHist.setData(padC(d.map(x=>({time:x.t,value:x.h,color:x.h>=0?(x.h>=x.ph?'rgba(8,153,129,.9)':'rgba(8,153,129,.4)'):(x.h<=x.ph?'rgba(242,54,69,.9)':'rgba(242,54,69,.4)')}))));
+      mLine.setData(padC(d.map(x=>({time:x.t,value:x.m})))); mSig.setData(padC(d.map(x=>({time:x.t,value:x.s}))));
       const l=d.at(-1); if(l) $('gfMacdTag').innerHTML=`MACD ${S.cfg.macdF}·${S.cfg.macdS}·${S.cfg.macdG}${S.cfg.macdSm>1?' · suave '+S.cfg.macdSm:''} · <span style="color:${l.h>=0?UP:DN}">${l.h.toFixed(l.h>=10?1:4)}</span>`; }
     if(S.ind.cvd||S.ind.delta){ const k=cvdData().cv.at(-1); if(k) $('gfCvdTag').innerHTML=(S.ind.delta?'DELTA POR VELA':'CVD EN VELAS')+` · <span style="color:${k.delta>=0?UP:DN}">${k.delta>=0?'+':''}${fm(k.delta)}</span>`; }
     if(S.oi.length){ const a=S.oi.at(-1).value,b=(S.oi.at(-2)||S.oi.at(-1)).value; $('gfOiTag').innerHTML=(S.ind.oisplit?`<span style="color:#089981">NUEVOS LONGS</span> · <span style="color:#F23645">NUEVOS SHORTS</span> · cierres atenuados · `:'')+`OI · ${fm(a)} <span style="color:${a>=b?UP:DN}">${((a-b)/b*100).toFixed(2)}%</span>`; }
@@ -1485,7 +1495,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const last=S.candles[S.candles.length-1];
     if(last&&b.time===last.time) S.candles[S.candles.length-1]=b; else if(!last||b.time>last.time) S.candles.push(b); else return;
     cs.update(b); const d=b.vc*2-b.vol; vs.update({time:b.time,value:b.vol,color:d>=0?'rgba(8,153,129,.5)':'rgba(242,54,69,.5)'});
-    const now=Date.now(); if(now-lastUpd>500){ lastUpd=now; applyInd(); } head();
+    const now=Date.now(), nueva=!last||b.time!==last.time; if(nueva||now-lastUpd>3500){ lastUpd=now; applyInd(); } head();
   }
   function onTrade(t){ const usd=+t.p*+t.q; S.tradeSizes.push(usd); if(S.tradeSizes.length>600) S.tradeSizes.shift();
     const srt=[...S.tradeSizes].sort((a,b)=>a-b); const thr=Math.max(srt[Math.floor(srt.length*0.97)]||0, 5000);
@@ -1540,10 +1550,11 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const of=okf&&okf.data&&okf.data[0]; if(of&&isFinite(+of.fundingRate)) f.push(['OKX',+of.fundingRate*100]);
     const oo=oko&&oko.data&&oko.data[0]; if(oo&&isFinite(+oo.oiUsd)) oi+=+oo.oiUsd;
     const last=S.candles.at(-1)&&S.candles.at(-1).close; if(S.oi.length&&last) oi+=S.oi.at(-1).value*last;
+    try{ const h=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'metaAndAssetCtxs'})}).then(r=>r.json()); const i=h[0].universe.findIndex(u=>u.name===b); if(i>=0){ const x=h[1][i]; D.hl={oiUsd:+x.openInterest*+x.markPx,funding:+x.funding*100,px:+x.markPx}; if(isFinite(D.hl.funding)) f.push(['Hyperliquid',D.hl.funding]); } }catch(e){}
     D.nEx=Math.max(1,f.length); D.fAvg=f.length?f.reduce((a,x)=>a+x[1],0)/f.length:null; D.fTxt=f.map(x=>x[0]+' '+x[1].toFixed(4)+'%').join(' · '); D.oiTot=oi||null;
     // premium Coinbase vs Binance spot
     D.prem=(cb&&sp&&isFinite(+cb.price)&&isFinite(+sp.price))?(+cb.price-+sp.price)/+sp.price*100:null;
-    S.deriv=D; paintHoy(); lsPaint();
+    S.deriv=D; paintHoy(); lsPaint(); liqEstimar(); ifBox();
     // opciones Deribit (solo BTC/ETH)
     if(b==='BTC'||b==='ETH'){ const o=await G(`${DBT}/api/v2/public/get_book_summary_by_currency?currency=${b}&kind=option`);
       if(sym!==S.sym||!o||!o.result) return; const MS={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
@@ -1594,17 +1605,19 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   const pToY=p=>cs.priceToCoordinate(p), yToP=y=>cs.coordinateToPrice(y);
   const key=()=>'gf_draw_'+S.sym, saveDraws=()=>store.set(key(),S.draws);
   function pt(e){ const r=$('gfDraw').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top; return {x,y,time:xToT(x),price:yToP(y)}; }
-  const TOOLS=[['cursor','✥','Mover'],['hline','―','Línea horizontal'],['trend','╱','Tendencia'],['rect','▭','Zona'],['fib','Φ','Fibonacci'],['ruler','⟷','Regla'],['avwap','⚓','VWAP anclado'],['undo','↶','Deshacer'],['clear','✕','Borrar todo']];
-  function setTool(t){ if(t!=='cursor') { S.sel=-1; try{selUi();}catch(e){} } S.tool=t; S.pend=null; S.preview=null; $('gfDraw').style.pointerEvents=t==='cursor'?'none':'auto';
+  const TOOLS=[['cursor','✥','Mover'],['hline','―','Línea horizontal'],['trend','╱','Tendencia'],['rect','▭','Zona'],['fib','Φ','Fibonacci'],['ruler','⟷','Regla'],['path','〰','Trayectoria (Path)'],['avwap','⚓','VWAP anclado'],['undo','↶','Deshacer'],['clear','✕','Borrar todo']];
+  function setTool(t){ if(t!=='cursor') { S.sel=-1; try{selUi();}catch(e){} } S.tool=t; S.pend=null; S.preview=null; S.pathPts=null; $('gfDraw').style.pointerEvents=t==='cursor'?'none':'auto';
     document.querySelectorAll('#gfRail [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-    $('gfHint').textContent=t==='cursor'?'':t==='hline'?'Tocá donde va la línea':t==='avwap'?'Tocá la vela donde arranca el VWAP':'Tocá y arrastrá, o tocá dos puntos'; }
+    $('gfHint').textContent=t==='cursor'?'':t==='hline'?'Tocá donde va la línea':t==='avwap'?'Tocá la vela donde arranca el VWAP':t==='path'?'Tocá cada punto · tocá el último (o 〰) para terminar':'Tocá y arrastrá, o tocá dos puntos'; }
+  function commitPath(){ if(S.pathPts&&S.pathPts.length>1){ S.draws.push({t:'path',pts:S.pathPts}); saveDraws(); } S.pathPts=null; S.preview=null; setTool('cursor'); }
   function bindDraw(){ const cv=$('gfDraw');
     cv.addEventListener('pointerdown',e=>{ if(S.tool==='cursor') return; e.preventDefault(); const p=pt(e); if(p.time==null) return;
       if(S.tool==='hline'){ S.draws.push({t:'hline',a:{price:p.price}}); saveDraws(); setTool('cursor'); return; }
       if(S.tool==='avwap'){ S.draws.push({t:'avwap',a:{time:p.time}}); saveDraws(); setTool('cursor'); return; }
+      if(S.tool==='path'){ const P=S.pathPts||(S.pathPts=[]); const l=P.at(-1); if(l&&P.length>1){ const lx=tToX(l.time), ly=pToY(l.price); if(lx!=null&&Math.hypot(p.x-lx,p.y-ly)<18){ commitPath(); return; } } P.push({time:p.time,price:p.price}); S.preview={t:'path',pts:[...P,{time:p.time,price:p.price}]}; return; }
       if(!S.pend){ S.pend={a:{time:p.time,price:p.price},x:p.x,y:p.y}; S.preview={t:S.tool,a:S.pend.a,b:{time:p.time,price:p.price}}; try{cv.setPointerCapture(e.pointerId);}catch(_){} }
       else { S.draws.push({t:S.tool,a:S.pend.a,b:{time:p.time,price:p.price}}); S.pend=null; S.preview=null; saveDraws(); setTool('cursor'); } });
-    cv.addEventListener('pointermove',e=>{ if(!S.pend) return; const p=pt(e); if(p.time!=null) S.preview.b={time:p.time,price:p.price}; });
+    cv.addEventListener('pointermove',e=>{ if(S.pathPts&&S.pathPts.length){ const p=pt(e); if(p.time!=null) S.preview={t:'path',pts:[...S.pathPts,{time:p.time,price:p.price}]}; return; } if(!S.pend) return; const p=pt(e); if(p.time!=null) S.preview.b={time:p.time,price:p.price}; });
     cv.addEventListener('pointerup',e=>{ if(!S.pend) return; const p=pt(e); if(Math.hypot(p.x-S.pend.x,p.y-S.pend.y)>10&&p.time!=null){ S.draws.push({t:S.tool,a:S.pend.a,b:{time:p.time,price:p.price}}); S.pend=null; S.preview=null; saveDraws(); setTool('cursor'); } }); }
 
  const RAMP=v=>{ if(v<.12) return null; if(v<.45){ const k=(v-.12)/.33; return `rgba(${70+60*k|0},${50+20*k|0},${190-40*k|0},${.10+.20*k})`; } if(v<.75){ const k=(v-.45)/.30; return `rgba(${130+125*k|0},${70+70*k|0},${150-105*k|0},${.30+.12*k})`; } const k=(v-.75)/.25; return `rgba(255,${140+90*k|0},${45+75*k|0},${.34+.12*k})`; };
@@ -1626,7 +1639,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   // ── seleccionar, mover y borrar un dibujo suelto ──
   const pts=d=>d.t==='hline'?null:[{x:tToX(d.a.time),y:pToY(d.a.price)},{x:tToX(d.b.time),y:pToY(d.b.price)}];
   const dseg=(px,py,a,b)=>{ const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy; let t=l?((px-a.x)*dx+(py-a.y)*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(px-(a.x+t*dx),py-(a.y+t*dy)); };
-  function hit(px,py){ for(let i=S.draws.length-1;i>=0;i--){ const d=S.draws[i]; if(d.t==='avwap') continue;
+  function hit(px,py){ for(let i=S.draws.length-1;i>=0;i--){ const d=S.draws[i]; if(d.t==='avwap'||d.t==='path') continue;
       if(d.t==='hline'){ const y=pToY(d.a.price); if(y!=null&&Math.abs(py-y)<12) return {i,h:null}; continue; }
       const q=pts(d); if(q.some(p=>p.x==null||p.y==null)) continue; const [a,b]=q;
       if(Math.hypot(px-a.x,py-a.y)<16) return {i,h:'a'}; if(Math.hypot(px-b.x,py-b.y)<16) return {i,h:'b'};
@@ -1668,9 +1681,9 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       g.strokeStyle=col; g.globalAlpha=.55; g.lineWidth=1; g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.globalAlpha=1;
       pill(`${s==='bid'?'MURO COMPRA':'MURO VENTA'} $${fm(w.usd)}`,axisX-112,y-10,'rgba(7,7,11,.88)',col); })); }
     // pools de liquidez (máximos/mínimos iguales sin barrer)
-    if(S.ind.pools) S.pools.forEach(p=>{ const y=pToY(p.price), x0=tToX(c[p.from]?.time); if(y==null||y<0||y>H) return; const xs=Math.max(0,x0??0);
+    if(S.ind.pools) nearPools().forEach(p=>{ const y=pToY(p.price), x0=tToX(c[p.from]?.time); if(y==null||y<0||y>H) return; const xs=Math.max(0,x0??0);
       g.strokeStyle=p.tipo==='EQH'?DN:UP; g.globalAlpha=.7; g.setLineDash([2,4]); g.beginPath(); g.moveTo(xs,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); g.globalAlpha=1;
-      pill(`${p.tipo} ×${p.toques}`,Math.max(xs,50),y+( p.tipo==='EQH'?-10:10),'rgba(7,7,11,.88)',p.tipo==='EQH'?DN:UP); });
+      pill(`${p.tipo}`,Math.max(xs,50),y+( p.tipo==='EQH'?-10:10),'rgba(7,7,11,.88)',p.tipo==='EQH'?DN:UP); });
     // conexión de divergencias sobre el precio
     if(S.ind.div) S.divs.slice(-14).forEach(d=>{ const xa=tToX(c[d.a].time), xb=tToX(c[d.b].time); const ya=pToY(d.pa), yb=pToY(d.pb); if([xa,xb,ya,yb].some(v=>v==null)) return;
       const col=d.lado==='SHORT'?DN:UP; g.strokeStyle=col; g.lineWidth=1.4; g.setLineDash([5,3]); g.beginPath(); g.moveTo(xa,ya); g.lineTo(xb,yb); g.stroke(); g.setLineDash([]);
@@ -1699,6 +1712,9 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     // niveles de agotamiento
     if(S.ind.opts&&S.deriv&&S.deriv.opt){ const O=S.deriv.opt; const ln=(price,txt,col,dash,w)=>{ const y=pToY(price); if(y==null||y<0||y>H) return; g.strokeStyle=col; g.lineWidth=w; g.setLineDash(dash); g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); pill(txt,axisX-150,y,'rgba(7,7,11,.88)',col); };
       const u=S.sym.startsWith('ETH')?'ETH':'BTC'; O.calls.forEach(q=>ln(q.k,`CALL ${fp(q.k)} · ${q.c.toFixed(0)}${u}`,'rgba(8,153,129,.85)',[3,4],1)); O.puts.forEach(q=>ln(q.k,`PUT ${fp(q.k)} · ${q.p.toFixed(0)}${u}`,'rgba(242,54,69,.85)',[3,4],1)); ln(O.maxPain,`MAX PAIN ${fp(O.maxPain)}`,'#c678dd',[8,4],1.6); }
+    if(S.ind.liqHeat&&S.est){ const all=S.est.long.concat(S.est.short), mx=Math.max(1,...all.map(x=>x.usd)); [['short','196,120,221'],['long','74,163,255']].forEach(([k,rgb])=>S.est[k].forEach(x=>{ const y=pToY(x.price); if(y==null||y<0||y>H) return; const y2=pToY(x.price*1.0012), hh=Math.max(2,Math.abs((y2??y)-y)); g.fillStyle=`rgba(${rgb},${.06+.42*Math.min(1,x.usd/mx)})`; g.fillRect(0,y-hh/2,axisX,hh); })); }
+    if(S.ind.liqHL&&S.estHL){ const all=S.estHL.long.concat(S.estHL.short), mx=Math.max(1,...all.map(x=>x.usd)); all.forEach(x=>{ const y=pToY(x.price); if(y==null||y<0||y>H) return; const w=Math.max(2,120*x.usd/mx); g.fillStyle='rgba(255,159,64,.7)'; g.fillRect(axisX-w,y-1.5,w,3); }); pill('HYPERLIQUID est.',axisX-110,14,'rgba(7,7,11,.88)','#ff9f40'); }
+    if(S.focus&&S.focus.until>Date.now()){ const y=pToY(S.focus.price); if(y!=null){ g.strokeStyle='#fff'; g.lineWidth=1.4; g.setLineDash([6,3]); g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); pill(fp(S.focus.price),axisX-70,y,GOLD,BG); } }
     if(S.ind.agot) S.agots.filter(a=>a.hit==null).slice(-6).forEach(a=>{ const y=pToY(a.price), x0=tToX(c[a.i].time), x1=a.hit!=null?tToX(c[a.hit].time):axisX; if(y==null||x0==null||x1==null||y<0||y>H||x1<0) return;
       g.strokeStyle=a.hit!=null?'rgba(245,165,36,.35)':'rgba(245,165,36,.9)'; g.lineWidth=1.2; g.setLineDash([2,3]); g.beginPath(); g.moveTo(Math.max(0,x0),y); g.lineTo(Math.min(axisX,x1),y); g.stroke(); g.setLineDash([]); pill(`AGOT ${a.tipo} ${a.run}`,Math.max(48,x0),y+(a.tipo==='↑'?-10:10),'rgba(7,7,11,.88)',GOLD); });
     // perfiles de volumen por periodo (día / semana / mes)
@@ -1712,7 +1728,8 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       for(let i=a;i<c.length;i++){ const tp=(c[i].high+c[i].low+c[i].close)/3; pv+=tp*c[i].vol; vv+=c[i].vol; const x=tToX(c[i].time), y=pToY(pv/(vv||1)); if(x==null||y==null) continue; ly=y; if(!st){ g.moveTo(x,y); st=true; } else g.lineTo(x,y); }
       g.stroke(); if(ly!=null) pill(`AVWAP ${fp(pv/(vv||1))}`,axisX-96,ly,'rgba(7,7,11,.88)',g.strokeStyle); const xa=tToX(c[a].time); if(xa!=null){ g.fillStyle=g.strokeStyle; g.beginPath(); g.arc(xa,pToY((c[a].high+c[a].low+c[a].close)/3)||0,3.5,0,7); g.fill(); } });
     // dibujos del usuario
-    const one=(d,prev,sel)=>{ if(d.t==='avwap') return; g.save(); g.lineWidth=sel?2.6:1.5; g.strokeStyle=prev?'rgba(245,165,36,.7)':GOLD; g.fillStyle=GOLD;
+    const one=(d,prev,sel)=>{ if(d.t==='avwap') return;
+      if(d.t==='path'){ const P=d.pts.map(q=>[tToX(q.time),pToY(q.price)]).filter(q=>q[0]!=null&&q[1]!=null); if(P.length<2) return; g.save(); g.strokeStyle=prev?'rgba(245,165,36,.7)':GOLD; g.lineWidth=1.8; g.lineJoin='round'; g.beginPath(); P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.stroke(); g.fillStyle=GOLD; P.forEach(q=>{ g.beginPath(); g.arc(q[0],q[1],3,0,7); g.fill(); }); g.restore(); return; } g.save(); g.lineWidth=sel?2.6:1.5; g.strokeStyle=prev?'rgba(245,165,36,.7)':GOLD; g.fillStyle=GOLD;
       if(d.t==='hline'){ const y=pToY(d.a.price); if(y!=null){ g.setLineDash([6,4]); g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); pill(fp(d.a.price),axisX,y,GOLD,BG); } }
       else { const x1=tToX(d.a.time),y1=pToY(d.a.price),x2=tToX(d.b.time),y2=pToY(d.b.price); if([x1,y1,x2,y2].some(v=>v==null)){g.restore();return;}
         if(d.t==='trend'){ g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); [[x1,y1],[x2,y2]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,3,0,7);g.fill();}); }
@@ -1734,10 +1751,10 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const paintTf=()=>document.querySelectorAll('#gfTfs [data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===S.tf)); paintTf();
     $('gfTfs').onclick=e=>{ const t=e.target.dataset.tf; if(!t) return; S.tf=t; paintTf(); reload(); };
     $('gfRail').innerHTML=TOOLS.map(([k,g,n])=>`<button data-t="${k}" title="${n}">${g}</button>`).join('');
-    $('gfRail').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const t=b.dataset.t; if(t==='undo'){S.draws.pop();saveDraws();} else if(t==='clear'){S.draws=[];saveDraws();} else setTool(t); };
+    $('gfRail').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const t=b.dataset.t; if(t==='undo'){S.draws.pop();saveDraws();} else if(t==='clear'){S.draws=[];saveDraws();} else if(t==='path'&&S.tool==='path'){ commitPath(); } else setTool(t); };
     const G={ind:[['ema20','EMA'],['ema50','EMA'],['ema200','EMA'],['vwap','VWAP día'],['vwap7','VWAP 7d'],['vwap30','VWAP 30d'],['bb','Bollinger'],['vol','Volumen Δ'],['rsi','RSI'],['rsiDiv','Div. RSI'],['macd','MACD'],['agot','Agotamiento']],
               flow:[['cvd','CVD velas'],['delta','Delta'],['oi','OI velas'],['oisplit','OI long/short'],['div','Divergencias'],['bubbles','Burbujas'],['liqLive','Liquidaciones vivo'],['ls','Long/Short + Taker'],['deriv','Derivados (chips)']],
-              liq:[['calor','Mapa de calor'],['libroH','Libro (heatmap)'],['walls','Muros combinados'],['liqEst','Liq. estimadas'],['ifbox','Si llega aquí'],['opts','Opciones Deribit'],['pools','Pools EQH/EQL'],['perfil','Perfil visible'],['vpD','Perfil día'],['vpW','Perfil semana'],['vpM','Perfil mes']]};
+              liq:[['calor','Mapa de calor'],['libroH','Libro (heatmap)'],['walls','Muros combinados'],['liqEst','Liq. estimadas'],['ifbox','Mapa de liquidez (lado)'],['liqHeat','Mapa de liquidaciones'],['liqHL','Hyperliquid (est.)'],['opts','Opciones Deribit'],['pools','Pools EQH/EQL'],['perfil','Perfil visible'],['vpD','Perfil día'],['vpW','Perfil semana'],['vpM','Perfil mes']]};
     const nom=k=>k==='ema20'?`EMA ${S.cfg.ema1}`:k==='ema50'?`EMA ${S.cfg.ema2}`:k==='ema200'?`EMA ${S.cfg.ema3}`:k==='rsi'?`RSI ${S.cfg.rsi}`:k==='macd'?'MACD':null;
     const SEG=[['ind','Indicadores'],['flow','Order flow'],['liq','Liquidez'],['cfg','Ajustes']];
     const ROWS=[['EMA 1','ema1',2,400,1],['EMA 2','ema2',2,400,1],['EMA 3','ema3',2,500,1],['RSI período','rsi',2,50,1],['MACD rápida','macdF',2,60,1],['MACD lenta','macdS',3,120,1],['MACD señal','macdG',2,50,1],['MACD suave','macdSm',1,9,1],['Agotamiento: racha','agotN',4,20,1],['Bollinger período','bbN',5,100,1],['Bollinger desvío','bbK',1,4,0.5]];
@@ -1789,9 +1806,13 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
         const cv=cvdS.options().visible; const i=S.candles.findIndex(x=>x.time===p.time); if(i>=0){ const k=cvdData().cv[i]; if(k) sync(cvdChart,S.ind.delta?dltS:cvdS,S.ind.delta?k.delta:k.close); } }
       else { try{cvdChart.clearCrosshairPosition();}catch(e){} } });
     new ResizeObserver(resize).observe($('gfStage')); new ResizeObserver(resize).observe($('gfMainBox'));
-    (()=>{ const box=$('gfIf'), head=$('gfIfHead'); let d=null; head.addEventListener('pointerdown',e=>{ if(e.target.id==='gfIfX') return; const r=box.getBoundingClientRect(); d={dx:e.clientX-r.left,dy:e.clientY-r.top}; head.setPointerCapture(e.pointerId); head.style.cursor='grabbing'; });
-      head.addEventListener('pointermove',e=>{ if(!d) return; const p=$('gfMainBox').getBoundingClientRect(); box.style.left=Math.max(0,Math.min(p.width-60,e.clientX-p.left-d.dx))+'px'; box.style.top=Math.max(0,Math.min(p.height-40,e.clientY-p.top-d.dy))+'px'; });
-      head.addEventListener('pointerup',()=>{ d=null; head.style.cursor='grab'; }); $('gfIfX').onclick=()=>{ S.ind.ifbox=false; store.set('gf_ind',S.ind); ifBox(); }; })();
+    (()=>{ const box=$('gfIf'), head=$('gfIfHead'); head.style.cursor='pointer'; head.onclick=e=>{ if(e.target.id==='gfIfX'){ S.ind.ifbox=false; store.set('gf_ind',S.ind); ifBox(); return; } const b=$('gfIfBody'); b.style.display=b.style.display==='none'?'':'none'; };
+      $('gfIfBody').addEventListener('click',e=>{ const r=e.target.closest('.gfr'); if(!r) return; S.focus={price:+r.dataset.p,until:Date.now()+7000}; });
+      $('gfMainBox').addEventListener('click',e=>{ const tip=$('gfTip'); if(S.tool!=='cursor'||S.sel>=0||e.target.closest('#gfRail,#gfSheet,#gfSelBar,#gfIf,#gfTip')){ return; } const r=$('gfMainBox').getBoundingClientRect(), y=e.clientY-r.top, x=e.clientX-r.left; const p=yToP(y); if(p==null){ tip.style.display='none'; return; }
+        const tol=Math.abs((yToP(y+16)??p)-p); const near=allLevels().filter(l=>Math.abs(l.price-p)<=tol); if(!near.length){ tip.style.display='none'; return; }
+        const last=S.candles.at(-1).close, lv=near.reduce((a,l)=>Math.abs(l.price-p)<Math.abs(a.price-p)?l:a,near[0]); const tot=near.reduce((a,l)=>a+l.usd,0); S.focus={price:lv.price,until:Date.now()+7000};
+        tip.innerHTML=`<div style="color:#f5a524;font-weight:700;font-size:11px">${fp(lv.price)} <span style="color:#8b98a8;font-weight:500">${((lv.price-last)/last*100).toFixed(2)}%</span></div>`+near.sort((a,b)=>b.usd-a.usd).map(l=>`<div style="color:${KC(l.k)}">${l.k}${l.usd?' · $'+fm(l.usd):''}</div>`).join('')+(tot?`<div style="margin-top:3px;color:#e6edf3">Acumulado $${fm(tot)}</div>`:'');
+        tip.style.display='block'; tip.style.left=Math.max(4,Math.min(r.width-220,x-100))+'px'; tip.style.top=Math.max(4,Math.min(r.height-110,y-70))+'px'; clearTimeout(S.tipT); S.tipT=setTimeout(()=>{tip.style.display='none';},6000); }); })();
     bindSelect(); frame(); reload(); setInterval(loadBook,8000); setInterval(()=>{ if(started&&$('panel-grafico').classList.contains('active')&&S.fut) loadOI().then(()=>{ if(S.oi.length){ applyInd(); } }); },60000);
   }
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-tab="grafico"]'); if(!b) return;
