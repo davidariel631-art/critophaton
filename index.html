@@ -299,6 +299,8 @@
   .prob-row .pr-fill{height:100%;border-radius:4px;}
 #panel-grafico{font-variant-numeric:tabular-nums}
 #panel-grafico .gf-ctl{opacity:0!important;pointer-events:none!important;transition:opacity .15s}#panel-grafico .gf-ctl.ctl-on{opacity:1!important;pointer-events:auto!important}
+#gfHoy .gf-chip{flex:0 0 auto;white-space:nowrap}#gfHoy::-webkit-scrollbar{display:none}
+#gfLm::before,#gfOp::before,#gfDvp::before,#gfSheet::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#4a5566;margin:0 auto 8px;cursor:pointer}.gfMin{max-height:46px!important;overflow:hidden!important}
 </style>
 <style id="krax-theme">
   :root{--bg:#07070B;--panel:#0d0e14;--panel2:#12141b;--border:rgba(255,255,255,.07);--amber:#F5A524;--pill-bg:rgba(245,165,36,.12);--pill-text:#F5A524;--teal:#089981;--rose:#F23645;--sub:#8b98a8}
@@ -1042,7 +1044,7 @@
           <canvas id="gfDraw" style="z-index:5;position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;touch-action:none;"></canvas>
           <div id="gfRail"></div>
           <div id="gfOhlc" class="gf-tag" style="left:44px;"></div>
-          <div id="gfHoy" style="position:absolute;left:44px;top:17px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 120px);pointer-events:none;"></div>
+          <div id="gfHoy" style="position:absolute;left:44px;top:17px;z-index:6;display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 120px);pointer-events:auto;"></div>
           <div id="gfSelBar" style="display:none;position:absolute;right:8px;top:8px;z-index:9;gap:6px;"><button class="gf-chip" id="gfSelDel" style="border-color:#F23645;color:#F23645">Borrar</button><button class="gf-chip" id="gfSelOk">Listo</button></div>
           <div id="gfHelpBox" style="display:none;position:absolute;inset:6px;z-index:30;background:rgba(10,11,16,.98);border:1px solid var(--line);border-radius:12px;overflow-y:auto;padding:12px 14px;font:500 11px/1.5 'JetBrains Mono',monospace;color:#c4cdd6"></div><div id="gfReadBox" style="display:none;position:absolute;inset:6px;z-index:30;background:rgba(10,11,16,.98);border:1px solid var(--line);border-radius:12px;overflow-y:auto;padding:12px 14px;font:500 11px/1.5 'JetBrains Mono',monospace;color:#c4cdd6"></div><style>#gfRead,#gfHelp,#gfGear{padding:5px 8px!important;font-size:10.5px!important}#gfLive{display:none!important}#panel-grafico,#gfMainBox{overflow:hidden}.gfr:active{background:rgba(245,165,36,.18)}</style><button id="gfRailTog" title="Mostrar/ocultar herramientas">‹</button><button id="gfExit">⤢ salir de pantalla completa</button><div id="gfTip" style="display:none;position:absolute;z-index:14;width:290px;max-width:calc(100% - 8px);background:rgba(13,14,20,.97);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:500 10px 'JetBrains Mono',monospace;color:#c4cdd6;pointer-events:none"></div><div id="gfIf" style="display:none;position:absolute;left:44px;top:34px;z-index:12;width:min(172px,calc(100% - 120px));max-height:62%;overflow-y:auto;font-size:9px;opacity:.94;background:rgba(13,14,20,.94);border:1px solid var(--line);border-radius:10px;padding:8px 10px;backdrop-filter:blur(6px);">
             <div id="gfIfHead" style="display:flex;justify-content:space-between;align-items:center;cursor:grab;touch-action:none;font:600 9.5px 'JetBrains Mono',monospace;color:#8b98a8;margin-bottom:6px;"><span>MAPA DE LIQUIDEZ · toca un nivel</span><span id="gfIfX" style="padding:0 4px;cursor:pointer">✕</span></div>
@@ -1475,21 +1477,21 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       +(P.dir?li('Objetivo 1',`${fp(P.t1)}${(P.dir>0?P.mU:P.mD)?' · imán $'+fm((P.dir>0?P.mU:P.mD).usd):''}`,col)+li('Objetivo 2',fp(P.t2),col)+li('Invalida si pierde',fp(P.inv),'#c4cdd6'):'<div style="color:#8b98a8">Señales mezcladas: mejor esperar confirmación.</div>')
       +`<div style="margin-top:6px;color:#8b98a8;font-size:9.5px">Qué empuja:</div>`+P.sig.map(x=>`<div style="display:flex;justify-content:space-between;gap:6px;font-size:10px"><span style="color:#9aa7b5">${x[0]} <small>${x[3]}</small></span><span style="color:${x[1]>.05?UP:x[1]<-.05?DN:'#8b98a8'}">${x[1]>.05?'▲':x[1]<-.05?'▼':'•'} ${(x[1]*100).toFixed(0)}</span></div>`).join('')+'</div>'; }
   const TH=[[48,30,120],[40,90,200],[40,200,200],[250,226,70]]; const PAL={short:TH,long:TH,hl:[[70,50,12],[200,110,20],[255,170,40],[255,232,150]]};
-  function drawLM(g,axisX,H,pill,c){ const M=S.lm; if(!M.on||!c.length) return; const srcs=[]; if(S.est&&M.src!=='hl') srcs.push([S.est,'bn']); if(S.estHL&&M.src!=='bn') srcs.push([S.estHL,'hl']); if(!srcs.length) return;
+  function drawLM(g,axisX,H,pill,c,mode){ const M=S.lm; if(!M.on||!c.length) return; if(mode==='heat'&&M.style!=='heat') return; const srcs=[]; if(S.est&&M.src!=='hl') srcs.push([S.est,'bn']); if(S.estHL&&M.src!=='bn') srcs.push([S.estHL,'hl']); if(!srcs.length) return;
     const th={alta:.03,media:.12,baja:.30}[M.sens]||.12, col={bn:{short:'198,120,221',long:'74,163,255'},hl:{short:'255,159,64',long:'255,214,102'}}; const ck=[S.estAt,M.sens,M.side,M.src,S.estHL?1:0].join('|');
     if(S.lmCk!==ck){ S.lmCk=ck; let mx=1; srcs.forEach(([e])=>e.long.concat(e.short).forEach(x=>{ if(x.usd>mx) mx=x.usd; })); const L=[]; srcs.forEach(([e,kk])=>['short','long'].forEach(sd=>{ if(M.side!=='both'&&M.side!==sd) return; e[sd].forEach(x=>{ const f=x.usd/mx; if(f>=th) L.push({f,usd:x.usd,price:x.price,rgb:col[kk][sd],sd,k:kk,i:x.i||0}); }); })); S.lmL=L; }
     const items=[]; S.lmL.forEach(it=>{ const y=pToY(it.price); if(y==null||y<-6||y>H+6) return; items.push(Object.assign({y},it)); });
     const lp=c.at(-1).close, bh=Math.max(2,Math.abs((pToY(lp)??0)-(pToY(lp*1.001)??0))), A=(f,b)=>Math.min(1,(b+.55*Math.sqrt(f))*M.int)*M.op, top=items.slice().sort((a,b)=>b.usd-a.usd).slice(0,7);
     g.save(); g.beginPath(); g.rect(0,0,axisX,H); g.clip();
     items.forEach(it=>{ const {y,f,rgb}=it;
-      if(M.style==='heat'){ const fs=Math.sqrt(f), pal=it.k==='hl'?PAL.hl:PAL[it.sd], q=fs*3, j=Math.min(2,Math.floor(q)), u=q-j, a0=pal[j], a1=pal[j+1], r=a0[0]+(a1[0]-a0[0])*u|0, gg=a0[1]+(a1[1]-a0[1])*u|0, bb=a0[2]+(a1[2]-a0[2])*u|0, al=(.05+.78*fs)*M.int*M.op;
+      if(M.style==='heat'){ if(mode!=='heat') return; const fs=Math.sqrt(f), pal=it.k==='hl'?PAL.hl:PAL[it.sd], q=fs*3, j=Math.min(2,Math.floor(q)), u=q-j, a0=pal[j], a1=pal[j+1], r=a0[0]+(a1[0]-a0[0])*u|0, gg=a0[1]+(a1[1]-a0[1])*u|0, bb=a0[2]+(a1[2]-a0[2])*u|0, al=(.05+.78*fs)*M.int*M.op;
         const xs=Math.max(0,tToX(c[Math.min(it.i||0,c.length-1)].time)??0); g.fillStyle=`rgba(${r},${gg},${bb},${Math.min(1,al*.28)})`; g.fillRect(xs,y-bh*1.5,axisX-xs,bh*3); g.fillStyle=`rgba(${r},${gg},${bb},${Math.min(1,al)})`; g.fillRect(xs,y-bh/2,axisX-xs,Math.max(1.5,bh)); }
       else if(M.style==='bands'){ g.fillStyle=`rgba(${rgb},${A(f,.04)*.8})`; g.fillRect(0,y-bh*.9,axisX,bh*1.8); g.fillStyle=`rgba(${rgb},${Math.min(1,.5+f)*M.op})`; g.fillRect(0,y-bh*.9,axisX,1); g.fillRect(0,y+bh*.9-1,axisX,1); }
       else if(M.style==='blocks'){ const w=axisX*.42*Math.pow(f,.7); g.fillStyle=`rgba(${rgb},${A(f,.30)})`; g.fillRect(axisX-w,y-bh*.8,w,bh*1.6); g.strokeStyle=`rgba(${rgb},${Math.min(1,.7*M.op+.2)})`; g.lineWidth=1; g.strokeRect(axisX-w,y-bh*.8,w,bh*1.6); }
       else if(M.style==='wall'){ const w=Math.max(2,150*f); g.fillStyle=`rgba(${rgb},${A(f,.45)})`; g.fillRect(axisX-w,y-bh/2,w,Math.max(2,bh)); }
       else { g.strokeStyle=`rgba(${rgb},${A(f,.35)})`; g.lineWidth=1+f*1.5; g.setLineDash([6,4]); g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); } });
     if(M.style==='wall'){ g.fillStyle=`rgba(255,255,255,${.25*M.op})`; g.fillRect(axisX-1,0,1,H); }
-    g.restore(); top.slice(0,5).forEach(it=>{ if(it.y>8&&it.y<H-8) pill(`${it.k==='hl'?'HL ':''}${it.sd==='short'?'S':'L'} $${fm(it.usd)}`,M.style==='blocks'||M.style==='wall'?axisX-150:6,it.y,'rgba(7,7,11,.82)',`rgb(${it.rgb})`); });
+    g.restore(); if(mode==='heat') return; top.slice(0,5).forEach(it=>{ if(it.y>8&&it.y<H-8) pill(`${it.k==='hl'?'HL ':''}${it.sd==='short'?'S':'L'} $${fm(it.usd)}`,M.style==='blocks'||M.style==='wall'?axisX-150:6,it.y,'rgba(7,7,11,.82)',`rgb(${it.rgb})`); });
     if(!S.lmTag){ S.lmTag=1; } pill(`LIQ · ${M.model===3?'VOL+OI':M.model===1?'OI':'VOL'} · ${({heat:'calor',bands:'bandas',blocks:'bloques',wall:'pared',levels:'niveles'})[M.style]}`,axisX-132,H-12,'rgba(7,7,11,.82)','#8b98a8'); }
   function lmSave(){ try{ localStorage.setItem('gf_lm',JSON.stringify(S.lm)); }catch(e){} }
   function lmPaint(){ const M=S.lm, el=$('gfLm'); const R=(lab,k,opts)=>`<div class="lmr"><span>${lab}</span><div>${opts.map(([v,t])=>`<button class="gf-chip ${M[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
@@ -1509,6 +1511,17 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       else if(b.dataset.i){ const k=b.dataset.i; S.ind[k]=!S.ind[k]; store.set('gf_ind',S.ind); lmPaint(); applyInd(); if(k==='libroH'||k==='walls'||k==='ifbox') loadBook(); if(k==='keyl') loadKey(); if(S.repaintSheet) S.repaintSheet(); } }); }
   function lmOpen(){ $('gfSheet').classList.remove('open'); lmPaint(); $('gfLm').classList.toggle('open'); }
   const PANES=[['gfCvdBox',()=>{ S.ind.cvd=false; S.ind.delta=false; }],['gfOiBox',()=>{ S.ind.oi=false; }],['gfLsBox',()=>{ S.ind.ls=false; }],['gfRsiBox',()=>{ S.ind.rsi=false; }],['gfMacdBox',()=>{ S.ind.macd=false; }]];
+  function haOne(x,p){ const c=(x.open+x.high+x.low+x.close)/4, o=p?(p.open+p.close)/2:(x.open+x.close)/2; return {time:x.time,open:o,high:Math.max(x.high,o,c),low:Math.min(x.low,o,c),close:c}; }
+  function csSet(){ try{ if(S.ctype==='h'){ S.ha=[]; S.candles.forEach(x=>S.ha.push(haOne(x,S.ha[S.ha.length-1]))); cs.setData(S.ha); } else cs.setData(S.candles); }catch(e){} }
+  function csUp(b){ try{ if(S.ctype==='h'){ const a=S.ha||(S.ha=[]); const k=a.length&&a[a.length-1].time===b.time?a.length-1:a.length; a[k]=haOne(b,a[k-1]); cs.update(a[k]); } else cs.update({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close}); }catch(e){} }
+  function lnSet(){ try{ if(!lnS) return; lnS.setData(S.candles.map(x=>({time:x.time,value:x.close}))); }catch(e){} }
+  function lnUp(b){ try{ if(lnS&&b) lnS.update({time:b.time,value:b.close}); }catch(e){} }
+  function ctype(){ const t=S.ctype||'c'; try{ if(!lnS){ lnS=chart.addAreaSeries({lineColor:'#4aa3ff',topColor:'rgba(74,163,255,.28)',bottomColor:'rgba(74,163,255,0)',lineWidth:2,priceLineVisible:false,lastValueVisible:false}); lnSet(); }
+      lnS.applyOptions({visible:t!=='c',lineWidth:2,topColor:t==='a'?'rgba(74,163,255,.28)':'rgba(74,163,255,0)'}); cs.applyOptions({visible:t==='c'||t==='h'}); }catch(e){} }
+  let lnS=null;
+  function wlList(){ const f=store.get('gf_fav'); return Array.isArray(f)&&f.length?f:['BTCUSDT','ETHUSDT','SOLUSDT']; }
+  function wlHTML(){ setTimeout(wlFill,0); return wlList().map(y=>`<span style="display:inline-flex"><button class="gf-chip ${y===S.sym?'on':''}" data-wo="${y}" id="wl_${y}">${y.replace('USDT','')}</button><button class="gf-chip" data-wr="${y}" style="padding:0 6px" title="Quitar">✕</button></span>`).join(''); }
+  async function wlFill(){ for(const y of wlList()){ try{ const t=await jget(`${FUT}/fapi/v1/ticker/24hr?symbol=${y}`); const b=$('wl_'+y); if(b){ const ch=+t.priceChangePercent; b.innerHTML=`${y.replace('USDT','')} <span style="color:${ch>=0?UP:DN}">${ch>=0?'+':''}${ch.toFixed(1)}%</span>`; } }catch(e){} } }
   function hollow(){ try{ cs.applyOptions({upColor:S.hollow?'rgba(0,0,0,0)':UP}); }catch(e){} }
   function initPaneCtl(){ const H=store.get('gf_h')||{}, ord=store.get('gf_ord'); const stage=$('gfStage');
     if(Array.isArray(ord)) ord.forEach(id=>{ const b=$(id); if(b&&PANES.some(p=>p[0]===id)) stage.appendChild(b); });
@@ -1636,9 +1649,14 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const f=S.funding!=null?`<span class="gf-chip" style="color:${Math.abs(S.funding)>=0.05?GOLD:'#c4cdd6'}">Funding ${S.funding.toFixed(3)}%${S.nextFund?' · '+(()=>{ const m=Math.max(0,Math.round((S.nextFund-Date.now())/60000)); return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'); })():''}</span>`:'';
     const D=S.deriv, dv=(S.ind.deriv&&D)?[ D.prem!=null?`<span class="gf-chip sm" style="color:${D.prem>=0?UP:DN}">Premium CB ${D.prem>=0?'+':''}${D.prem.toFixed(3)}%</span>`:'', D.fAvg!=null?`<span class="gf-chip sm" title="${D.fTxt}" style="color:${Math.abs(D.fAvg)>=0.05?GOLD:'#c4cdd6'}">Fund ${D.nEx}x ${D.fAvg.toFixed(3)}%</span>`:'', D.oiTot?`<span class="gf-chip sm">OI ${D.nEx}x $${(D.oiTot/1e9).toFixed(2)}B</span>`:'', D.lsG?`<span class="gf-chip sm" style="color:${D.lsG>1.1?UP:D.lsG<.9?DN:'#c4cdd6'}">Longs ${(D.lsG/(1+D.lsG)*100).toFixed(0)}% · Shorts ${(100-D.lsG/(1+D.lsG)*100).toFixed(0)}%</span>`:'', D.tkr?`<span class="gf-chip sm" style="color:${D.tkr>1?UP:DN}">Taker ${D.tkr.toFixed(2)}</span>`:'', D.opt?`<span class="gf-chip sm" title="Deribit" style="color:#c678dd">Max pain ${fp(D.opt.maxPain)} · P/C ${D.opt.pc.toFixed(2)}</span>`:'' ].join(''):'';
     let atr=''; try{ const c=S.candles, n=c.length; if(n>15){ let t=0; for(let i=n-14;i<n;i++) t+=Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)); t/=14; atr=`<span class="gf-chip sm" title="ATR(14): rango medio por vela">ATR ${fp(t)} · ${(t/c[n-1].close*100).toFixed(2)}%</span>`; } }catch(e){}
+    let sq=''; try{ const D0=S.deriv, c=S.candles, n=c.length, oi=S.oi||[]; const lsv=D0&&D0.ls&&D0.ls.length?D0.ls.at(-1).v:null, fu=S.funding;
+      if(lsv!=null&&fu!=null&&n>12){ const oiUp=oi.length>12&&oi.at(-1).value>oi.at(-12).value*1.01, chg=(c[n-1].close/c[n-12].close-1)*100;
+        let lg=0, sh=0; lg+=Math.max(0,Math.min(40,(lsv-1)*100)); sh+=Math.max(0,Math.min(40,(1-lsv)*100)); lg+=Math.max(0,Math.min(30,fu*400)); sh+=Math.max(0,Math.min(30,-fu*400)); if(oiUp){ lg+=15; sh+=15; } if(chg<0) lg+=Math.min(15,-chg*5); if(chg>0) sh+=Math.min(15,chg*5);
+        lg=Math.round(Math.min(100,lg)); sh=Math.round(Math.min(100,sh)); const cc=v=>v>=60?DN:v>=35?GOLD:'#8b98a8';
+        sq=`<span class="gf-chip sm" title="Riesgo de squeeze 0-100 (estimado: L/S, funding, OI y movimiento reciente)" style="color:${cc(lg)}">Squeeze↓ longs ${lg}</span><span class="gf-chip sm" style="color:${cc(sh)}" title="Riesgo de short squeeze 0-100 (estimado)">Squeeze↑ shorts ${sh}</span>`; } }catch(e){}
     const pvs=S.divs.filter(d=>d.pos&&divOn(d)), pg={}; pvs.forEach(d=>{ (pg[d.lado]=pg[d.lado]||[]).push(d.tipo); });
     const pv=Object.entries(pg).map(([l,t])=>`<span class="gf-chip sm" style="border-color:${GOLD};color:${GOLD}">¿${[...new Set(t)].join('+')} ${l==='SHORT'?'bajista':'alcista'}?</span>`).join('');
-    el.innerHTML = pv + dv + (uniq.length? uniq.map(x=>`<span class="gf-chip sm" style="border-color:${x.l==='LONG'?UP:DN};color:${x.l==='LONG'?UP:DN}">${x.t}${x.live?' · formándose':''}</span>`).join('') : `<span class="gf-chip sm">Sin divergencias</span>`) + f.replace('class="gf-chip"','class="gf-chip sm"') + atr + mac;
+    el.innerHTML = pv + dv + (uniq.length? uniq.map(x=>`<span class="gf-chip sm" style="border-color:${x.l==='LONG'?UP:DN};color:${x.l==='LONG'?UP:DN}">${x.t}${x.live?' · formándose':''}</span>`).join('') : `<span class="gf-chip sm">Sin divergencias</span>`) + f.replace('class="gf-chip"','class="gf-chip sm"') + atr + sq + mac;
   }
   const divOn=d=>S.ind.div&&!!(S.dvc[d.tipo]||{})[d.pos?'pos':d.h?'hid':'reg'];
   function markers(){
@@ -1686,7 +1704,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     analizar(); markers(); paintHoy(); ifBox(); resize();
   }
   function setAll(){
-    cs.setData(S.candles);
+    csSet(); lnSet();
     vs.setData(S.candles.map(c=>{ const d=(c.vc||0)*2-c.vol, k=Math.min(1,Math.abs(d)/(c.vol||1)*2); return {time:c.time,value:c.vol,color:d>=0?`rgba(8,153,129,${.25+.45*k})`:`rgba(242,54,69,${.25+.45*k})`}; }));
     applyInd(); head();
   }
@@ -1711,7 +1729,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const b={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,vol:+k.v,vc:+k.V||0};
     const last=S.candles[S.candles.length-1];
     if(last&&b.time===last.time) S.candles[S.candles.length-1]=b; else if(!last||b.time>last.time) S.candles.push(b); else return;
-    cs.update(b); checkAlerts(b.close); const d=b.vc*2-b.vol; vs.update({time:b.time,value:b.vol,color:d>=0?'rgba(8,153,129,.5)':'rgba(242,54,69,.5)'});
+    csUp(b); lnUp(b); checkAlerts(b.close); const d=b.vc*2-b.vol; vs.update({time:b.time,value:b.vol,color:d>=0?'rgba(8,153,129,.5)':'rgba(242,54,69,.5)'});
     const now=Date.now(), nueva=!last||b.time!==last.time; if(nueva||now-lastUpd>3500){ lastUpd=now; applyInd(); } head();
   }
   function onTrade(t){ { const l=S.candles[S.candles.length-1], px=+t.p; if(l&&px>0&&t.T/1000>=l.time&&t.T/1000<l.time+iv()+2){ l.close=px; if(px>l.high) l.high=px; if(px<l.low) l.low=px; S.tickDirty=true; } } const usd=+t.p*+t.q; S.tradeSizes.push(usd); if(S.tradeSizes.length>600) S.tradeSizes.shift();
@@ -1843,10 +1861,10 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   function drawHeat(){
     const cv=$('gfHeat'),W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); S.heatCache=null; }
-    const g=cv.getContext('2d'); const m=S.mc, haveC=S.ind.calor&&m&&m.rejilla, haveB=S.ind.libroH&&S.bookH.size;
-    if(!haveC&&!haveB){ if(S.heatCache!=='off'){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); S.heatCache='off'; } return; }
+    const g=cv.getContext('2d'); const m=S.mc, haveC=S.ind.calor&&m&&m.rejilla, haveB=S.ind.libroH&&S.bookH.size, haveL=!!(S.lm.on&&S.lm.style==='heat'&&(S.est||S.estHL)&&S.candles.length);
+    if(!haveC&&!haveB&&!haveL){ if(S.heatCache!=='off'){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); S.heatCache='off'; } return; }
     const last=S.candles[S.candles.length-1]; const t0=S.candles[Math.max(0,S.candles.length-120)].time;
-    const sig=[tToX(t0),tToX(last.time),pToY(last.close),pToY(last.close*1.05),W,H,S.mcVer,S.bookVer,haveC,haveB].join('|'); if(S.heatCache===sig) return; S.heatCache=sig;
+    const sig=[tToX(t0),tToX(last.time),pToY(last.close),pToY(last.close*1.05),W,H,S.mcVer,S.bookVer,haveC,haveB,haveL,S.estAt,S.lm.op,S.lm.int,S.lm.sens,S.lm.side,S.lm.src,S.lm.model].join('|'); if(S.heatCache===sig) return; S.heatCache=sig;
     g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H); const axisX=W-62; g.save(); g.beginPath(); g.rect(0,0,axisX,H); g.clip();
     if(haveB){ let mx=0; S.bookH.forEach(v=>v.cells.forEach(u=>{ if(u>mx) mx=u; })); const cap=mx*.5||1;
       S.bookH.forEach((v,t)=>{ const xa=tToX(t), xb=tToX(t+iv()); if(xa==null||xb==null||xb<0||xa>axisX) return; const w=Math.max(1.5,xb-xa+.6);
@@ -1854,6 +1872,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     if(haveC){ const T=m.tiempos.map(t=>t/1000), n=T.length; if(n>=2){
       for(let c=0;c<n;c++){ const xa=tToX(T[c]); const xb=c<n-1?tToX(T[c+1]):tToX(S.candles[S.candles.length-1].time+iv()); if(xa==null||xb==null) continue; const w=Math.max(1,xb-xa+0.6); if(xb<0||xa>axisX) continue;
         const col=m.rejilla[c]; for(let r=0;r<m.filas;r++){ const f=RAMP(col[r]); if(!f) continue; const ya=pToY(m.min+(r+1)*m.alto), yb=pToY(m.min+r*m.alto); if(ya==null||yb==null) continue; g.fillStyle=f; g.fillRect(xa,ya,w,Math.max(1,yb-ya+0.6)); } } } }
+    if(haveL){ try{ drawLM(g,axisX,H,null,S.candles,'heat'); }catch(e){} }
     g.restore(); }
   // ── seleccionar, mover y borrar un dibujo suelto ──
   const pts=d=>d.t==='hline'?null:[{x:tToX(d.a.time),y:pToY(d.a.price)},{x:tToX(d.b.time),y:pToY(d.b.price)}];
@@ -1885,6 +1904,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     window.addEventListener('pointerup',fin); window.addEventListener('pointercancel',fin);
     $('gfSelDel').onclick=delSel; $('gfSelOk').onclick=deselect;
     window.addEventListener('keydown',e=>{ if((e.key==='Delete'||e.key==='Backspace')&&S.sel>=0&&document.activeElement.tagName!=='INPUT'){ e.preventDefault(); delSel(); } })
+    ;['gfLm','gfOp','gfDvp','gfSheet'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('click',e=>{ if(e.target===el&&e.offsetY<16) el.classList.toggle('gfMin'); }); });
     window.addEventListener('keydown',e=>{ if(document.activeElement.tagName==='INPUT') return;
       if(e.key==='Escape'){ S.tool='cursor'; try{ deselect(); }catch(_){} ['gfSheet','gfLm','gfOp','gfDvp','gfHelpBox','gfReadBox'].forEach(id=>{ const el=$(id); if(el){ el.classList.remove('open'); if(el.style&&el.style.display==='block') el.style.display='none'; } }); }
       else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){ e.preventDefault(); S.draws.pop(); saveDraws(); } });
@@ -1896,7 +1916,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     requestAnimationFrame(frame);
     if(document.hidden) return;
     if(!started||!$('panel-grafico').classList.contains('active')) return;
-    if(S.tickDirty&&S.candles.length){ S.tickDirty=false; const l=S.candles[S.candles.length-1]; try{ cs.update({time:l.time,open:l.open,high:l.high,low:l.low,close:l.close}); }catch(e){} head(); checkAlerts(l.close); }
+    if(S.tickDirty&&S.candles.length){ S.tickDirty=false; const l=S.candles[S.candles.length-1]; try{ lnUp(l); csUp(l); }catch(e){} head(); checkAlerts(l.close); }
     const cv=$('gfDraw'),W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
     { const cc=S.candles, la=cc[cc.length-1], lp=la?la.close:0, sg=[W,H,dpr,cc.length,la?la.time:0,lp,la?la.high:0,la?la.low:0,la?tToX(la.time):0,cc.length>60?tToX(cc[cc.length-60].time):0,pToY(lp),pToY(lp*1.07),S.ver|0,Math.floor(Date.now()/1000),S.draws.length,S.alerts.length,S.estAt|0,S.bookVer,S.mcVer,S.liqs.length,S.trades.length,S.hideDraws,S.tool,S.sel,S.focus&&S.focus.until>Date.now()?S.focus.price:0,S.preview?JSON.stringify(S.preview):'',S.pathPts?S.pathPts.length:0,S.sel>=0&&S.draws[S.sel]?JSON.stringify(S.draws[S.sel]):'',JSON.stringify(S.ind),JSON.stringify(S.lm),S.full,S.deriv?1:0].join('|');
@@ -1991,13 +2011,17 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const SEG=[['ind','Indicadores'],['flow','Order flow'],['liq','Liquidez'],['cfg','Ajustes']];
     const ROWS=[['EMA 1','ema1',2,400,1],['EMA 2','ema2',2,400,1],['EMA 3','ema3',2,500,1],['RSI período','rsi',2,50,1],['MACD rápida','macdF',2,60,1],['MACD lenta','macdS',3,120,1],['MACD señal','macdG',2,50,1],['MACD suave','macdSm',1,9,1],['Agotamiento: racha','agotN',4,20,1],['Bollinger período','bbN',5,100,1],['Bollinger desvío','bbK',1,4,0.5]];
     const paintI=()=>{ $('gfSeg').innerHTML=SEG.map(([k,n])=>`<button data-s="${k}" class="${S.sheet===k?'on':''}">${n}</button>`).join('');
-      if(S.sheet==='cfg'){ $('gfSheetBody').innerHTML=ROWS.map(([n,k,lo,hi,st])=>`<div style="display:flex;align-items:center;justify-content:space-between;width:calc(50% - 3px);padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:600 10.5px 'JetBrains Mono',monospace;color:#c4cdd6;"><span>${n}${k==='macdSm'?'<br><span style="color:#8b98a8;font-weight:500">1 = normal</span>':''}</span><span style="display:flex;align-items:center;gap:6px;"><button class="gf-chip" data-c="${k}" data-d="-${st}" style="padding:3px 9px">−</button><b style="min-width:26px;text-align:center;color:#F5A524">${S.cfg[k]}</b><button class="gf-chip" data-c="${k}" data-d="${st}" style="padding:3px 9px">+</button></span></div>`).join('')
-        +`<div style="width:100%;font:600 10px 'JetBrains Mono',monospace;color:#8b98a8">Velas</div><button class="gf-chip ${S.hollow?'':'on'}" data-hol="0" style="width:49%">Llenas</button><button class="gf-chip ${S.hollow?'on':''}" data-hol="1" style="width:49%">Huecas</button><div style="width:100%;font:600 10px 'JetBrains Mono',monospace;color:#8b98a8">Presets</div><button class="gf-chip" data-pre="clean" style="width:32%">Limpio</button><button class="gf-chip" data-pre="liq" style="width:32%">Liquidez Pro</button><button class="gf-chip" data-pre="flow" style="width:32%">Order Flow</button><button class="gf-chip" data-reset="1" style="width:100%">Restablecer valores</button><button class="gf-chip" data-exp="1" style="width:49%">⭳ Exportar config</button><button class="gf-chip" data-imp="1" style="width:49%">⭱ Importar config</button><button class="gf-chip" data-diag="1" style="width:100%">🩺 Diagnóstico de feeds</button><div id="gfDiag" style="width:100%;font:500 9.5px/1.6 'JetBrains Mono',monospace;color:#8b98a8"></div><div style="width:100%;font:500 9.5px 'JetBrains Mono',monospace;color:#8b98a8;line-height:1.5;padding-top:4px">Gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:#8b98a8">TradingView Lightweight Charts™</a> (Apache 2.0).</div>`; return; }
+      if(S.sheet==='cfg'){ $('gfSheetBody').innerHTML=`<div style="width:100%;font:600 10px 'JetBrains Mono',monospace;color:#8b98a8">Favoritos (tocá para abrir)</div><div id="gfWl" style="width:100%;display:flex;flex-wrap:wrap;gap:4px">${wlHTML()}</div><button class="gf-chip" data-wa="1" style="width:100%">★ Agregar ${S.sym.replace('USDT','')} a favoritos</button>`+ROWS.map(([n,k,lo,hi,st])=>`<div style="display:flex;align-items:center;justify-content:space-between;width:calc(50% - 3px);padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:600 10.5px 'JetBrains Mono',monospace;color:#c4cdd6;"><span>${n}${k==='macdSm'?'<br><span style="color:#8b98a8;font-weight:500">1 = normal</span>':''}</span><span style="display:flex;align-items:center;gap:6px;"><button class="gf-chip" data-c="${k}" data-d="-${st}" style="padding:3px 9px">−</button><b style="min-width:26px;text-align:center;color:#F5A524">${S.cfg[k]}</b><button class="gf-chip" data-c="${k}" data-d="${st}" style="padding:3px 9px">+</button></span></div>`).join('')
+        +`<div style="width:100%;font:600 10px 'JetBrains Mono',monospace;color:#8b98a8">Tipo de gráfico</div>${[['c','Velas'],['h','Heikin'],['l','Línea'],['a','Área']].map(([k,t])=>`<button class="gf-chip ${(S.ctype||'c')===k?'on':''}" data-ct="${k}" style="width:24%">${t}</button>`).join('')}<div style="width:100%;font:600 10px 'JetBrains Mono',monospace;color:#8b98a8">Velas</div><button class="gf-chip ${S.hollow?'':'on'}" data-hol="0" style="width:49%">Llenas</button><button class="gf-chip ${S.hollow?'on':''}" data-hol="1" style="width:49%">Huecas</button><div style="width:100%;font:600 10px 'JetBrains Mono',monospace;color:#8b98a8">Presets</div><button class="gf-chip" data-pre="clean" style="width:32%">Limpio</button><button class="gf-chip" data-pre="liq" style="width:32%">Liquidez Pro</button><button class="gf-chip" data-pre="flow" style="width:32%">Order Flow</button><button class="gf-chip" data-reset="1" style="width:100%">Restablecer valores</button><button class="gf-chip" data-exp="1" style="width:49%">⭳ Exportar config</button><button class="gf-chip" data-imp="1" style="width:49%">⭱ Importar config</button><button class="gf-chip" data-diag="1" style="width:100%">🩺 Diagnóstico de feeds</button><div id="gfDiag" style="width:100%;font:500 9.5px/1.6 'JetBrains Mono',monospace;color:#8b98a8"></div><div style="width:100%;font:500 9.5px 'JetBrains Mono',monospace;color:#8b98a8;line-height:1.5;padding-top:4px">Gráficos: <a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:#8b98a8">TradingView Lightweight Charts™</a> (Apache 2.0).</div>`; return; }
       $('gfSheetBody').innerHTML=G[S.sheet].map(n=>`<button class="gf-chip ${S.ind[n[0]]?'on':''}" data-i="${n[0]}">${nom(n[0])||n[1]}</button>`).join('')
         +(S.sheet==='liq'?`<button class="gf-chip on" data-go="lm" style="width:100%;margin-top:4px;">⚙ Editar mapa de liquidaciones (modelo · estilo · opacidad…) ›</button><button class="gf-chip" data-go="liq" style="width:100%;margin-top:4px;">Abrir mi mapa de liquidez completo (Camino · Evolución) ›</button>`:''); }; paintI();
-    S.repaintSheet=paintI; lmBind(); opBind(); dvBind(); S.alerts=store.get(alKey())||[]; initPaneCtl(); S.lock=!!store.get('gf_lock'); S.hollow=!!store.get('gf_hol'); hollow();
+    S.repaintSheet=paintI; lmBind(); opBind(); dvBind(); S.alerts=store.get(alKey())||[]; initPaneCtl(); S.lock=!!store.get('gf_lock'); S.hollow=!!store.get('gf_hol'); S.ctype=store.get('gf_ct')||'c';
     $('gfSeg').onclick=e=>{ const k=e.target.dataset.s; if(!k) return; S.sheet=k; paintI(); };
     $('gfSheetBody').onclick=e=>{ const cb=e.target.closest('[data-c]'); if(cb){ const k=cb.dataset.c, row=ROWS.find(r=>r[1]===k); let v=+(S.cfg[k]+ +cb.dataset.d).toFixed(2); v=Math.max(row[2],Math.min(row[3],v)); if(k==='macdS'&&v<=S.cfg.macdF) v=S.cfg.macdF+1; if(k==='macdF'&&v>=S.cfg.macdS) v=S.cfg.macdS-1; S.cfg[k]=v; store.set('gf_cfg',S.cfg); paintI(); applyInd(); return; }
+      const wb=e.target.closest('[data-wo]'); if(wb){ S.sym=wb.dataset.wo; $('gfSym').value=S.sym.replace('USDT',''); $('gfSheet').classList.remove('open'); reload(); return; }
+      if(e.target.dataset.wr){ store.set('gf_fav',wlList().filter(x=>x!==e.target.dataset.wr)); paintI(); return; }
+      if(e.target.dataset.wa){ const l=wlList(); if(!l.includes(S.sym)) l.push(S.sym); store.set('gf_fav',l); paintI(); return; }
+      if(e.target.dataset.ct){ S.ctype=e.target.dataset.ct; store.set('gf_ct',S.ctype); ctype(); csSet(); paintI(); return; }
       if(e.target.dataset.hol!=null){ S.hollow=e.target.dataset.hol==='1'; store.set('gf_hol',S.hollow); hollow(); paintI(); return; }
       if(e.target.dataset.pre){ const P={clean:[],liq:['calor','walls','ifbox','pools','liqLive','ls','keyl'],flow:['cvd','oi','bubbles','liqLive','ls','div','deriv']}[e.target.dataset.pre]; Object.keys(S.ind).forEach(k=>{ if(typeof S.ind[k]==='boolean') S.ind[k]=P.includes(k); }); store.set('gf_ind',S.ind); paintI(); applyInd(); loadBook(); try{ loadKey(); }catch(_){} return; }
       if(e.target.dataset.exp){ const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^gf_/.test(k)) o[k]=localStorage.getItem(k); } const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})); a.download='krax-grafico-config.json'; a.click(); return; }
@@ -2024,7 +2048,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       rightPriceScale:{borderColor:'rgba(255,255,255,.04)',minimumWidth:68}, kineticScroll:{touch:true,mouse:false}, timeScale:{borderColor:'rgba(255,255,255,.04)',timeVisible:true,secondsVisible:false,rightOffset:6},
       crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{style:3,color:'rgba(245,165,36,.45)',labelBackgroundColor:'#f5a524'},horzLine:{style:3,color:'rgba(245,165,36,.45)',labelBackgroundColor:'#f5a524'}}, ...extra });
     chart=LightweightCharts.createChart($('gfChart'),opt({width:$('gfMainBox').clientWidth||320,height:$('gfMainBox').clientHeight||300,layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:MUT,fontFamily:'JetBrains Mono, monospace',fontSize:10}}));
-    cs=chart.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN});
+    cs=chart.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN}); hollow(); ctype();
     cs.applyOptions({borderVisible:false,upColor:'#12b886',downColor:'#f04a5c',wickUpColor:'#12b886',wickDownColor:'#f04a5c',priceLineStyle:2,priceLineWidth:1});
     vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
     chart.priceScale('vol').applyOptions({scaleMargins:{top:.84,bottom:0}});
@@ -2035,9 +2059,9 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const pane=(id)=>LightweightCharts.createChart($(id),opt({width:$(id).clientWidth||320,height:$(id).clientHeight||100,handleScroll:false,handleScale:false,timeScale:{borderColor:'rgba(255,255,255,.07)',visible:false,rightOffset:6},crosshair:{mode:LightweightCharts.CrosshairMode.Magnet}}));
     cvdChart=pane('gfCvd'); oiChart=pane('gfOi'); rsiChart=pane('gfRsi'); macdChart=pane('gfMacd'); lsChart=pane('gfLs');
     { const L=(c,w=1.5)=>lsChart.addLineSeries({color:c,lineWidth:w,priceLineVisible:false,lastValueVisible:false}); lsA=L('#4aa3ff'); lsB=L(GOLD); lsC=L('#c678dd',1); lsT=lsChart.addHistogramSeries({priceScaleId:'tk',priceLineVisible:false,lastValueVisible:false}); lsChart.priceScale('tk').applyOptions({scaleMargins:{top:.65,bottom:0}}); lsA.createPriceLine({price:50,color:'rgba(139,152,168,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false}); }
-    mHist=macdChart.addHistogramSeries({priceLineVisible:false,lastValueVisible:false}); mLine=macdChart.addLineSeries({color:'#4aa3ff',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false}); mSig=macdChart.addLineSeries({color:GOLD,lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
+    mHist=macdChart.addHistogramSeries({priceLineVisible:false,lastValueVisible:false}); mLine=macdChart.addLineSeries({color:'#4aa3ff',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false}); try{ mLine.createPriceLine({price:0,color:'rgba(139,152,168,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(e){} mSig=macdChart.addLineSeries({color:GOLD,lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
     const cd={upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,priceLineVisible:false};
-    cvdS=cvdChart.addCandlestickSeries(cd); dltS=cvdChart.addHistogramSeries({priceLineVisible:false}); oiS=oiChart.addCandlestickSeries(cd); oiH=oiChart.addHistogramSeries({priceLineVisible:false,lastValueVisible:false,visible:false});
+    cvdS=cvdChart.addCandlestickSeries(cd); try{ cvdS.createPriceLine({price:0,color:'rgba(139,152,168,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(e){} dltS=cvdChart.addHistogramSeries({priceLineVisible:false}); oiS=oiChart.addCandlestickSeries(cd); oiH=oiChart.addHistogramSeries({priceLineVisible:false,lastValueVisible:false,visible:false});
     rsiS=rsiChart.addLineSeries({color:'#4aa3ff',lineWidth:1.5,priceLineVisible:false}); [70,50,30].forEach(p=>rsiS.createPriceLine({price:p,color:'rgba(139,152,168,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false}));
     chart.timeScale().subscribeVisibleLogicalRangeChange(r=>{ if(!r) return; if(r.from<30) loadMore(); if(syncing) return; syncing=true;
       [cvdChart,oiChart,rsiChart,macdChart,lsChart].forEach(c=>{ try{c.timeScale().setVisibleLogicalRange(r);}catch(e){} }); syncing=false; });
