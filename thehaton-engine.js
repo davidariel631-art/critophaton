@@ -8616,5 +8616,11 @@ export function lecturaDerivados(d, precio){
   if(d.funding?.length){ const f = d.funding.reduce((a,x)=>a+x,0)/d.funding.length; if(f>=0.05) items.push({tipo:'FUND',lado:'SHORT',fuerza:1,titulo:`funding multi-exchange alto ${f.toFixed(3)}%`}); else if(f<=-0.03) items.push({tipo:'FUND',lado:'LONG',fuerza:1,titulo:`funding multi-exchange negativo ${f.toFixed(3)}%`}); }
   if(d.premium!=null){ if(d.premium>=0.05) items.push({tipo:'PREM',lado:'LONG',fuerza:1,titulo:`premium Coinbase +${d.premium.toFixed(2)}%`}); else if(d.premium<=-0.05) items.push({tipo:'PREM',lado:'SHORT',fuerza:1,titulo:`descuento Coinbase ${d.premium.toFixed(2)}%`}); }
   if(d.opt && d.opt.maxPain && precio && d.opt.dias<=7){ const dist=(precio-d.opt.maxPain)/d.opt.maxPain*100; if(dist>=5) items.push({tipo:'OPC',lado:'SHORT',fuerza:1,titulo:`precio ${dist.toFixed(1)}% sobre max pain`}); else if(dist<=-5) items.push({tipo:'OPC',lado:'LONG',fuerza:1,titulo:`precio ${Math.abs(dist).toFixed(1)}% bajo max pain`}); }
+  // Squeeze: multitud cargada de un lado Y funding en el mismo sentido (confirmación, no señal nueva)
+  try{ const fAvg = d.funding?.length ? d.funding.reduce((a,x)=>a+x,0)/d.funding.length : null;
+    if(d.buyRatio!=null && fAvg!=null){
+      if(d.buyRatio>=0.6 && fAvg>=0.03) items.push({tipo:'SQZ',lado:'SHORT',fuerza:1,titulo:`riesgo de squeeze de longs (${(d.buyRatio*100).toFixed(0)}% largos + funding ${fAvg.toFixed(3)}%)`});
+      else if(d.buyRatio<=0.4 && fAvg<=-0.02) items.push({tipo:'SQZ',lado:'LONG',fuerza:1,titulo:`riesgo de squeeze de shorts (${(d.buyRatio*100).toFixed(0)}% largos + funding ${fAvg.toFixed(3)}%)`});
+    } }catch(e){}
   return items;
 }
