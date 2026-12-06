@@ -1317,6 +1317,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   const OIP = {'1m':'5m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1d','3d':'1d','1w':'1d','1M':'1d'};
   const S = { sym:'BTCUSDT', tf:'15m', fut:true, candles:[], oi:[], ws:null, wsTry:0, loadingMore:false, tool:'cursor',
     lm:(()=>{ let o={}; try{ o=JSON.parse(localStorage.getItem('gf_lm')||'{}'); }catch(e){} const m=Object.assign({on:true,model:3,style:'heat',src:'both',side:'both',sens:'media',op:.45,int:1},o); if(m.v!==3){ m.model=3; m.style='heat'; m.op=.45; m.sens='media'; m.v=3; } return m; })(), dvc:(()=>{ let o={}; try{ o=JSON.parse(localStorage.getItem('gf_dvc')||'{}'); }catch(e){} const d={}; ['RSI','MACD','CVD','OI'].forEach(t=>{ d[t]=Object.assign({reg:1,hid:0,pos:1},o[t]||{}); }); return d; })(), op:(()=>{ try{ return Object.assign({cap:1000,risk:2,dir:'auto'},JSON.parse(localStorage.getItem('gf_op')||'{}')); }catch(e){ return {cap:1000,risk:2,dir:'auto'}; } })(), alerts:[], keyL:null, ind:{proy:false,liqHeat:false,liqHL:false,ls:false,deriv:true,opts:false,ema20:true,ema50:true,ema200:false,vwap:false,bb:false,vol:true,rsi:false,cvd:true,delta:false,oi:true,div:true,walls:true,bubbles:true,pools:true,perfil:false,calor:false,macd:false,rsiDiv:true,agot:false,vwap7:false,vwap30:false,oisplit:false,liqLive:true,libroH:false,liqEst:false,ifbox:true,vpD:false,vpW:false,vpM:false},
+    fp:new Map(), fpIds:new Set(), fpF:null,
     cfg:{agotN:8,rsi:14,macdF:12,macdS:26,macdG:9,macdSm:1,ema1:20,ema2:50,ema3:200,bbN:20,bbK:2}, mc:null, mcAt:0, mcVer:0, heatCache:null, liqs:[], bookH:new Map(), bookVer:0, est:null, agots:[], vps:[], draws:[], sel:-1, drag:null, pend:null, preview:null, walls:null, trades:[], tradeSizes:[], divs:[], pivH:[], pivL:[], pools:[], funding:null, sheet:'ind' };
   window._gfEstado = S;
   let lsChart,lsA,lsB,lsC,lsT, chart,cs,vs, cvdChart,cvdS,dltS, oiChart,oiS,oiH, rsiChart,rsiS, macdChart,mHist,mLine,mSig, series={}, started=false, pollT=0, open24=null, lastUpd=0, syncing=false;
@@ -1411,7 +1412,13 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   // liquidaciones estimadas a partir del interés abierto (aproximación, no datos reales de posiciones)
 
   // ── ayuda "?" y lectura en vivo ──
-  const HELP=[['Mapa de calor (propio)','Tu mapa "Evolución": dónde el precio pasó más tiempo y volumen. Naranja/amarillo = zona muy cargada, funciona como imán y como zona de decisión. Tocalo y te dice la intensidad.'],
+  const HELP=[
+   ['Footprint (order flow)','Abre cada vela en filas de precio: a la izquierda lo VENDIDO (agresores vendedores), a la derecha lo COMPRADO. Verde = ganó la compra en ese precio, rojo = la venta. Marco amarillo = fila de más volumen de la vela. Punto naranja = fila con volumen muy grande (jugador grande). Necesita zoom; el histórico es solo desde que lo activás.'],
+   ['Delta (Δ) y divergencia de delta','Δ = compras agresivas − ventas agresivas de la vela, escrito bajo cada una. Δ negativo = dominaron las ventas. "Δ-DIV ↓": el precio cerró MÁS ARRIBA que la vela anterior pero el delta es negativo → suben sin compradores reales, debilidad. "Δ-DIV ↑" es lo contrario (cae con delta positivo, debilidad vendedora).'],
+   ['Desequilibrios (imbalances)','Barrita verde/roja al costado de una fila: un lado superó 3 veces o más al lado opuesto en DIAGONAL (la compra de una fila contra la venta de la fila de abajo, y viceversa). Marca agresividad real, no solo volumen. Varios apilados en el mismo sentido son zonas que el precio suele defender.'],
+   ['Atrapados (trapped)','"ATRAPADOS ↑": hubo compras agresivas fuertes en la parte alta de la vela pero cerró abajo → esos compradores quedan en pérdida y, al vender para salir, empujan la caída. "ATRAPADOS ↓" es el caso opuesto para los vendedores.'],
+   ['Cómo confirmar una entrada con footprint','1) Marcá un nivel clave (perfil de volumen, pared, liquidaciones). 2) Esperá a que el precio llegue y mirá las velas ahí. 3) Para un corto buscá: Δ negativo, Δ-DIV ↓, desequilibrios de venta apilados y compradores atrapados. 4) No vendas a ciegas si los compradores aún dominan la zona. 5) Salida: la primera zona de volumen fuerte contraria (o la segunda si ves que el comprador no aparece). Es una guía de lectura, no una señal garantizada.'],
+['Mapa de calor (propio)','Tu mapa "Evolución": dónde el precio pasó más tiempo y volumen. Naranja/amarillo = zona muy cargada, funciona como imán y como zona de decisión. Tocalo y te dice la intensidad.'],
    ['Libro (heatmap) — azul','Órdenes límite REALES de Binance spot/perp y Bybit, vela por vela. Más azul = más plata esperando. Si una pared desaparece antes de tocarla, era señuelo.'],
    ['Muros combinados','Las 4 compras y ventas más grandes del libro, sumando exchanges. Muro de venta = techo posible; de compra = piso posible.'],
    ['Mapa de liquidaciones (bandas)','Bandas violeta (shorts) y azules (longs) en los precios donde se estima que saltan liquidaciones. Más opaco = más dinero. ESTIMADO desde cambios del interés abierto.'],
@@ -1681,7 +1688,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     try{ S.mc=E.mapaCalorTemporal(S.candles.slice(-500).map(c=>({t:c.time*1000,o:c.open,h:c.high,l:c.low,c:c.close,v:c.vol,vc:c.vc,vv:c.vol-c.vc})),{columnas:70,filas:84,rangoPct:9}); S.mcVer++; S.heatCache=null; }catch(e){ S.mc=null; } }
   const padC=a=>{ if(!a.length||!S.candles.length) return a; const m=new Map(a.map(x=>[x.time,x])); return S.candles.map(c=>m.get(c.time)||{time:c.time}); };
   function syncPanes(){ try{ if(S.full) ['gfCvdBox','gfOiBox','gfLsBox','gfRsiBox','gfMacdBox'].forEach(id=>{ $(id).style.display='none'; }); resize(); const r=chart.timeScale().getVisibleLogicalRange(); if(!r) return; syncing=true; [cvdChart,oiChart,rsiChart,macdChart,lsChart].forEach(c=>{ try{ c.timeScale().setVisibleLogicalRange(r); }catch(e){} }); syncing=false; }catch(e){ syncing=false; } }
-  function applyInd(){ S.ver=(S.ver|0)+1; setTimeout(syncPanes,30); if(S.ind.keyl&&!S.keyL&&!S.keyLoading){ S.keyLoading=1; loadKey().finally(()=>{ S.keyLoading=0; }); }
+  function applyInd(){ if(S.ind.footprint&&!S.fpOn){ S.fpOn=1; fpBack(); } else if(!S.ind.footprint) S.fpOn=0; S.ver=(S.ver|0)+1; setTimeout(syncPanes,30); if(S.ind.keyl&&!S.keyL&&!S.keyLoading){ S.keyLoading=1; loadKey().finally(()=>{ S.keyLoading=0; }); }
     const c=S.candles; if(!c.length) return;
     const on=(k,fn)=>{ series[k].applyOptions({visible:!!S.ind[k]}); if(S.ind[k]) fn(); };
     on('ema20',()=>series.ema20.setData(ema(c,S.cfg.ema1))); on('ema50',()=>series.ema50.setData(ema(c,S.cfg.ema2))); on('ema200',()=>series.ema200.setData(ema(c,S.cfg.ema3))); on('vwap',()=>series.vwap.setData(vwap(c))); on('vwap7',()=>series.vw7.setData(vwapRoll(c,7*86400))); on('vwap30',()=>series.vw30.setData(vwapRoll(c,30*86400)));
@@ -1718,7 +1725,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     live('load'); S.fut=true;
     try{ S.candles=(await jget(`${FUT}/fapi/v1/klines?symbol=${S.sym}&interval=${S.tf}&limit=1000`)).map(bar); }
     catch(e){ S.fut=false; S.candles=(await jget(`${SPOT}/api/v3/klines?symbol=${S.sym}&interval=${S.tf}&limit=1000`)).map(bar); }
-    await loadOI(); setAll(); chart.timeScale().scrollToPosition(6,false);
+    await loadOI(); setAll(); chart.timeScale().scrollToPosition(6,false); if(S.ind.footprint){ S.fpOn=1; fpBack(); }
   }
   async function loadMore(){
     if(S.loadingMore||!S.candles.length) return; S.loadingMore=true;
@@ -1732,7 +1739,38 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     csUp(b); lnUp(b); checkAlerts(b.close); const d=b.vc*2-b.vol; vs.update({time:b.time,value:b.vol,color:d>=0?'rgba(8,153,129,.5)':'rgba(242,54,69,.5)'});
     const now=Date.now(), nueva=!last||b.time!==last.time; if(nueva||now-lastUpd>3500){ lastUpd=now; applyInd(); } head();
   }
-  function onTrade(t){ { const l=S.candles[S.candles.length-1], px=+t.p; if(l&&px>0&&t.T/1000>=l.time&&t.T/1000<l.time+iv()+2){ l.close=px; if(px>l.high) l.high=px; if(px<l.low) l.low=px; S.tickDirty=true; } } const usd=+t.p*+t.q; S.tradeSizes.push(usd); if(S.tradeSizes.length>600) S.tradeSizes.shift();
+  // ── FOOTPRINT: volumen comprado/vendido por nivel de precio dentro de cada vela (aggTrades reales) ──
+  const fpNice=v=>{ if(!(v>0)) return 1; const e=Math.pow(10,Math.floor(Math.log10(v))), m=v/e; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*e; };
+  function fpAdd(t){ const px=+t.p, q=+t.q; if(!(px>0&&q>0)) return; const id=t.a; if(id!=null){ if(S.fpIds.has(id)) return; S.fpIds.add(id); if(S.fpIds.size>40000){ S.fpIds=new Set([...S.fpIds].slice(-20000)); } }
+    if(!S.fpF) S.fpF=fpNice(px*0.00004); const ct=Math.floor(t.T/1000/iv())*iv(); let m=S.fp.get(ct); if(!m){ m=new Map(); S.fp.set(ct,m); if(S.fp.size>90){ const k=[...S.fp.keys()].sort((a,b)=>a-b)[0]; S.fp.delete(k); } }
+    const k=Math.round(px/S.fpF); let r=m.get(k); if(!r){ r=[0,0]; m.set(k,r); } r[t.m?1:0]+=q; S.fpVer=(S.fpVer|0)+1; }
+  async function fpBack(){ const sym=S.sym, tf=S.tf, l=S.candles[S.candles.length-1]; if(!l||!S.ind.footprint) return; if(!S.fpF) S.fpF=fpNice(l.close*0.00004);
+    try{ let a=await jget(`${base()}/aggTrades?symbol=${sym}&limit=1000`), pages=0; while(Array.isArray(a)&&a.length&&sym===S.sym&&tf===S.tf){ a.forEach(x=>fpAdd({a:x.a,p:x.p,q:x.q,T:x.T,m:x.m})); if(++pages>=8||a[0].T<=l.time*1000) break; const from=a[0].a-1000; if(from<0) break; a=await jget(`${base()}/aggTrades?symbol=${sym}&fromId=${from}&limit=1000`); } }catch(e){} }
+  function drawFP(g,axisX,H,c){ if(!S.fp.size||!S.fpF||!c.length) return; const F=S.fpF, I=iv(); let any=false;
+    const fq=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toFixed(3), cm=new Map(c.slice(-120).map(x=>[x.time,x])), keys=[...S.fp.keys()].sort((a,b)=>a-b); let prev=null;
+    const pf=Math.abs((pToY(c[c.length-1].close)??0)-(pToY(c[c.length-1].close+F)??0))||1, k=Math.max(1,Math.ceil(11/pf));
+    keys.forEach(ct=>{ const m=S.fp.get(ct), cd=cm.get(ct); const x0=tToX(ct), x1=tToX(ct+I); const G=new Map(); let tb=0, ts=0;
+      m.forEach((r,idx)=>{ const gi=Math.floor(idx/k), o=G.get(gi)||[0,0]; o[0]+=r[0]; o[1]+=r[1]; G.set(gi,o); tb+=r[0]; ts+=r[1]; }); if(!G.size) return;
+      const delta=tb-ts, cur={ct,delta,close:cd?cd.close:null}, rows=[...G.keys()].sort((a,b)=>a-b); let mx=0, poc=-1, sum=0; G.forEach((r,gi)=>{ const t=r[0]+r[1]; sum+=t; if(t>mx){ mx=t; poc=gi; } }); const avg=sum/G.size;
+      const dv=prev&&cd&&prev.close!=null?((cd.close>prev.close&&delta<0)?'bear':(cd.close<prev.close&&delta>0)?'bull':null):null; prev=cur;
+      if(x0==null||x1==null||x1<0||x0>axisX) return; const sp=x1-x0; if(sp<10) return; any=true;
+      const w=Math.max(2,sp*.92), xl=x0+(sp-w)/2, txt=sp>=46; let topImb=0, botImb=0, nTop=0, nBot=0; const n=rows.length;
+      rows.forEach((gi,ri)=>{ const r=G.get(gi), hi=(gi+1)*k*F-F/2, lo=gi*k*F-F/2, ya=pToY(hi), yb=pToY(lo); if(ya==null||yb==null||yb<0||ya>H) return; const h=Math.max(2,yb-ya-1), d=r[0]-r[1], al=Math.min(.6,.1+.5*Math.abs(d)/(mx*.6));
+        g.fillStyle=d>=0?`rgba(8,153,129,${al})`:`rgba(242,54,69,${al})`; g.fillRect(xl,ya,w,h);
+        if(gi===poc){ g.strokeStyle='#f5a524'; g.lineWidth=1; g.strokeRect(xl+.5,ya+.5,w-1,h-1); }
+        // desequilibrio en diagonal: compra de esta fila vs venta de la fila de abajo; venta de esta vs compra de la de arriba
+        const below=G.get(rows[ri-1]), above=G.get(rows[ri+1]); const bI=below&&r[0]>=below[1]*3&&r[0]>avg*.5, sI=above&&r[1]>=above[0]*3&&r[1]>avg*.5;
+        if(bI){ g.fillStyle=UP; g.fillRect(xl+w-2,ya,2,h); if(ri>n*.65) nTop++; else if(ri<n*.35) nBot++; } if(sI){ g.fillStyle=DN; g.fillRect(xl,ya,2,h); if(ri<n*.35) nBot++; else if(ri>n*.65) nTop++; }
+        if(r[0]+r[1]>=Math.max(avg*3,mx*.6)&&h>=6){ g.fillStyle='#f5a524'; g.beginPath(); g.arc(xl+w/2,ya+h/2,Math.min(3,h/3),0,7); g.fill(); }
+        if(txt&&h>=8){ g.fillStyle=bI?'#7dffd4':'#e6edf3'; g.font="600 8px 'JetBrains Mono',monospace"; g.textAlign='right'; g.fillText(fq(r[0]),xl+w-3,ya+h-2); g.fillStyle=sI?'#ff9aa5':'#e6edf3'; g.textAlign='left'; g.fillText(fq(r[1]),xl+3,ya+h-2); g.textAlign='left'; } });
+      // delta y señales por vela (bajo la vela)
+      const yl=pToY((Math.min(...rows)*k)*F-F/2); if(yl!=null&&yl<H-34){ g.font="700 8.5px 'JetBrains Mono',monospace"; g.fillStyle=delta>=0?UP:DN; g.textAlign='center'; g.fillText('Δ'+(delta>=0?'+':'')+fq(delta),x0+sp/2,yl+10); g.textAlign='left'; }
+      const yh=pToY((Math.max(...rows)+1)*k*F-F/2); const tag=(t,col,dy)=>{ if(yh==null||yh<20) return; g.font="700 8px 'JetBrains Mono',monospace"; g.fillStyle=col; g.textAlign='center'; g.fillText(t,x0+sp/2,yh-dy); g.textAlign='left'; };
+      if(dv==='bear') tag('Δ-DIV ↓',DN,4); else if(dv==='bull') tag('Δ-DIV ↑',UP,4);
+      if(cd){ const rg=(cd.high-cd.low)||1, pos=(cd.close-cd.low)/rg; if(nTop>=2&&pos<.4) tag('ATRAPADOS ↑',GOLD,dv?14:4); if(nBot>=2&&pos>.6) tag('ATRAPADOS ↓',GOLD,dv?14:4); } });
+    g.font="600 9.5px 'JetBrains Mono',monospace"; if(any){ const tx='FOOTPRINT · venta | compra · Δ=delta · desde que abriste (zoom para ver números)'; const w=g.measureText(tx).width+8; g.fillStyle='rgba(7,7,11,.8)'; g.fillRect(6,H-30,w,16); g.fillStyle='#8b98a8'; g.fillText(tx,10,H-19); } }
+  S._fp=(...a)=>drawFP(...a);
+  function onTrade(t){ if(S.ind.footprint) fpAdd(t); { const l=S.candles[S.candles.length-1], px=+t.p; if(l&&px>0&&t.T/1000>=l.time&&t.T/1000<l.time+iv()+2){ l.close=px; if(px>l.high) l.high=px; if(px<l.low) l.low=px; S.tickDirty=true; } } const usd=+t.p*+t.q; S.tradeSizes.push(usd); if(S.tradeSizes.length>600) S.tradeSizes.shift();
     const srt=[...S.tradeSizes].sort((a,b)=>a-b); const thr=Math.max(srt[Math.floor(srt.length*0.97)]||0, 5000);
     if(usd>=thr && S.tradeSizes.length>60){ S.trades.push({time:Math.floor(t.T/1000),price:+t.p,usd,side:t.m?'sell':'buy'}); if(S.trades.length>150) S.trades.shift(); } }
   function connect(){
@@ -1943,6 +1981,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     if(S.ind.bubbles) S.trades.forEach(t=>{ const x=tToX(t.time), y=pToY(t.price); if(x==null||y==null||x<0||x>axisX) return; const r=Math.min(18,3+Math.sqrt(t.usd)/60);
       g.fillStyle=t.side==='buy'?'rgba(8,153,129,.35)':'rgba(242,54,69,.35)'; g.strokeStyle=t.side==='buy'?UP:DN; g.lineWidth=1; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.stroke();
       if(r>9){ g.fillStyle='#fff'; g.fillText(fm(t.usd),x-8,y+3); } });
+    if(S.ind.footprint) try{ drawFP(g,axisX,H,c); }catch(e){}
     // mapa de calor: señales sobre las velas (se acumula / se retira / órdenes esperando / liquidaciones)
     drawHeat();
     if(S.ind.calor&&S.mc){ const m=S.mc; const tag=(p,t,rgb,dash)=>{ const y=pToY(p); if(y==null||y<0||y>H) return; g.strokeStyle=`rgba(${rgb},.85)`; g.lineWidth=1.3; g.setLineDash(dash); g.beginPath(); g.moveTo(0,y); g.lineTo(axisX,y); g.stroke(); g.setLineDash([]); const w=g.measureText(t).width+10; g.fillStyle=`rgba(${rgb},.22)`; g.fillRect(48,y-7,w,14); g.fillStyle=`rgb(${rgb})`; g.fillRect(48,y-7,2,14); g.fillText(t,54,y+3); };
@@ -2005,7 +2044,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     $('gfRail').innerHTML=TOOLS.map(([k,g,n])=>`<button data-t="${k}" title="${n}">${g}</button>`).join('');
     $('gfRail').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const t=b.dataset.t; if(t==='lock'){ S.lock=!S.lock; store.set('gf_lock',S.lock); b.classList.toggle('on',S.lock); if(S.lock){ S.sel=-1; try{selUi();}catch(e){} } } else if(t==='undo'){ if(!S.lock){S.draws.pop();saveDraws();} } else if(t==='clear'){S.draws=[];saveDraws();S.alerts=[];store.set(alKey(),S.alerts);} else if(t==='lm'){ lmOpen(); } else if(t==='op'){ opOpen(); } else if(t==='dv'){ dvOpen(); } else if(t==='eye'){ S.hideDraws=!S.hideDraws; store.set('gf_hide',S.hideDraws); b.classList.toggle('on',S.hideDraws); if(S.hideDraws){ S.sel=-1; try{selUi();}catch(e){} } } else if(t==='path'&&S.tool==='path'){ commitPath(); } else setTool(t); };
     const G={ind:[['ema20','EMA'],['ema50','EMA'],['ema200','EMA'],['vwap','VWAP día'],['vwap7','VWAP 7d'],['vwap30','VWAP 30d'],['bb','Bollinger'],['vol','Volumen Δ'],['rsi','RSI'],['rsiDiv','Div. RSI'],['macd','MACD'],['agot','Agotamiento']],
-              flow:[['cvd','CVD velas'],['delta','Delta'],['oi','OI velas'],['oisplit','OI long/short'],['div','Divergencias (todas)'],['bubbles','Burbujas'],['liqLive','Liquidaciones vivo'],['ls','% Longs/Shorts + Taker'],['deriv','Derivados (chips)'],['proy','Proyección (cono)'],['oper','Operación (plan TP/SL)'],['keyl','Niveles clave (ayer/semana)']],
+              flow:[['cvd','CVD velas'],['delta','Delta'],['oi','OI velas'],['oisplit','OI long/short'],['footprint','Footprint (zoom)'],['div','Divergencias (todas)'],['bubbles','Burbujas'],['liqLive','Liquidaciones vivo'],['ls','% Longs/Shorts + Taker'],['deriv','Derivados (chips)'],['proy','Proyección (cono)'],['oper','Operación (plan TP/SL)'],['keyl','Niveles clave (ayer/semana)']],
               liq:[['calor','Mapa de calor'],['libroH','Libro (heatmap)'],['walls','Muros combinados'],['ifbox','Mapa de liquidez (lado)'],['opts','Opciones Deribit'],['pools','Pools EQH/EQL'],['perfil','Perfil visible'],['vpD','Perfil día'],['vpW','Perfil semana'],['vpM','Perfil mes']]};
     const nom=k=>k==='ema20'?`EMA ${S.cfg.ema1}`:k==='ema50'?`EMA ${S.cfg.ema2}`:k==='ema200'?`EMA ${S.cfg.ema3}`:k==='rsi'?`RSI ${S.cfg.rsi}`:k==='macd'?'MACD':null;
     const SEG=[['ind','Indicadores'],['flow','Order flow'],['liq','Liquidez'],['cfg','Ajustes']];
@@ -2037,7 +2076,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     setTool('cursor'); bindDraw();
   }
   async function reload(){
-    S.draws=store.get(key())||[]; S.sel=-1; selUi(); open24=null; S.candles=[]; S.oi=[]; S.walls=null; S.bookH=new Map(); S.liqs=[]; S.est=null; S.trades=[]; S.tradeSizes=[]; S.funding=null; S.deriv=null; S.alerts=store.get(alKey())||[]; S.keyL=null; loadKey();
+    S.draws=store.get(key())||[]; S.sel=-1; selUi(); open24=null; S.candles=[]; S.oi=[]; S.walls=null; S.bookH=new Map(); S.liqs=[]; S.est=null; S.fp=new Map(); S.fpIds=new Set(); S.fpF=null; S.fpOn=0; S.trades=[]; S.tradeSizes=[]; S.funding=null; S.deriv=null; S.alerts=store.get(alKey())||[]; S.keyL=null; loadKey();
     try{ await loadHist(); connect(); connectBybitLiq(); side(); loadBook(); }
     catch(e){ $('gfLive').textContent='● no existe en Binance'; $('gfLive').style.color=DN; } }
   function init(){
@@ -2048,7 +2087,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       rightPriceScale:{borderColor:'rgba(255,255,255,.04)',minimumWidth:68}, kineticScroll:{touch:true,mouse:false}, timeScale:{borderColor:'rgba(255,255,255,.04)',timeVisible:true,secondsVisible:false,rightOffset:6},
       crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{style:3,color:'rgba(245,165,36,.45)',labelBackgroundColor:'#f5a524'},horzLine:{style:3,color:'rgba(245,165,36,.45)',labelBackgroundColor:'#f5a524'}}, ...extra });
     chart=LightweightCharts.createChart($('gfChart'),opt({width:$('gfMainBox').clientWidth||320,height:$('gfMainBox').clientHeight||300,layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:MUT,fontFamily:'JetBrains Mono, monospace',fontSize:10}}));
-    cs=chart.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN}); hollow(); ctype();
+    S.chart=chart;     cs=chart.addCandlestickSeries({upColor:UP,downColor:DN,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN}); hollow(); ctype();
     cs.applyOptions({borderVisible:false,upColor:'#12b886',downColor:'#f04a5c',wickUpColor:'#12b886',wickDownColor:'#f04a5c',priceLineStyle:2,priceLineWidth:1});
     vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
     chart.priceScale('vol').applyOptions({scaleMargins:{top:.84,bottom:0}});
