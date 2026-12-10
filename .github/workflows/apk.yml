@@ -9,42 +9,54 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - name: Armar app (Capacitor)
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Armar app
         run: |
-          mkdir -p app/www && cd app
-          cp ../index.html www/index.html
-          for f in manifest.json sw.js thehaton-engine.js wallet-intelligence.js; do [ -f ../$f ] && cp ../$f www/ || true; done
-          [ -d ../icons ] && cp -r ../icons www/icons || true
-          npm init -y >/dev/null
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 >/dev/null
-          cat > capacitor.config.json <<'JSON'
-          {"appId":"com.krax.capital","appName":"KRAX","webDir":"www","backgroundColor":"#05070a","server":{"androidScheme":"https"},"android":{"allowMixedContent":false}}
-          JSON
+          mkdir -p app/www
+          cp index.html app/www/index.html
+          for f in manifest.json sw.js thehaton-engine.js wallet-intelligence.js; do if [ -f "$f" ]; then cp "$f" app/www/; fi; done
+          if [ -d icons ]; then cp -r icons app/www/icons; fi
+          cd app
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          echo '{"appId":"com.krax.capital","appName":"KRAX","webDir":"www","backgroundColor":"#05070a","server":{"androidScheme":"https"}}' > capacitor.config.json
           npx cap add android
           npx cap sync android
-          # ícono
-          for d in android/app/src/main/res/mipmap-*; do case $d in *anydpi*) rm -rf $d;; *) cp ../icon-512.png $d/ic_launcher.png; cp ../icon-512.png $d/ic_launcher_round.png; cp ../icon-512.png $d/ic_launcher_foreground.png;; esac; done
-          # barra de estado y navegación oscuras
-          sed -i 's#<style name="AppTheme.NoActionBar"[^>]*>#&\n<item name="android:statusBarColor">\#05070a</item>\n<item name="android:navigationBarColor">\#05070a</item>#' android/app/src/main/res/values/styles.xml
-          sed -i 's/android:label="@string\/app_name"/&\n        android:usesCleartextTraffic="false"/' android/app/src/main/AndroidManifest.xml
+          ICON=""
+          for i in ../icon-512.png ../icons/icon-512.png; do if [ -f "$i" ]; then ICON="$i"; break; fi; done
+          if [ -n "$ICON" ]; then
+            for d in android/app/src/main/res/mipmap-*; do
+              case "$d" in
+                *anydpi*) rm -rf "$d" ;;
+                *) cp "$ICON" "$d/ic_launcher.png"; cp "$ICON" "$d/ic_launcher_round.png"; cp "$ICON" "$d/ic_launcher_foreground.png" ;;
+              esac
+            done
+          fi
+          sed -i 's#<style name="AppTheme.NoActionBar"[^>]*>#&\n<item name="android:statusBarColor">\#05070a</item>\n<item name="android:navigationBarColor">\#05070a</item>#' android/app/src/main/res/values/styles.xml || true
+      - name: Clave de firma
+        run: |
+          if [ ! -s apk/krax.keystore ]; then
+            mkdir -p apk
+            keytool -genkeypair -keystore apk/krax.keystore -alias krax -keyalg RSA -keysize 2048 -validity 10000 -storepass kraxapp123 -keypass kraxapp123 -dname "CN=KRAX Capital, O=KRAX, C=AR"
+          fi
       - name: Compilar y firmar
         working-directory: app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/apk/krax.keystore \
-            -Pandroid.injected.signing.store.password=kraxapp123 \
-            -Pandroid.injected.signing.key.alias=krax \
-            -Pandroid.injected.signing.key.password=kraxapp123
+          ./gradlew assembleRelease --no-daemon -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/apk/krax.keystore -Pandroid.injected.signing.store.password=kraxapp123 -Pandroid.injected.signing.key.alias=krax -Pandroid.injected.signing.key.password=kraxapp123
           cp app/build/outputs/apk/release/*.apk $GITHUB_WORKSPACE/KRAX.apk
       - uses: actions/upload-artifact@v4
-        with: { name: KRAX-apk, path: KRAX.apk }
+        with:
+          name: KRAX-apk
+          path: KRAX.apk
       - name: Publicar en Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
-          name: KRAX APK (última)
+          name: KRAX APK
           files: KRAX.apk
