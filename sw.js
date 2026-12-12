@@ -1,7 +1,7 @@
 // KRAX Capital — service worker mínimo, solo para que el navegador reconozca la app como instalable.
 // No cachea agresivamente (los datos son en vivo), solo permite que "Agregar a inicio" / "Instalar app" aparezca.
-const CACHE_NAME = 'krax-capital-v3';
-const CORE_ASSETS = ['./', './index.html', './thehaton-engine.js', './manifest.json'];
+const CACHE_NAME = 'krax-capital-v4';
+const CORE_ASSETS = ['./', './index.html', './thehaton-engine.js', './wallet-intelligence.js', './manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -8624,3 +8624,80 @@ export function lecturaDerivados(d, precio){
     } }catch(e){}
   return items;
 }
+
+// ═══ CONTEXTO DE MERCADO (mismas reglas que el gráfico de la web) ═══
+// Velas del motor: {t (ms), o, h, l, c, v}. Todo fail-open: sin datos suficientes devuelve null.
+function _pivotes(c, w = 4){
+  const hi = [], lo = [];
+  for(let i = w; i < c.length - w; i++){
+    let h = true, l = true;
+    for(let j = 1; j <= w; j++){
+      if(c[i].h <= c[i-j].h || c[i].h <= c[i+j].h) h = false;
+      if(c[i].l >= c[i-j].l || c[i].l >= c[i+j].l) l = false;
+    }
+    if(h) hi.push(i); if(l) lo.push(i);
+  }
+  return { hi, lo };
+}
+// RANGO / TENDENCIA / TRANSICIÓN según el ratio de eficiencia (desplazamiento neto ÷ recorrido total)
+export function regimenMercado(candles, n = 40){
+  if(!candles || candles.length < n + 1) return null;
+  const s = candles.slice(-n - 1); let recorrido = 0;
+  for(let i = 1; i < s.length; i++) recorrido += Math.abs(s[i].c - s[i-1].c);
+  const neto = s[s.length-1].c - s[0].c, er = recorrido ? Math.abs(neto) / recorrido : 0;
+  const tipo = er >= 0.35 ? 'TENDENCIA' : er <= 0.18 ? 'RANGO' : 'TRANSICIÓN';
+  return { tipo, er, dir: neto >= 0 ? 'LONG' : 'SHORT' };
+}
+// Rebote del 7.12%: un mínimo (máximo) confirmado cuando el precio se aleja 7.12% a favor sin romperlo
+export function rebote712(candles, pct = 0.0712){
+  if(!candles || candles.length < 40) return null;
+  const { hi, lo } = _pivotes(candles, 5); let ult = null;
+  lo.slice(-14).forEach(i => { let mx = -1; for(let j = i+1; j < candles.length; j++){ if(candles[j].l < candles[i].l) break; mx = Math.max(mx, candles[j].h); } if(mx >= candles[i].l * (1+pct)) ult = !ult || i > ult.idx ? { tipo:'SUELO', idx:i, precio:candles[i].l, sube:(mx/candles[i].l-1)*100 } : ult; });
+  hi.slice(-14).forEach(i => { let mn = Infinity; for(let j = i+1; j < candles.length; j++){ if(candles[j].h > candles[i].h) break; mn = Math.min(mn, candles[j].l); } if(mn <= candles[i].h * (1-pct)) ult = !ult || i > ult.idx ? { tipo:'TECHO', idx:i, precio:candles[i].h, baja:(1-mn/candles[i].h)*100 } : ult; });
+  return ult;
+}
+// Bolsillos Fibonacci del último swing: GOLDEN .618–.65 y SILVER .5–.618
+export function bolsillosFib(candles){
+  if(!candles || candles.length < 40) return null;
+  const { hi, lo } = _pivotes(candles, 5), ih = hi.at(-1), il = lo.at(-1); if(ih == null || il == null) return null;
+  const a = candles[il].l, b = candles[ih].h, rg = b - a; if(!(rg > 0)) return null;
+  const sube = il < ih, lv = r => sube ? b - rg * r : a + rg * r, precio = candles.at(-1).c;
+  const z = (r1, r2) => [Math.min(lv(r1), lv(r2)), Math.max(lv(r1), lv(r2))];
+  const golden = z(.618, .65), silver = z(.5, .618);
+  const dentro = r => precio >= r[0] && precio <= r[1];
+  return { dir: sube ? 'LONG' : 'SHORT', golden, silver, enGolden: dentro(golden), enSilver: dentro(silver) };
+}
+// Máximo y mínimo del último fin de semana (UTC, sáb-dom) y si ya fueron tomados
+export function maxMinFinDeSemana(candles){
+  if(!candles || candles.length < 50) return null;
+  const dia = t => new Date(t).getUTCDay(), fds = [];
+  for(let i = candles.length - 1; i >= 0; i--){ const d = dia(candles[i].t); if(d === 6 || d === 0) fds.push(i); else if(fds.length) break; }
+  if(!fds.length) return null; const fin = fds[0], ini = fds[fds.length-1];
+  let H = -Infinity, L = Infinity; for(let i = ini; i <= fin; i++){ H = Math.max(H, candles[i].h); L = Math.min(L, candles[i].l); }
+  const post = candles.slice(fin + 1);
+  return { H, L, tomadoH: post.some(x => x.h > H), tomadoL: post.some(x => x.l < L), cerrado: post.length > 0 };
+}
+// MMD: divergencia de máximos/mínimos entre dos pares correlacionados (BTC vs ETH). Misma longitud y alineadas por tiempo.
+export function divergenciaMMD(candlesA, candlesB, w = 4){
+  if(!candlesA || !candlesB || candlesA.length < 40 || candlesB.length < 40) return null;
+  const mb = new Map(candlesB.map(x => [x.t, x])), A = candlesA.filter(x => mb.has(x.t)), B = A.map(x => mb.get(x.t));
+  if(A.length < 40) return null; const pa = _pivotes(A, w), pb = _pivotes(B, w); let out = null;
+  const cerca = (arr, i) => arr.find(j => Math.abs(j - i) <= 2);
+  for(const [lado, arrA, arrB, k] of [['SHORT', pa.hi, pb.hi, 'h'], ['LONG', pa.lo, pb.lo, 'l']]){
+    for(let q = arrA.length - 1; q >= 1; q--){ const i1 = arrA[q-1], i2 = arrA[q]; if(A.length - i2 > 30) break;
+      const j1 = cerca(arrB, i1), j2 = cerca(arrB, i2); if(j1 == null || j2 == null) continue;
+      const nuevaA = lado === 'SHORT' ? A[i2][k] > A[i1][k] : A[i2][k] < A[i1][k], nuevaB = lado === 'SHORT' ? B[j2][k] > B[j1][k] : B[j2][k] < B[j1][k];
+      if(nuevaA !== nuevaB){ const c = { lado, idx: i2, lideraA: nuevaA }; if(!out || c.idx > out.idx) out = c; break; } } }
+  return out;
+}
+// Resumen listo para el relato del bot
+export function contextoMercadoTexto(candles){
+  try{
+    const l = [], r = regimenMercado(candles), b = rebote712(candles), f = bolsillosFib(candles), w = maxMinFinDeSemana(candles);
+    if(r) l.push(`régimen ${r.tipo}${r.tipo === 'TENDENCIA' ? ' ' + (r.dir === 'LONG' ? 'alcista' : 'bajista') : ''} (eficiencia ${(r.er*100).toFixed(0)}%)`);
+    if(b && candles.length - b.idx <= 40) l.push(b.tipo === 'SUELO' ? `rebote +7.12% confirmado desde un mínimo (subió ${b.sube.toFixed(1)}%)` : `caída −7.12% confirmada desde un máximo (bajó ${b.baja.toFixed(1)}%)`);
+    if(f && (f.enGolden || f.enSilver)) l.push(`precio dentro del bolsillo ${f.enGolden ? 'dorado (.618–.65)' : 'plateado (.5–.618)'}`);
+    if(w && w.cerrado) l.push(`máx/mín del fin de semana: ${w.tomadoH ? 'máximo tomado' : 'máximo pendiente'}, ${w.tomadoL ? 'mínimo tomado' : 'mínimo pendiente'}`);
+    return l.length ? l : null;
+  }catch(e){ return null; }
+}
