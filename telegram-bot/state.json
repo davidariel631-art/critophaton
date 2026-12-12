@@ -26,7 +26,7 @@
   },
   "account": {
     "id": 1,
-    "capital": 32.6569,
+    "capital": 32.265,
     "initialCapital": 100,
     "openPositions": [
       {
@@ -37681,6 +37681,331 @@
         "pnlPct": -3,
         "motivoCierre": "stop antes de TP1",
         "closedAt": 1797001289513
+      },
+      {
+        "id": "1796996025042_ILV",
+        "symbol": "ILV",
+        "dir": "SHORT",
+        "tag": " (cap chico)",
+        "status": "ACTIVE",
+        "conviction": 77,
+        "detectedAt": 1796996025042,
+        "expiresAt": 1797060825042,
+        "breakEvenMoved": false,
+        "journal": [
+          {
+            "ts": 1796996025042,
+            "note": "Tesis detectada en 4h: SHORT (score 7.7/10, confianza 55%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
+          },
+          {
+            "ts": 1796997745696,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($1.94225, 4 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.05:1. No vale la pena la operación."
+          },
+          {
+            "ts": 1796999528812,
+            "note": "🛑 No se opera por protección del motor: 2 vela(s) con valores incoherentes (máximo menor al mínimo, o cierre fuera del rango)."
+          },
+          {
+            "ts": 1797001352559,
+            "note": "Entrada CONFIRMADA en 15m (BOS a favor detectado). Entrada: $1.909, Stop: $1.97113, TP1: $1.837551, TP2: $1.797166. riesgo reducido a 1.0% (drawdown 67% o 1 pérdidas seguidas) · patrón de alta calidad (BOS/Bear-Trap): tamaño ligeramente mayor."
+          },
+          {
+            "ts": 1797066087201,
+            "note": "Stop tocado antes de TP1 (-0.39 USDT). Capital: 32.27."
+          }
+        ],
+        "theoEntry": 1.96,
+        "theoStop": 2.0280899999999997,
+        "theoTp1": 1.8780984753134937,
+        "timeline": [
+          {
+            "ts": 1796996025042,
+            "etapa": "🔭 Detectada",
+            "detalle": "score 7.7/10 en 4h"
+          },
+          {
+            "ts": 1797001352559,
+            "etapa": "🟢 Confirmada",
+            "detalle": "por BOS + Confluencia + Pullback"
+          },
+          {
+            "ts": 1797001352559,
+            "etapa": "🚀 Entrada",
+            "detalle": "$1.909"
+          },
+          {
+            "ts": 1797066087201,
+            "etapa": "🛑 Cerrada por stop",
+            "detalle": "-0.39 USDT"
+          }
+        ],
+        "abiertaEnDrawdownAlto": true,
+        "drawdownAlDetectar": 67.02,
+        "score4h": 7.7,
+        "score15m": 7.2,
+        "score": 7.7,
+        "confianza": 43,
+        "dataQuality": 76,
+        "marketPhase": "MARKDOWN",
+        "registro": {
+          "componentes": [
+            {
+              "n": "Macro (4h)",
+              "aporte": -1.1,
+              "senal": -1
+            },
+            {
+              "n": "Tendencia",
+              "aporte": -1.05,
+              "senal": -1
+            },
+            {
+              "n": "Estructura",
+              "aporte": -0.9,
+              "senal": -1
+            },
+            {
+              "n": "Derivados",
+              "aporte": 0.2,
+              "senal": 0.3
+            },
+            {
+              "n": "Momentum",
+              "aporte": -0.03,
+              "senal": -0.04
+            },
+            {
+              "n": "Dominancias",
+              "aporte": 0,
+              "senal": 0
+            }
+          ],
+          "ajusteCalidad": 0.72,
+          "estocastico": 1.8634987188446992,
+          "rsi": 27.553417168213315,
+          "adx": 32.19189918877668,
+          "divergencia": null,
+          "triangulo": "ascendente",
+          "liquidezAFavor": null,
+          "fuerzaVolumen": 38,
+          "caminos": "BOS + Confluencia + Pullback",
+          "horasHastaConfirmar": 1.5,
+          "porValvulaEscape": false,
+          "gestion": {
+            "stopPct": 3.25,
+            "rTp1": 1.15,
+            "rTp2": 1.8,
+            "rTp3": 2.5,
+            "atrPct": 0.56,
+            "stopEstructural": null
+          },
+          "mfe": 0,
+          "mae": -0.85,
+          "ifvg": "resistencia",
+          "imbalance": null,
+          "rupturaTriangulo": "ascendente/arriba",
+          "onChain": null,
+          "apalancamiento": null,
+          "libro": null,
+          "flujoOrdenes": null,
+          "wallets": null,
+          "actividadAnomala": null,
+          "diosesAFavor": [
+            "Dios de Tendencia",
+            "Dios Smart Money",
+            "Dios Macro (4h)",
+            "Dios Radar del Mercado",
+            "Dios VWAP"
+          ],
+          "parecidasAlEntrar": {
+            "cantidad": 55,
+            "winRate": 45.5
+          }
+        },
+        "entry": 1.909,
+        "stop": 1.9711299999999998,
+        "tp1": 1.8375505000000003,
+        "tp2": 1.7971660000000005,
+        "tp3": 1.7536750000000005,
+        "units": 6.307464992757144,
+        "originalUnits": 6.307464992757144,
+        "riskPct": 0.012,
+        "confirmedAt": 1797001352559,
+        "partialTaken": false,
+        "originalStop": 1.9711299999999998,
+        "originalRisk": 0.062129999999999797,
+        "entryAt": 1797001352559,
+        "stopHistory": [
+          {
+            "tipo": "ORIGINAL",
+            "precio": 1.9711299999999998,
+            "desde": 1797001352559,
+            "hasta": null
+          }
+        ],
+        "tipoSetup": "BOS",
+        "horaConfirmacion": 15,
+        "committeeSnapshot": [
+          {
+            "name": "📈 Dios de Tendencia",
+            "vote": "SHORT"
+          },
+          {
+            "name": "⚡ Dios Momentum",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "🧠 Dios Smart Money",
+            "vote": "SHORT"
+          },
+          {
+            "name": "💰 Dios Derivados",
+            "vote": "LONG"
+          },
+          {
+            "name": "🌐 Dios Macro (4h)",
+            "vote": "SHORT"
+          },
+          {
+            "name": "💧 Dios Capital Flow",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "⚠️ Dios Gestión de Riesgo",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📡 Dios Radar del Mercado",
+            "vote": "SHORT"
+          },
+          {
+            "name": "🧠 Dios Memoria",
+            "vote": "LONG"
+          },
+          {
+            "name": "💪 Dios de Fuerza Relativa (vs BTC)",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📊 Dios VWAP",
+            "vote": "SHORT"
+          },
+          {
+            "name": "📉 Dios CVD",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📊 Dios Market Context Matrix",
+            "vote": "NEUTRAL"
+          }
+        ],
+        "auditoria": {
+          "minDesdeEntrada": 1.914,
+          "maxDesdeEntrada": 1.973,
+          "eventos": [
+            {
+              "ts": 1797031871727,
+              "precio": 1.933
+            },
+            {
+              "ts": 1797033700017,
+              "precio": 1.936
+            },
+            {
+              "ts": 1797035472476,
+              "precio": 1.946
+            },
+            {
+              "ts": 1797037288293,
+              "precio": 1.941
+            },
+            {
+              "ts": 1797039068433,
+              "precio": 1.946
+            },
+            {
+              "ts": 1797040896559,
+              "precio": 1.939
+            },
+            {
+              "ts": 1797042667144,
+              "precio": 1.934
+            },
+            {
+              "ts": 1797044488191,
+              "precio": 1.936
+            },
+            {
+              "ts": 1797046267420,
+              "precio": 1.941
+            },
+            {
+              "ts": 1797048090708,
+              "precio": 1.938
+            },
+            {
+              "ts": 1797049875392,
+              "precio": 1.935
+            },
+            {
+              "ts": 1797051687214,
+              "precio": 1.939
+            },
+            {
+              "ts": 1797053469042,
+              "precio": 1.943
+            },
+            {
+              "ts": 1797055289342,
+              "precio": 1.931
+            },
+            {
+              "ts": 1797057070754,
+              "precio": 1.941
+            },
+            {
+              "ts": 1797058886364,
+              "precio": 1.939
+            },
+            {
+              "ts": 1797060672771,
+              "precio": 1.931
+            },
+            {
+              "ts": 1797062496042,
+              "precio": 1.932
+            },
+            {
+              "ts": 1797064269615,
+              "precio": 1.936
+            },
+            {
+              "ts": 1797066087201,
+              "precio": 1.962
+            }
+          ],
+          "ultimaMedicion": {
+            "ts": 1797066087201,
+            "desde": 1797043287201,
+            "velas": 26,
+            "low": 1.929,
+            "high": 1.973,
+            "precio": 1.962
+          },
+          "slTocadoDesdeEntrada": true,
+          "tp1TocadoDesdeEntrada": false
+        },
+        "priceFailCount": 0,
+        "lastCheckedAt": 1797066087201,
+        "exit": 1.9711299999999998,
+        "alcanzoTp1": false,
+        "pnlPctTramoFinal": -3.255,
+        "result": "loss",
+        "pnl": -0.3919,
+        "pnlUsd": -0.3919,
+        "pnlPct": -3.255,
+        "motivoCierre": "stop antes de TP1",
+        "closedAt": 1797066087201
       }
     ],
     "tradesToday": {
@@ -38031,10 +38356,6 @@
           "maxDesdeEntrada": 0.00929,
           "eventos": [
             {
-              "ts": 1797030092257,
-              "precio": 0.0083
-            },
-            {
               "ts": 1797031869718,
               "precio": 0.00833
             },
@@ -38109,21 +38430,25 @@
             {
               "ts": 1797064266572,
               "precio": 0.00825
+            },
+            {
+              "ts": 1797066085256,
+              "precio": 0.00822
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064266572,
-            "desde": 1797041466572,
+            "ts": 1797066085256,
+            "desde": 1797043285256,
             "velas": 26,
-            "low": 0.00824,
+            "low": 0.0082,
             "high": 0.0084,
-            "precio": 0.00825
+            "precio": 0.00822
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064266572,
+        "lastCheckedAt": 1797066085256,
         "lastNarrationAt": 1797053464994
       },
       {
@@ -38445,10 +38770,6 @@
           "maxDesdeEntrada": 0.02565,
           "eventos": [
             {
-              "ts": 1797030092775,
-              "precio": 0.0255
-            },
-            {
               "ts": 1797031869990,
               "precio": 0.02539
             },
@@ -38523,21 +38844,25 @@
             {
               "ts": 1797064267134,
               "precio": 0.02461
+            },
+            {
+              "ts": 1797066085588,
+              "precio": 0.02468
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064267134,
-            "desde": 1797041467133,
+            "ts": 1797066085588,
+            "desde": 1797043285587,
             "velas": 26,
             "low": 0.02442,
             "high": 0.02542,
-            "precio": 0.02461
+            "precio": 0.02468
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064267134,
+        "lastCheckedAt": 1797066085588,
         "lastNarrationAt": 1797058883032
       },
       {
@@ -38745,7 +39070,7 @@
             "stopEstructural": null
           },
           "mfe": 0.09,
-          "mae": -0.74,
+          "mae": -0.78,
           "ifvg": "resistencia",
           "imbalance": null,
           "rupturaTriangulo": "ascendente/arriba",
@@ -38856,12 +39181,8 @@
         ],
         "auditoria": {
           "minDesdeEntrada": 0.0358,
-          "maxDesdeEntrada": 0.03794,
+          "maxDesdeEntrada": 0.03797,
           "eventos": [
-            {
-              "ts": 1797030093583,
-              "precio": 0.03712
-            },
             {
               "ts": 1797031870607,
               "precio": 0.0374
@@ -38937,21 +39258,25 @@
             {
               "ts": 1797064267811,
               "precio": 0.03752
+            },
+            {
+              "ts": 1797066086111,
+              "precio": 0.03789
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064267811,
-            "desde": 1797041467811,
+            "ts": 1797066086111,
+            "desde": 1797043286111,
             "velas": 25,
             "low": 0.0372,
-            "high": 0.03794,
-            "precio": 0.03752
+            "high": 0.03797,
+            "precio": 0.03789
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064267811,
+        "lastCheckedAt": 1797066086111,
         "lastNarrationAt": 1797035469121
       },
       {
@@ -39250,10 +39575,6 @@
           "maxDesdeEntrada": 0.02564,
           "eventos": [
             {
-              "ts": 1797030094110,
-              "precio": 0.02545
-            },
-            {
               "ts": 1797031870874,
               "precio": 0.02544
             },
@@ -39328,21 +39649,25 @@
             {
               "ts": 1797064268382,
               "precio": 0.02523
+            },
+            {
+              "ts": 1797066086415,
+              "precio": 0.02521
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064268382,
-            "desde": 1797041468382,
+            "ts": 1797066086415,
+            "desde": 1797043286415,
             "velas": 26,
-            "low": 0.02518,
+            "low": 0.02516,
             "high": 0.02557,
-            "precio": 0.02523
+            "precio": 0.02521
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064268382
+        "lastCheckedAt": 1797066086415
       },
       {
         "id": "1796976175796_SPCX",
@@ -39552,7 +39877,7 @@
             "atrPct": 0.67,
             "stopEstructural": null
           },
-          "mfe": 0.57,
+          "mfe": 0.58,
           "mae": -0.28,
           "ifvg": "soporte",
           "imbalance": null,
@@ -39663,10 +39988,6 @@
           "maxDesdeEntrada": 145.1,
           "eventos": [
             {
-              "ts": 1797030094855,
-              "precio": 143.64
-            },
-            {
               "ts": 1797031871457,
               "precio": 143.93
             },
@@ -39741,328 +40062,25 @@
             {
               "ts": 1797064269060,
               "precio": 144.77
+            },
+            {
+              "ts": 1797066086927,
+              "precio": 144.81
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064269060,
-            "desde": 1797041469060,
+            "ts": 1797066086927,
+            "desde": 1797043286927,
             "velas": 25,
             "low": 144.37,
             "high": 144.96,
-            "precio": 144.77
+            "precio": 144.81
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064269060
-      },
-      {
-        "id": "1796996025042_ILV",
-        "symbol": "ILV",
-        "dir": "SHORT",
-        "tag": " (cap chico)",
-        "status": "ACTIVE",
-        "conviction": 77,
-        "detectedAt": 1796996025042,
-        "expiresAt": 1797060825042,
-        "breakEvenMoved": false,
-        "journal": [
-          {
-            "ts": 1796996025042,
-            "note": "Tesis detectada en 4h: SHORT (score 7.7/10, confianza 55%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
-          },
-          {
-            "ts": 1796997745696,
-            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($1.94225, 4 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.05:1. No vale la pena la operación."
-          },
-          {
-            "ts": 1796999528812,
-            "note": "🛑 No se opera por protección del motor: 2 vela(s) con valores incoherentes (máximo menor al mínimo, o cierre fuera del rango)."
-          },
-          {
-            "ts": 1797001352559,
-            "note": "Entrada CONFIRMADA en 15m (BOS a favor detectado). Entrada: $1.909, Stop: $1.97113, TP1: $1.837551, TP2: $1.797166. riesgo reducido a 1.0% (drawdown 67% o 1 pérdidas seguidas) · patrón de alta calidad (BOS/Bear-Trap): tamaño ligeramente mayor."
-          }
-        ],
-        "theoEntry": 1.96,
-        "theoStop": 2.0280899999999997,
-        "theoTp1": 1.8780984753134937,
-        "timeline": [
-          {
-            "ts": 1796996025042,
-            "etapa": "🔭 Detectada",
-            "detalle": "score 7.7/10 en 4h"
-          },
-          {
-            "ts": 1797001352559,
-            "etapa": "🟢 Confirmada",
-            "detalle": "por BOS + Confluencia + Pullback"
-          },
-          {
-            "ts": 1797001352559,
-            "etapa": "🚀 Entrada",
-            "detalle": "$1.909"
-          }
-        ],
-        "abiertaEnDrawdownAlto": true,
-        "drawdownAlDetectar": 67.02,
-        "score4h": 7.7,
-        "score15m": 7.2,
-        "score": 7.7,
-        "confianza": 43,
-        "dataQuality": 76,
-        "marketPhase": "MARKDOWN",
-        "registro": {
-          "componentes": [
-            {
-              "n": "Macro (4h)",
-              "aporte": -1.1,
-              "senal": -1
-            },
-            {
-              "n": "Tendencia",
-              "aporte": -1.05,
-              "senal": -1
-            },
-            {
-              "n": "Estructura",
-              "aporte": -0.9,
-              "senal": -1
-            },
-            {
-              "n": "Derivados",
-              "aporte": 0.2,
-              "senal": 0.3
-            },
-            {
-              "n": "Momentum",
-              "aporte": -0.03,
-              "senal": -0.04
-            },
-            {
-              "n": "Dominancias",
-              "aporte": 0,
-              "senal": 0
-            }
-          ],
-          "ajusteCalidad": 0.72,
-          "estocastico": 1.8634987188446992,
-          "rsi": 27.553417168213315,
-          "adx": 32.19189918877668,
-          "divergencia": null,
-          "triangulo": "ascendente",
-          "liquidezAFavor": null,
-          "fuerzaVolumen": 38,
-          "caminos": "BOS + Confluencia + Pullback",
-          "horasHastaConfirmar": 1.5,
-          "porValvulaEscape": false,
-          "gestion": {
-            "stopPct": 3.25,
-            "rTp1": 1.15,
-            "rTp2": 1.8,
-            "rTp3": 2.5,
-            "atrPct": 0.56,
-            "stopEstructural": null
-          },
-          "mfe": 0,
-          "mae": -0.64,
-          "ifvg": "resistencia",
-          "imbalance": null,
-          "rupturaTriangulo": "ascendente/arriba",
-          "onChain": null,
-          "apalancamiento": null,
-          "libro": null,
-          "flujoOrdenes": null,
-          "wallets": null,
-          "actividadAnomala": null,
-          "diosesAFavor": [
-            "Dios de Tendencia",
-            "Dios Smart Money",
-            "Dios Macro (4h)",
-            "Dios Radar del Mercado",
-            "Dios VWAP"
-          ],
-          "parecidasAlEntrar": {
-            "cantidad": 55,
-            "winRate": 45.5
-          }
-        },
-        "entry": 1.909,
-        "stop": 1.9711299999999998,
-        "tp1": 1.8375505000000003,
-        "tp2": 1.7971660000000005,
-        "tp3": 1.7536750000000005,
-        "units": 6.307464992757144,
-        "originalUnits": 6.307464992757144,
-        "riskPct": 0.012,
-        "confirmedAt": 1797001352559,
-        "partialTaken": false,
-        "originalStop": 1.9711299999999998,
-        "originalRisk": 0.062129999999999797,
-        "entryAt": 1797001352559,
-        "stopHistory": [
-          {
-            "tipo": "ORIGINAL",
-            "precio": 1.9711299999999998,
-            "desde": 1797001352559,
-            "hasta": null
-          }
-        ],
-        "tipoSetup": "BOS",
-        "horaConfirmacion": 15,
-        "committeeSnapshot": [
-          {
-            "name": "📈 Dios de Tendencia",
-            "vote": "SHORT"
-          },
-          {
-            "name": "⚡ Dios Momentum",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "🧠 Dios Smart Money",
-            "vote": "SHORT"
-          },
-          {
-            "name": "💰 Dios Derivados",
-            "vote": "LONG"
-          },
-          {
-            "name": "🌐 Dios Macro (4h)",
-            "vote": "SHORT"
-          },
-          {
-            "name": "💧 Dios Capital Flow",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "⚠️ Dios Gestión de Riesgo",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "📡 Dios Radar del Mercado",
-            "vote": "SHORT"
-          },
-          {
-            "name": "🧠 Dios Memoria",
-            "vote": "LONG"
-          },
-          {
-            "name": "💪 Dios de Fuerza Relativa (vs BTC)",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "📊 Dios VWAP",
-            "vote": "SHORT"
-          },
-          {
-            "name": "📉 Dios CVD",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "📊 Dios Market Context Matrix",
-            "vote": "NEUTRAL"
-          }
-        ],
-        "auditoria": {
-          "minDesdeEntrada": 1.914,
-          "maxDesdeEntrada": 1.953,
-          "eventos": [
-            {
-              "ts": 1797030095361,
-              "precio": 1.942
-            },
-            {
-              "ts": 1797031871727,
-              "precio": 1.933
-            },
-            {
-              "ts": 1797033700017,
-              "precio": 1.936
-            },
-            {
-              "ts": 1797035472476,
-              "precio": 1.946
-            },
-            {
-              "ts": 1797037288293,
-              "precio": 1.941
-            },
-            {
-              "ts": 1797039068433,
-              "precio": 1.946
-            },
-            {
-              "ts": 1797040896559,
-              "precio": 1.939
-            },
-            {
-              "ts": 1797042667144,
-              "precio": 1.934
-            },
-            {
-              "ts": 1797044488191,
-              "precio": 1.936
-            },
-            {
-              "ts": 1797046267420,
-              "precio": 1.941
-            },
-            {
-              "ts": 1797048090708,
-              "precio": 1.938
-            },
-            {
-              "ts": 1797049875392,
-              "precio": 1.935
-            },
-            {
-              "ts": 1797051687214,
-              "precio": 1.939
-            },
-            {
-              "ts": 1797053469042,
-              "precio": 1.943
-            },
-            {
-              "ts": 1797055289342,
-              "precio": 1.931
-            },
-            {
-              "ts": 1797057070754,
-              "precio": 1.941
-            },
-            {
-              "ts": 1797058886364,
-              "precio": 1.939
-            },
-            {
-              "ts": 1797060672771,
-              "precio": 1.931
-            },
-            {
-              "ts": 1797062496042,
-              "precio": 1.932
-            },
-            {
-              "ts": 1797064269615,
-              "precio": 1.936
-            }
-          ],
-          "ultimaMedicion": {
-            "ts": 1797064269615,
-            "desde": 1797041469615,
-            "velas": 26,
-            "low": 1.93,
-            "high": 1.947,
-            "precio": 1.936
-          },
-          "slTocadoDesdeEntrada": false,
-          "tp1TocadoDesdeEntrada": false
-        },
-        "priceFailCount": 0,
-        "lastCheckedAt": 1797064269615
+        "lastCheckedAt": 1797066086927
       },
       {
         "id": "1796996031652_ZORA",
@@ -40305,7 +40323,7 @@
             "stopEstructural": null
           },
           "mfe": 0,
-          "mae": -0.21,
+          "mae": -0.24,
           "ifvg": "resistencia",
           "imbalance": null,
           "rupturaTriangulo": "descendente/parejo",
@@ -40405,7 +40423,7 @@
         ],
         "auditoria": {
           "minDesdeEntrada": 0.003551,
-          "maxDesdeEntrada": 0.003583,
+          "maxDesdeEntrada": 0.003586,
           "eventos": [
             {
               "ts": 1797060673298,
@@ -40418,21 +40436,25 @@
             {
               "ts": 1797064270187,
               "precio": 0.003572
+            },
+            {
+              "ts": 1797066087730,
+              "precio": 0.003576
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064270187,
+            "ts": 1797066087730,
             "desde": 1797058910130,
-            "velas": 6,
+            "velas": 7,
             "low": 0.003551,
-            "high": 0.003583,
-            "precio": 0.003572
+            "high": 0.003586,
+            "precio": 0.003576
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064270187
+        "lastCheckedAt": 1797066087730
       },
       {
         "id": "1796997781446_ANIME",
@@ -40785,555 +40807,25 @@
             {
               "ts": 1797064270737,
               "precio": 0.001999
+            },
+            {
+              "ts": 1797066088028,
+              "precio": 0.001998
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064270737,
-            "desde": 1797041470737,
+            "ts": 1797066088028,
+            "desde": 1797043288028,
             "velas": 26,
             "low": 0.001987,
             "high": 0.002001,
-            "precio": 0.001999
+            "precio": 0.001998
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064270737
-      },
-      {
-        "id": "1796999546727_ENA",
-        "symbol": "ENA",
-        "dir": "SHORT",
-        "tag": " (custom)",
-        "status": "WATCHING",
-        "conviction": 76,
-        "detectedAt": 1796999546727,
-        "expiresAt": 1797064346727,
-        "breakEvenMoved": false,
-        "journal": [
-          {
-            "ts": 1796999546727,
-            "note": "Tesis detectada en 4h: SHORT (score 7.6/10, confianza 52%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
-          },
-          {
-            "ts": 1797001366774,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 15 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797003138232,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 17 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797004952456,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797006722249,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797008535209,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797010355544,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 18 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797011942983,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797012154757,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797013960560,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797015732510,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797017515980,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797019335616,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (14) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797021139932,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (14) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797022962271,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (14) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797024733739,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (14) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797026555970,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (13) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797028344669,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797030162019,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797031916253,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797033778030,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797035534948,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797037340342,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797039123710,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797040934920,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797042697479,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797044530382,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797046310538,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797048129247,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797049908655,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797051719369,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797053503631,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797055321452,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797057094482,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797058920464,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797060696837,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797062512324,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797064288415,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          }
-        ],
-        "theoEntry": 0.0962,
-        "theoStop": 0.101972,
-        "theoTp1": 0.087542,
-        "timeline": [
-          {
-            "ts": 1796999546727,
-            "etapa": "🔭 Detectada",
-            "detalle": "score 7.6/10 en 4h"
-          }
-        ],
-        "abiertaEnDrawdownAlto": true,
-        "drawdownAlDetectar": 67.02,
-        "score4h": 7.6
-      },
-      {
-        "id": "1796999564425_WCT",
-        "symbol": "WCT",
-        "dir": "SHORT",
-        "tag": " (cap chico)",
-        "status": "WATCHING",
-        "conviction": 82,
-        "detectedAt": 1796999564425,
-        "expiresAt": 1797064364425,
-        "breakEvenMoved": false,
-        "journal": [
-          {
-            "ts": 1796999564425,
-            "note": "Tesis detectada en 4h: SHORT (score 8.2/10, confianza 65%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
-          },
-          {
-            "ts": 1797001369617,
-            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 77% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
-          },
-          {
-            "ts": 1797003140537,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797004954852,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797006723667,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797008536692,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797010358444,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797011945564,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797012156931,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797013962792,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797015733880,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797017517486,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797019336967,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797021142530,
-            "note": "Todavía esperando confirmación (Estocástico en 18, zona de sobreventa en un mercado LATERAL, ADX 17 — acá sí es agotamiento real, no se abren operaciones nuevas en el extremo)."
-          },
-          {
-            "ts": 1797022964971,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797024735636,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797026558234,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797028347422,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797030164655,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797031918056,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797033780678,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797035537608,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797037342534,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797039126458,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797040936605,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797042699013,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797044532733,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797046312871,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797048132392,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797049911421,
-            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.024344, 5 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.08:1. No vale la pena la operación."
-          },
-          {
-            "ts": 1797051721558,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797053506269,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797055324505,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797057096447,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797058923514,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797060699574,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797062513853,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797064291014,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          }
-        ],
-        "theoEntry": 0.02478,
-        "theoStop": 0.025899331778609248,
-        "theoTp1": 0.02310100233208613,
-        "timeline": [
-          {
-            "ts": 1796999564425,
-            "etapa": "🔭 Detectada",
-            "detalle": "score 8.2/10 en 4h"
-          }
-        ],
-        "abiertaEnDrawdownAlto": true,
-        "drawdownAlDetectar": 67.02,
-        "score4h": 8.2
-      },
-      {
-        "id": "1796999574548_DOS",
-        "symbol": "DOS",
-        "dir": "SHORT",
-        "tag": " (cap chico)",
-        "status": "WATCHING",
-        "conviction": 80,
-        "detectedAt": 1796999574548,
-        "expiresAt": 1797064374548,
-        "breakEvenMoved": false,
-        "journal": [
-          {
-            "ts": 1796999574548,
-            "note": "Tesis detectada en 4h: SHORT (score 8.0/10, confianza 60%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
-          },
-          {
-            "ts": 1797001371788,
-            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 87% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
-          },
-          {
-            "ts": 1797003143072,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797004956994,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797006725249,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797008538247,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797010360727,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797011947619,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797012158918,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797013964867,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (23) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797015735001,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (23) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797017518982,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (23) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797019338357,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (20) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797021144871,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (20) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797022967657,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (20) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797024737618,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (20) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797026560492,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797028350344,
-            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
-          },
-          {
-            "ts": 1797030167499,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797031919788,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797033783593,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797035539975,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797037344522,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797039128566,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797040938271,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797042700669,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797044534991,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797046316511,
-            "note": "🛑 No se opera por protección del motor: 1 vela(s) con valores incoherentes (máximo menor al mínimo, o cierre fuera del rango)."
-          },
-          {
-            "ts": 1797048135400,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797049913781,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797051723931,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797053508910,
-            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05432333, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.70:1. No vale la pena la operación."
-          },
-          {
-            "ts": 1797055327399,
-            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05432333, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.55:1. No vale la pena la operación."
-          },
-          {
-            "ts": 1797057098445,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797058926480,
-            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
-          },
-          {
-            "ts": 1797060701919,
-            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05532667, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.07:1. No vale la pena la operación."
-          },
-          {
-            "ts": 1797062515551,
-            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05532667, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.00:1. No vale la pena la operación."
-          },
-          {
-            "ts": 1797064294401,
-            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05532667, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.14:1. No vale la pena la operación."
-          }
-        ],
-        "theoEntry": 0.05568,
-        "theoStop": 0.059020800000000005,
-        "theoTp1": 0.05066879999999999,
-        "timeline": [
-          {
-            "ts": 1796999574548,
-            "etapa": "🔭 Detectada",
-            "detalle": "score 8.0/10 en 4h"
-          }
-        ],
-        "abiertaEnDrawdownAlto": true,
-        "drawdownAlDetectar": 67.02,
-        "score4h": 8
+        "lastCheckedAt": 1797066088028
       },
       {
         "id": "1797001382490_ZAMA",
@@ -41492,6 +40984,10 @@
           },
           {
             "ts": 1797064296940,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 17 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797066098319,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 17 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
@@ -41743,6 +41239,14 @@
           {
             "ts": 1797064299687,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066100096,
+            "note": "Fear&Greed sigue en 7 (adverso), pero ya lleva 18.0hs esperando un BOS o Bear/Bull Trap que no llegó — se libera el filtro y se deja confirmar con la confluencia normal, para no dejar que expire sin oportunidad."
+          },
+          {
+            "ts": 1797066100097,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
         "theoEntry": 0.04743,
@@ -41993,6 +41497,14 @@
           {
             "ts": 1797064302405,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066101808,
+            "note": "Fear&Greed sigue en 7 (adverso), pero ya lleva 18.0hs esperando un BOS o Bear/Bull Trap que no llegó — se libera el filtro y se deja confirmar con la confluencia normal, para no dejar que expire sin oportunidad."
+          },
+          {
+            "ts": 1797066101809,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
         "theoEntry": 0.09392,
@@ -42217,10 +41729,6 @@
           "maxDesdeEntrada": 0.005459,
           "eventos": [
             {
-              "ts": 1797030095885,
-              "precio": 0.00521
-            },
-            {
               "ts": 1797031871996,
               "precio": 0.005231
             },
@@ -42295,21 +41803,25 @@
             {
               "ts": 1797064271296,
               "precio": 0.005405
+            },
+            {
+              "ts": 1797066088324,
+              "precio": 0.005403
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064271296,
-            "desde": 1797041471296,
+            "ts": 1797066088324,
+            "desde": 1797043288324,
             "velas": 26,
-            "low": 0.005278,
+            "low": 0.005281,
             "high": 0.005459,
-            "precio": 0.005405
+            "precio": 0.005403
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064271296
+        "lastCheckedAt": 1797066088324
       },
       {
         "id": "1797003174833_PEPE",
@@ -42464,6 +41976,10 @@
           },
           {
             "ts": 1797064305615,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066103656,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
@@ -42737,6 +42253,14 @@
           {
             "ts": 1797064312229,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066109837,
+            "note": "Fear&Greed sigue en 7 (adverso), pero ya lleva 17.5hs esperando un BOS o Bear/Bull Trap que no llegó — se libera el filtro y se deja confirmar con la confluencia normal, para no dejar que expire sin oportunidad."
+          },
+          {
+            "ts": 1797066109837,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
         "theoEntry": 0.1011,
@@ -42906,6 +42430,10 @@
           },
           {
             "ts": 1797064314807,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066111711,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
@@ -43149,6 +42677,14 @@
           {
             "ts": 1797064317408,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066113484,
+            "note": "Fear&Greed sigue en 7 (adverso), pero ya lleva 17.5hs esperando un BOS o Bear/Bull Trap que no llegó — se libera el filtro y se deja confirmar con la confluencia normal, para no dejar que expire sin oportunidad."
+          },
+          {
+            "ts": 1797066113484,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
         "theoEntry": 6.994,
@@ -43349,6 +42885,10 @@
           {
             "ts": 1797064325309,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066120284,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.73875, 4 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.61:1. No vale la pena la operación."
           }
         ],
         "theoEntry": 0.744,
@@ -43518,6 +43058,10 @@
           },
           {
             "ts": 1797064327727,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066121732,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
@@ -43728,6 +43272,14 @@
           },
           {
             "ts": 1797064330359,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066123526,
+            "note": "Fear&Greed sigue en 7 (adverso), pero ya lleva 17.0hs esperando un BOS o Bear/Bull Trap que no llegó — se libera el filtro y se deja confirmar con la confluencia normal, para no dejar que expire sin oportunidad."
+          },
+          {
+            "ts": 1797066123526,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
@@ -44090,21 +43642,25 @@
             {
               "ts": 1797064271921,
               "precio": 0.114
+            },
+            {
+              "ts": 1797066088655,
+              "precio": 0.1145
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064271921,
-            "desde": 1797041471921,
+            "ts": 1797066088655,
+            "desde": 1797043288655,
             "velas": 26,
             "low": 0.1119,
             "high": 0.11679,
-            "precio": 0.114
+            "precio": 0.1145
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064271921
+        "lastCheckedAt": 1797066088655
       },
       {
         "id": "1797006761224_FOLKS",
@@ -44416,7 +43972,7 @@
           }
         ],
         "auditoria": {
-          "minDesdeEntrada": 2.467,
+          "minDesdeEntrada": 2.464,
           "maxDesdeEntrada": 2.544,
           "eventos": [
             {
@@ -44462,21 +44018,25 @@
             {
               "ts": 1797064272477,
               "precio": 2.47
+            },
+            {
+              "ts": 1797066088998,
+              "precio": 2.474
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797064272477,
+            "ts": 1797066088998,
             "desde": 1797044572971,
-            "velas": 22,
-            "low": 2.467,
+            "velas": 24,
+            "low": 2.464,
             "high": 2.544,
-            "precio": 2.47
+            "precio": 2.474
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797064272477
+        "lastCheckedAt": 1797066088998
       },
       {
         "id": "1797008580206_API3",
@@ -44684,6 +44244,14 @@
           {
             "ts": 1797064333007,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066125358,
+            "note": "Fear&Greed sigue en 7 (adverso), pero ya lleva 16.0hs esperando un BOS o Bear/Bull Trap que no llegó — se libera el filtro y se deja confirmar con la confluencia normal, para no dejar que expire sin oportunidad."
+          },
+          {
+            "ts": 1797066125358,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
         "theoEntry": 0.1541,
@@ -44726,6 +44294,10 @@
           {
             "ts": 1797064335949,
             "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 73% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797066127213,
+            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 74% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
           }
         ],
         "theoEntry": 2.108,
@@ -44851,7 +44423,7 @@
             "stopEstructural": null
           },
           "mfe": 0,
-          "mae": 0,
+          "mae": -0.08,
           "ifvg": "resistencia",
           "imbalance": null,
           "rupturaTriangulo": null,
@@ -44949,7 +44521,29 @@
             "name": "📊 Dios Market Context Matrix",
             "vote": "NEUTRAL"
           }
-        ]
+        ],
+        "auditoria": {
+          "minDesdeEntrada": 0.01793,
+          "maxDesdeEntrada": 0.01806,
+          "eventos": [
+            {
+              "ts": 1797066089364,
+              "precio": 0.01802
+            }
+          ],
+          "ultimaMedicion": {
+            "ts": 1797066089364,
+            "desde": 1797064338804,
+            "velas": 2,
+            "low": 0.01793,
+            "high": 0.01806,
+            "precio": 0.01802
+          },
+          "slTocadoDesdeEntrada": false,
+          "tp1TocadoDesdeEntrada": false
+        },
+        "priceFailCount": 0,
+        "lastCheckedAt": 1797066089364
       },
       {
         "id": "1797059016809_ZEREBRO",
@@ -44977,6 +44571,10 @@
           {
             "ts": 1797064343291,
             "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 78% del volumen está ABAJO del precio en una tesis LONG. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797066128735,
+            "note": "Todavía esperando confirmación (Fear&Greed en 7, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
         "theoEntry": 0.02313,
@@ -45019,6 +44617,10 @@
           {
             "ts": 1797064345877,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 7 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797066130391,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 7 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
         "theoEntry": 0.009139,
@@ -45052,6 +44654,10 @@
           },
           {
             "ts": 1797064349291,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 17 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797066132953,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 17 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
@@ -45087,6 +44693,10 @@
           {
             "ts": 1797064352059,
             "note": "Todavía esperando confirmación (Fear&Greed en 7, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
+          },
+          {
+            "ts": 1797066135476,
+            "note": "Todavía esperando confirmación (Fear&Greed en 7, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
         "theoEntry": 0.706,
@@ -45117,6 +44727,10 @@
           {
             "ts": 1797064391765,
             "note": "Tesis detectada en 4h: SHORT (score 7.6/10, confianza 52%). A favor: Dios de Tendencia, Dios Momentum, Dios Smart Money, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
+          },
+          {
+            "ts": 1797066136853,
+            "note": "Todavía esperando confirmación (Estocástico en 20, zona de sobreventa en un mercado LATERAL, ADX 17 — acá sí es agotamiento real, no se abren operaciones nuevas en el extremo)."
           }
         ],
         "theoEntry": 0.02084,
@@ -45132,6 +44746,36 @@
         "abiertaEnDrawdownAlto": true,
         "drawdownAlDetectar": 67.34,
         "score4h": 7.6
+      },
+      {
+        "id": "1797066155954_LA",
+        "symbol": "LA",
+        "dir": "LONG",
+        "tag": " (cap chico)",
+        "status": "WATCHING",
+        "conviction": 95,
+        "detectedAt": 1797066155954,
+        "expiresAt": 1797130955954,
+        "breakEvenMoved": false,
+        "journal": [
+          {
+            "ts": 1797066155954,
+            "note": "Tesis detectada en 4h: LONG (score 9.5/10, confianza 90%). A favor: Dios Smart Money, Dios Derivados. Bajando a 15m a buscar confirmación de entrada."
+          }
+        ],
+        "theoEntry": 0.02942,
+        "theoStop": 0.0282151,
+        "theoTp1": 0.031227350000000004,
+        "timeline": [
+          {
+            "ts": 1797066155955,
+            "etapa": "🔭 Detectada",
+            "detalle": "score 9.5/10 en 4h"
+          }
+        ],
+        "abiertaEnDrawdownAlto": true,
+        "drawdownAlDetectar": 67.73,
+        "score4h": 9.5
       }
     ],
     "expiredTheses": [
@@ -479861,6 +479505,555 @@
         "drawdownAlDetectar": 67.02,
         "score4h": 9.5,
         "wouldHaveWon": null
+      },
+      {
+        "id": "1796999546727_ENA",
+        "symbol": "ENA",
+        "dir": "SHORT",
+        "tag": " (custom)",
+        "status": "WATCHING",
+        "conviction": 76,
+        "detectedAt": 1796999546727,
+        "expiresAt": 1797064346727,
+        "breakEvenMoved": false,
+        "journal": [
+          {
+            "ts": 1796999546727,
+            "note": "Tesis detectada en 4h: SHORT (score 7.6/10, confianza 52%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
+          },
+          {
+            "ts": 1797001366774,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 15 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797003138232,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 17 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797004952456,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797006722249,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797008535209,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797010355544,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 18 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797011942983,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797012154757,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797013960560,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797015732510,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797017515980,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797019335616,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (14) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797021139932,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (14) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797022962271,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (14) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797024733739,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (14) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797026555970,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (13) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797028344669,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (15) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797030162019,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797031916253,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797033778030,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797035534948,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797037340342,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797039123710,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797040934920,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797042697479,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797044530382,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797046310538,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797048129247,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797049908655,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797051719369,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797053503631,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797055321452,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797057094482,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797058920464,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797060696837,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797062512324,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797064288415,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066096314,
+            "note": "Expiró sin confirmación después de 18h. Simulación pasiva (si hubiéramos entrado igual): ❌ HUBIERA PERDIDO. Se archiva (el historial nunca se borra)."
+          }
+        ],
+        "theoEntry": 0.0962,
+        "theoStop": 0.101972,
+        "theoTp1": 0.087542,
+        "timeline": [
+          {
+            "ts": 1796999546727,
+            "etapa": "🔭 Detectada",
+            "detalle": "score 7.6/10 en 4h"
+          }
+        ],
+        "abiertaEnDrawdownAlto": true,
+        "drawdownAlDetectar": 67.02,
+        "score4h": 7.6,
+        "wouldHaveWon": false
+      },
+      {
+        "id": "1796999564425_WCT",
+        "symbol": "WCT",
+        "dir": "SHORT",
+        "tag": " (cap chico)",
+        "status": "WATCHING",
+        "conviction": 82,
+        "detectedAt": 1796999564425,
+        "expiresAt": 1797064364425,
+        "breakEvenMoved": false,
+        "journal": [
+          {
+            "ts": 1796999564425,
+            "note": "Tesis detectada en 4h: SHORT (score 8.2/10, confianza 65%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
+          },
+          {
+            "ts": 1797001369617,
+            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 77% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797003140537,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797004954852,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797006723667,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797008536692,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797010358444,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797011945564,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797012156931,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797013962792,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797015733880,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797017517486,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797019336967,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797021142530,
+            "note": "Todavía esperando confirmación (Estocástico en 18, zona de sobreventa en un mercado LATERAL, ADX 17 — acá sí es agotamiento real, no se abren operaciones nuevas en el extremo)."
+          },
+          {
+            "ts": 1797022964971,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797024735636,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797026558234,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797028347422,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797030164655,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797031918056,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797033780678,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797035537608,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797037342534,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797039126458,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797040936605,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797042699013,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797044532733,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797046312871,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797048132392,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797049911421,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.024344, 5 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.08:1. No vale la pena la operación."
+          },
+          {
+            "ts": 1797051721558,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797053506269,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797055324505,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797057096447,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797058923514,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797060699574,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797062513853,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797064291014,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797066096590,
+            "note": "Expiró sin confirmación después de 18h. Simulación pasiva (si hubiéramos entrado igual): Todavía indefinido (nunca tocó ni el TP1 ni el Stop teórico en ese lapso).. Se archiva (el historial nunca se borra)."
+          }
+        ],
+        "theoEntry": 0.02478,
+        "theoStop": 0.025899331778609248,
+        "theoTp1": 0.02310100233208613,
+        "timeline": [
+          {
+            "ts": 1796999564425,
+            "etapa": "🔭 Detectada",
+            "detalle": "score 8.2/10 en 4h"
+          }
+        ],
+        "abiertaEnDrawdownAlto": true,
+        "drawdownAlDetectar": 67.02,
+        "score4h": 8.2,
+        "wouldHaveWon": null
+      },
+      {
+        "id": "1796999574548_DOS",
+        "symbol": "DOS",
+        "dir": "SHORT",
+        "tag": " (cap chico)",
+        "status": "WATCHING",
+        "conviction": 80,
+        "detectedAt": 1796999574548,
+        "expiresAt": 1797064374548,
+        "breakEvenMoved": false,
+        "journal": [
+          {
+            "ts": 1796999574548,
+            "note": "Tesis detectada en 4h: SHORT (score 8.0/10, confianza 60%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
+          },
+          {
+            "ts": 1797001371788,
+            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 87% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797003143072,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797004956994,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797006725249,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797008538247,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797010360727,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797011947619,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797012158918,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797013964867,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (23) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797015735001,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (23) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797017518982,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (23) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797019338357,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (20) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797021144871,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (20) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797022967657,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (20) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797024737618,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (20) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797026560492,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797028350344,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (22) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797030167499,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797031919788,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797033783593,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797035539975,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797037344522,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797039128566,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797040938271,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797042700669,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797044534991,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797046316511,
+            "note": "🛑 No se opera por protección del motor: 1 vela(s) con valores incoherentes (máximo menor al mínimo, o cierre fuera del rango)."
+          },
+          {
+            "ts": 1797048135400,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797049913781,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797051723931,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797053508910,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05432333, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.70:1. No vale la pena la operación."
+          },
+          {
+            "ts": 1797055327399,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05432333, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.55:1. No vale la pena la operación."
+          },
+          {
+            "ts": 1797057098445,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797058926480,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1797060701919,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05532667, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.07:1. No vale la pena la operación."
+          },
+          {
+            "ts": 1797062515551,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05532667, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.00:1. No vale la pena la operación."
+          },
+          {
+            "ts": 1797064294401,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.05532667, 3 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.14:1. No vale la pena la operación."
+          },
+          {
+            "ts": 1797066096858,
+            "note": "Expiró sin confirmación después de 18h. Simulación pasiva (si hubiéramos entrado igual): Todavía indefinido (nunca tocó ni el TP1 ni el Stop teórico en ese lapso).. Se archiva (el historial nunca se borra)."
+          }
+        ],
+        "theoEntry": 0.05568,
+        "theoStop": 0.059020800000000005,
+        "theoTp1": 0.05066879999999999,
+        "timeline": [
+          {
+            "ts": 1796999574548,
+            "etapa": "🔭 Detectada",
+            "detalle": "score 8.0/10 en 4h"
+          }
+        ],
+        "abiertaEnDrawdownAlto": true,
+        "drawdownAlDetectar": 67.02,
+        "score4h": 8,
+        "wouldHaveWon": null
       }
     ]
   },
@@ -479872,27 +480065,27 @@
     },
     "SEI": {
       "lastRecommendation": "SHORT",
-      "ts": 1797064353592
+      "ts": 1797066137710
     },
     "JUP": {
       "lastRecommendation": "SHORT",
-      "ts": 1797064354385
+      "ts": 1797066138253
     },
     "STRK": {
-      "lastRecommendation": "LONG",
-      "ts": 1797064357453
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066139646
     },
     "ENA": {
-      "lastRecommendation": "SHORT",
-      "ts": 1796999546726
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066140164
     },
     "W": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797064358219
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066141156
     },
     "TNSR": {
       "lastRecommendation": "SHORT",
-      "ts": 1797064358987
+      "ts": 1797066141617
     },
     "WOLF": {
       "lastRecommendation": "SHORT",
@@ -480060,7 +480253,7 @@
     },
     "TIA": {
       "lastRecommendation": "SHORT",
-      "ts": 1797064352834
+      "ts": 1797066137275
     },
     "CATE": {
       "lastRecommendation": "NO OPERAR",
@@ -480192,7 +480385,7 @@
     },
     "AKE": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049961194
+      "ts": 1797066143991
     },
     "PYBOBO": {
       "lastRecommendation": "NO OPERAR",
@@ -480240,7 +480433,7 @@
     },
     "PYTH": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797064355533
+      "ts": 1797066138688
     },
     "BANK": {
       "lastRecommendation": "NO OPERAR",
@@ -480272,7 +480465,7 @@
     },
     "WIF": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797064356307
+      "ts": 1797066139228
     },
     "LUNA": {
       "lastRecommendation": "NO OPERAR",
@@ -480320,7 +480513,7 @@
     },
     "MANTRA": {
       "lastRecommendation": "SHORT",
-      "ts": 1797049981369
+      "ts": 1797066155551
     },
     "IDOL": {
       "lastRecommendation": "LONG",
@@ -480388,7 +480581,7 @@
     },
     "SKL": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049959424
+      "ts": 1797066142616
     },
     "REZ": {
       "lastRecommendation": "NO OPERAR",
@@ -480416,15 +480609,15 @@
     },
     "HYPER": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049979408
+      "ts": 1797066154177
     },
     "CTSI": {
       "lastRecommendation": "NO OPERAR",
       "ts": 1797064382537
     },
     "GMT": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797049961917
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066144465
     },
     "ONG": {
       "lastRecommendation": "NO OPERAR",
@@ -480448,7 +480641,7 @@
     },
     "SLP": {
       "lastRecommendation": "SHORT",
-      "ts": 1797049964400
+      "ts": 1797066145847
     },
     "ARK": {
       "lastRecommendation": "NO OPERAR",
@@ -480456,15 +480649,15 @@
     },
     "METIS": {
       "lastRecommendation": "SHORT",
-      "ts": 1796996057123
+      "ts": 1797066143156
     },
     "CVC": {
-      "lastRecommendation": "LONG",
-      "ts": 1796997770492
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066152720
     },
     "LQTY": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049975222
+      "ts": 1797066151621
     },
     "BASED": {
       "lastRecommendation": "NO OPERAR",
@@ -480479,8 +480672,8 @@
       "ts": 1797064391763
     },
     "DOGS": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797049986369
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066159340
     },
     "YGG": {
       "lastRecommendation": "SHORT",
@@ -480503,12 +480696,12 @@
       "ts": 1795962844498
     },
     "ONE": {
-      "lastRecommendation": "NO OPERAR",
-      "ts": 1797053596462
+      "lastRecommendation": "SHORT",
+      "ts": 1797066146705
     },
     "BREV": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049965454
+      "ts": 1797066146298
     },
     "TRIA": {
       "lastRecommendation": "NO OPERAR",
@@ -480524,7 +480717,7 @@
     },
     "FIDA": {
       "lastRecommendation": "SHORT",
-      "ts": 1797049985592
+      "ts": 1797066158840
     },
     "AEVO": {
       "lastRecommendation": "NO OPERAR",
@@ -480548,7 +480741,7 @@
     },
     "CETUS": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049963359
+      "ts": 1797066145378
     },
     "LUMIA": {
       "lastRecommendation": "SHORT",
@@ -480559,20 +480752,20 @@
       "ts": 1797064406476
     },
     "ARPA": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797049971335
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066149633
     },
     "CELR": {
       "lastRecommendation": "SHORT",
-      "ts": 1797049967396
+      "ts": 1797066147218
     },
     "CLO": {
       "lastRecommendation": "SHORT",
       "ts": 1794578566563
     },
     "CTK": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797049989165
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066160861
     },
     "RAVE": {
       "lastRecommendation": "SHORT",
@@ -480788,7 +480981,7 @@
     },
     "BIGTIME": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049969333
+      "ts": 1797066148146
     },
     "GIGGLE": {
       "lastRecommendation": "NO OPERAR",
@@ -480844,7 +481037,7 @@
     },
     "ETHW": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049960476
+      "ts": 1797066143578
     },
     "KNC": {
       "lastRecommendation": "SHORT",
@@ -480887,8 +481080,8 @@
       "ts": 1796326422905
     },
     "ZIL": {
-      "lastRecommendation": "NO OPERAR",
-      "ts": 1797049958389
+      "lastRecommendation": "SHORT",
+      "ts": 1797066142165
     },
     "SKR": {
       "lastRecommendation": "NO OPERAR",
@@ -481124,7 +481317,7 @@
     },
     "AIN": {
       "lastRecommendation": "SHORT",
-      "ts": 1797049976408
+      "ts": 1797066152197
     },
     "BANANA": {
       "lastRecommendation": "LONG",
@@ -481144,7 +481337,7 @@
     },
     "SLX": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049970414
+      "ts": 1797066149162
     },
     "BIRB": {
       "lastRecommendation": "NO OPERAR",
@@ -481412,11 +481605,11 @@
     },
     "WCT": {
       "lastRecommendation": "SHORT",
-      "ts": 1796999564424
+      "ts": 1797066148567
     },
     "DIA": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049968288
+      "ts": 1797066147624
     },
     "SOMI": {
       "lastRecommendation": "NO OPERAR",
@@ -481636,11 +481829,11 @@
     },
     "CHR": {
       "lastRecommendation": "SHORT",
-      "ts": 1797049987690
+      "ts": 1797066159851
     },
     "FLOCK": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049962648
+      "ts": 1797066144897
     },
     "DASH": {
       "lastRecommendation": "LONG",
@@ -481700,7 +481893,7 @@
     },
     "BTR": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049978356
+      "ts": 1797066153641
     },
     "GENIUS": {
       "lastRecommendation": "NO OPERAR",
@@ -481752,7 +481945,7 @@
     },
     "LA": {
       "lastRecommendation": "LONG",
-      "ts": 1797049982433
+      "ts": 1797066155954
     },
     "AR": {
       "lastRecommendation": "LONG",
@@ -481812,7 +482005,7 @@
     },
     "DOS": {
       "lastRecommendation": "SHORT",
-      "ts": 1796999574548
+      "ts": 1797066155106
     },
     "G": {
       "lastRecommendation": "NO OPERAR",
@@ -481848,7 +482041,7 @@
     },
     "KERNEL": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049980300
+      "ts": 1797066154603
     },
     "NOM": {
       "lastRecommendation": "LONG",
@@ -481932,7 +482125,7 @@
     },
     "OGN": {
       "lastRecommendation": "SHORT",
-      "ts": 1797049972435
+      "ts": 1797066150203
     },
     "KAIA": {
       "lastRecommendation": "LONG",
@@ -482091,8 +482284,8 @@
       "ts": 1797003179351
     },
     "EVAA": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797049974480
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797066151168
     },
     "ETN": {
       "lastRecommendation": "SHORT",
@@ -482120,7 +482313,7 @@
     },
     "AXIS": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797049973492
+      "ts": 1797066150669
     },
     "FIGHT": {
       "lastRecommendation": "LONG",
@@ -482152,7 +482345,7 @@
     },
     "ACT": {
       "lastRecommendation": "LONG",
-      "ts": 1797049977559
+      "ts": 1797066153194
     },
     "PREDICT": {
       "lastRecommendation": "NO OPERAR",
@@ -572220,8 +572413,9 @@
       "tp2": 0.03158363,
       "marketPhase": "EXPANSIÓN ALCISTA",
       "detectadaEn": 1796518491256,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1797066089654
     },
     {
       "symbol": "PONS",
@@ -572236,8 +572430,9 @@
       "tp2": 0.06153900000000002,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518491877,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1797066090263
     },
     {
       "symbol": "EGLD",
@@ -572252,8 +572447,9 @@
       "tp2": 1.3215898794648184,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518492481,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797066090848
     },
     {
       "symbol": "FARTCOIN",
@@ -572268,8 +572464,9 @@
       "tp2": 0.04137640000000002,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518493260,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797066091384
     },
     {
       "symbol": "GAS",
@@ -572284,8 +572481,9 @@
       "tp2": 0.5475820000000002,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518494629,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797066091923
     },
     {
       "symbol": "ATH",
@@ -572300,8 +572498,9 @@
       "tp2": 0.0018074082863906431,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518495818,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797066092460
     },
     {
       "symbol": "ICNT",
@@ -572316,8 +572515,9 @@
       "tp2": 0.15177928700774784,
       "marketPhase": "CAPITULACIÓN",
       "detectadaEn": 1796518496400,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1797066092989
     },
     {
       "symbol": "HOT",
@@ -572332,8 +572532,9 @@
       "tp2": 0.00019394423159685144,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518497190,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797066093594
     },
     {
       "symbol": "CASHCAT",
@@ -572348,8 +572549,9 @@
       "tp2": 0.03158876125319434,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518498427,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1797066094168
     },
     {
       "symbol": "AIOT",
@@ -572364,8 +572566,9 @@
       "tp2": 0.06405236722951461,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518499734,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797066094687
     },
     {
       "symbol": "0G",
@@ -572380,8 +572583,9 @@
       "tp2": 0.05212200000000001,
       "marketPhase": "CAPITULACIÓN",
       "detectadaEn": 1796518500878,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1797066095192
     },
     {
       "symbol": "RED",
@@ -572396,8 +572600,9 @@
       "tp2": 0.05024082554412259,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796518502151,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797066095804
     },
     {
       "symbol": "FOLKS",
@@ -650094,6 +650299,198 @@
       "detectadaEn": 1797064398435,
       "evaluada": false,
       "resultado": null
+    },
+    {
+      "symbol": "SEI",
+      "tag": " (custom)",
+      "dir": "SHORT",
+      "score": 7,
+      "faltaba": 0.6,
+      "confianza": 40,
+      "precio": 0.02917,
+      "stop": 0.02984928,
+      "tp1": 0.028458749164042133,
+      "tp2": 0.02713216000000001,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1797066137711,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "TNSR",
+      "tag": " (custom)",
+      "dir": "SHORT",
+      "score": 7,
+      "faltaba": 0.6,
+      "confianza": 40,
+      "precio": 0.01455,
+      "stop": 0.014934669999999999,
+      "tp1": 0.013798554685882187,
+      "tp2": 0.013395990000000005,
+      "marketPhase": "ACUMULACIÓN",
+      "detectadaEn": 1797066141617,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "METIS",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 6.9,
+      "faltaba": 0.7,
+      "confianza": 38,
+      "precio": 1.658,
+      "stop": 1.7290424156398283,
+      "tp1": 1.5763012220141972,
+      "tp2": 1.5291478926410313,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1797066143157,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "SLP",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 7.5,
+      "faltaba": 0.1,
+      "confianza": 49,
+      "precio": 0.000358,
+      "stop": 0.000371693,
+      "tp1": 0.0003461503234722048,
+      "tp2": 0.00033335259999999996,
+      "marketPhase": "RANGO",
+      "detectadaEn": 1797066145848,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "ONE",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 7.1,
+      "faltaba": 0.5,
+      "confianza": 42,
+      "precio": 0.0008629,
+      "stop": 0.0009024977089170786,
+      "tp1": 0.0008233884910680478,
+      "tp2": 0.0007916241239492585,
+      "marketPhase": "RANGO",
+      "detectadaEn": 1797066146706,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "CELR",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 6.9,
+      "faltaba": 0.7,
+      "confianza": 37,
+      "precio": 0.001617,
+      "stop": 0.0016824843839805495,
+      "tp1": 0.0015416929584223678,
+      "tp2": 0.0014991281088350106,
+      "marketPhase": "RANGO",
+      "detectadaEn": 1797066147218,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "WCT",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 6.8,
+      "faltaba": 0.8,
+      "confianza": 37,
+      "precio": 0.02452,
+      "stop": 0.025912949999999997,
+      "tp1": 0.022918107500000003,
+      "tp2": 0.022012690000000005,
+      "marketPhase": "ACUMULACIÓN",
+      "detectadaEn": 1797066148568,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "AIN",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 7,
+      "faltaba": 0.6,
+      "confianza": 41,
+      "precio": 0.06493,
+      "stop": 0.07312872999999999,
+      "tp1": 0.05810872284859266,
+      "tp2": 0.050172286000000024,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1797066152197,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "ACT",
+      "tag": " (cap chico)",
+      "dir": "LONG",
+      "score": 6.9,
+      "faltaba": 0.7,
+      "confianza": 38,
+      "precio": 0.01243,
+      "stop": 0.010969945,
+      "tp1": 0.01410906325,
+      "tp2": 0.015058099,
+      "marketPhase": "CLÍMAX",
+      "detectadaEn": 1797066153195,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "DOS",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 7,
+      "faltaba": 0.6,
+      "confianza": 40,
+      "precio": 0.05598,
+      "stop": 0.06007812100745694,
+      "tp1": 0.05126716084142452,
+      "tp2": 0.04860338218657751,
+      "marketPhase": "ACUMULACIÓN",
+      "detectadaEn": 1797066155109,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "MANTRA",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 6.8,
+      "faltaba": 0.8,
+      "confianza": 36,
+      "precio": 0.001558,
+      "stop": 0.0016910579999999998,
+      "tp1": 0.0014049833,
+      "tp2": 0.0013184956,
+      "marketPhase": "CAPITULACIÓN",
+      "detectadaEn": 1797066155552,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "FIDA",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 6.9,
+      "faltaba": 0.7,
+      "confianza": 37,
+      "precio": 0.01121,
+      "stop": 0.011667956406528518,
+      "tp1": 0.010683350132492204,
+      "tp2": 0.010385678468248666,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1797066158842,
+      "evaluada": false,
+      "resultado": null
     }
   ],
   "killSwitchNotifiedDate": "2026-12-12",
@@ -660285,6 +660682,24 @@
       "drawdownPct": 67.34,
       "operacionesCerradas": 96,
       "tesisAbiertas": 33
+    },
+    {
+      "ts": 1797066136865,
+      "cuenta": 1,
+      "capital": 32.265,
+      "pico": 100,
+      "drawdownPct": 67.73,
+      "operacionesCerradas": 97,
+      "tesisAbiertas": 30
+    },
+    {
+      "ts": 1797066141618,
+      "cuenta": 1,
+      "capital": 32.265,
+      "pico": 100,
+      "drawdownPct": 67.73,
+      "operacionesCerradas": 97,
+      "tesisAbiertas": 30
     }
   ],
   "mesesArchivados": [],
@@ -660296,11 +660711,14 @@
     "1398708109": 1797062562769,
     "1446539349": 1797053465798,
     "1634732678": 1797058912230,
+    "2055747054": 1797066155955,
     "-213511185": 1797044575971,
     "-495372268": 1797058971276,
     "-908987982": 1797059016810,
     "-1739004616": 1797059020278,
-    "-1993990586": 1797064391766
+    "-1993990586": 1797064391766,
+    "-514033908": 1797066087202,
+    "-1086247938": 1797066087204
   },
   "ultimoScalpBTC": "2026-12-12",
   "ultimoInformeBTC": "2026-12-06",
