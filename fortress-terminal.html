@@ -7777,13 +7777,18 @@ ready(function(){
    const W=B.slice(-150),mn=Math.min(...W.map(b=>b.low)),mx=Math.max(...W.map(b=>b.high)),mid=(mn+mx)/2;
    const NB=26,bin=(mx-mn)/NB,pv=Array(NB).fill(0);W.forEach(b=>{const m=Math.min(NB-1,Math.floor(((b.high+b.low+b.close)/3-mn)/bin));pv[m]+=b.v});
    const poc=mn+(pv.indexOf(Math.max(...pv))+.5)*bin;
-   let plan=null;if(side){const e=lg?price-.2*atr:price+.2*atr,wk=sw?sw.ext:lg?(ls.at(-1)||{p:price-atr}).p:(hs.at(-1)||{p:price+atr}).p,
-     sl=lg?Math.min(wk,e-.8*atr)-.15*atr:Math.max(wk,e+.8*atr)+.15*atr,R=Math.abs(e-sl),m=lg?1:-1;
+   let plan=null;if(side){const wk=sw?sw.ext:lg?(ls.at(-1)||{p:price-atr}).p:(hs.at(-1)||{p:price+atr}).p;
+    /* ORDEN LÍMITE: no se entra al precio actual, se espera un retroceso a una zona (FVG, POC, 50% del tramo) */
+    const cand=[];(lg?fv.filter(f=>f.d=='up'&&f.b<price).map(f=>({p:f.b,k:'borde del FVG'})):fv.filter(f=>f.d=='dn'&&f.a>price).map(f=>({p:f.a,k:'borde del FVG'}))).forEach(c=>cand.push(c));
+    if(lg?poc<price:poc>price)cand.push({p:poc,k:'POC'});cand.push({p:price-(price-wk)*.5*(lg?1:1),k:'50% del tramo'});
+    const ok=cand.filter(c=>{const d=Math.abs(price-c.p);return (lg?c.p<price:c.p>price)&&d>=.35*atr&&d<=3*atr}).sort((u,v)=>Math.abs(price-u.p)-Math.abs(price-v.p));
+    const pick=ok[0]||{p:lg?price-.6*atr:price+.6*atr,k:'retroceso'},e=pick.p,ek=pick.k;
+    const sl=lg?Math.min(wk,e-.8*atr)-.15*atr:Math.max(wk,e+.8*atr)+.15*atr,R=Math.abs(e-sl),m=lg?1:-1;
     let t1=e+m*1.5*R,t2=e+m*3*R,t3=e+m*4.5*R;
     if(fvT){const f=lg?fvT.a:fvT.b;if(Math.abs(f-e)>2*R&&Math.abs(f-e)<4*R)t2=f}
     const pool=lg?up:dn;if(pool&&Math.abs(pool.p-e)>3.2*R&&Math.abs(pool.p-e)<7*R)t3=pool.p;
     const lq=LQ.filter(c=>c.side==(lg?'short':'long')&&(c.p>e)==lg&&Math.abs(c.p-e)>1.8*R&&Math.abs(c.p-e)<7*R).sort((u,v)=>v.usd-u.usd)[0];if(lq)t2=lq.p;
-    if(R>.4*atr)plan={e,z:[e-.15*atr,e+.15*atr],sl,t:[t1,t2,t3].sort((u,v)=>(u-v)*m),R}}
+    if(R>.4*atr)plan={e,ek,dist:(e/price-1)*100,z:[e-.15*atr,e+.15*atr],sl,t:[t1,t2,t3].sort((u,v)=>(u-v)*m),R}}
    let e50=C(n-100);for(let i=n-99;i<n;i++)e50=C(i)*(2/51)+e50*(49/51);
    let gn=0,ls2=0;for(let i=n-14;i<n;i++){const d=C(i)-C(i-1);d>0?gn+=d:ls2-=d}const rsi=100-100/(1+gn/(ls2||1e-9));
    const cvd48=B.slice(-48).reduce((s,b)=>s+2*b.tb-b.q,0), dl=B.slice(-96).reduce((s,b)=>s+2*b.tb-b.q,0);
@@ -7828,7 +7833,7 @@ ready(function(){
    I.push({k:'line',i1:n-150,p1:a.mid,i2:n+3,p2:a.mid,c:MUT,w:1,dash:[2,4],d:500,nm:'Equilibrio',lab:'Equilibrio 50%'});
    if(plan){const E=n-1,F=n+22,t=plan.t,col=lg?GREEN:RED;
     I.push({k:'box',i1:E,p1:plan.e,i2:F,p2:plan.sl,c:RED,f:.14,d:700,nm:'Riesgo'});I.push({k:'box',i1:E,p1:plan.e,i2:F,p2:t[2],c:GREEN,f:.12,d:900,nm:'Objetivo'});
-    I.push({k:'box',i1:E-30,p1:plan.z[0],i2:F,p2:plan.z[1],c:VIO,f:.3,d:700,nm:'Entrada',lab:'Límite '+(lg?'long ':'short ')+fmt(plan.e)});
+    I.push({k:'box',i1:E-30,p1:plan.z[0],i2:F,p2:plan.z[1],c:VIO,f:.3,d:700,nm:'Entrada',lab:'Orden límite '+(lg?'long ':'short ')+fmt(plan.e)+' · entrar '+(lg?'más abajo':'más arriba')+' ('+Math.abs(plan.dist).toFixed(1)+'%)'});
     I.push({k:'line',i1:E-30,p1:plan.sl,i2:F,p2:plan.sl,c:RED,w:1.5,d:700,nm:'Stop',lab:'SL '+fmt(plan.sl)+' (cierre '+tfn+(lg?' por debajo':' por encima')+' = plan anulado)'});
     t.forEach((v,j)=>I.push({k:'line',i1:E,p1:v,i2:F,p2:v,c:GREEN,w:1.3,dash:[5,4],d:600,nm:'Objetivo TP'+(j+1),lab:'TP'+(j+1)+' '+fmt(v)}));
     I.push({k:'path',pts:[[E,plan.e],[E+7,(plan.e+t[0])/2],[E+11,plan.e+(t[0]-plan.e)*.35],[E+15,t[1]],[E+20,t[2]]],c:col,d:1400,nm:'Recorrido esperado'})}
@@ -7861,6 +7866,8 @@ ready(function(){
      if(g>=.98){const a=q.at(-2),b=q.at(-1),an=Math.atan2(b[1]-a[1],b[0]-a[0]);x.fillStyle=it.c;x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(b[0]-11*Math.cos(an-.45),b[1]-11*Math.sin(an-.45));x.lineTo(b[0]-11*Math.cos(an+.45),b[1]-11*Math.sin(an+.45));x.fill()}}}
    if(AI.playing&&AI.cur){x.fillStyle='#fff';x.strokeStyle='#17141f';x.lineWidth=1.4;x.beginPath();const c=AI.cur;x.moveTo(c.x,c.y);x.lineTo(c.x+13,c.y+9);x.lineTo(c.x+6.5,c.y+10.5);x.lineTo(c.x+3,c.y+17);x.closePath();x.fill();x.stroke()}
    x.restore();
+   if(AI.A.show&&AI.A.a.plan&&!AI.playing){const p=AI.A.a.plan,tg=[[p.e,'#7a5cff','ENTRADA'],[p.sl,RED,'SL']].concat(p.t.map((v,j)=>[v,GREEN,'TP'+(j+1)]));x.font='700 10.5px system-ui';x.textAlign='center';
+    tg.forEach(q=>{const y=Y(q[0]);if(y==null||y<8||y>ph-4)return;x.fillStyle=q[1];x.fillRect(pw,y-8,w-pw,16);x.fillStyle='#fff';x.fillText(q[2],pw+(w-pw)/2,y+1)})}
    const pl=$p('krAiPill'); if(pl) pl.style.display=AI.playing?'block':'none'}
   const $p=id=>document.getElementById(id);
   /* ---------- animación ---------- */
@@ -7880,7 +7887,7 @@ ready(function(){
    if(f.length)h+=`<div class="kc">A favor</div><ul>${f.map(c=>`<li>${c[0]}</li>`).join('')}</ul>`;
    if(e.length)h+=`<div class="kc">En contra</div><ul>${e.map(c=>`<li class="x">${c[3]}</li>`).join('')}</ul>`;
    if(!a.side)h+=`<div class="kc">Qué muestra el gráfico</div><ul><li>Estructura ${a.bias}, sin barrido de liquidez que confirme un giro.</li><li>POC en ${fmt(a.poc)}.</li></ul>`;
-   if(p)h+=`<div class="kc">Plan</div><div class="kg"><em>Entrada</em><span>${fmt(p.z[0])} – ${fmt(p.z[1])}</span><em>Stop</em><span style="color:${RED};font-weight:700">${fmt(p.sl)}</span>${p.t.map((v,j)=>`<em>TP${j+1}</em><span style="color:${GREEN};font-weight:700">${fmt(v)} <small>(${(Math.abs(v-p.e)/p.R).toFixed(1)}R)</small></span>`).join('')}</div><div class="kt" style="margin-top:6px">Se anula con un cierre ${S.tf} ${a.lg?'por debajo':'por encima'} de ${fmt(p.sl)} (stop a ${(p.R/p.e*100).toFixed(2)}%).${a.ok?'':' Setup no calificado: tamaño pequeño o esperar.'}</div>`;
+   if(p)h+=`<div class="kc">Orden límite</div><div class="kt" style="color:#d9ccff">No entres a mercado. Dejá la orden ${a.lg?'long':'short'} puesta en <b>${fmt(p.e)}</b> (${Math.abs(p.dist).toFixed(1)}% ${a.lg?'bajo':'sobre'} el precio, ${p.ek}). Si el precio no llega ahí, no hay entrada: no lo persigas.</div><div class="kc">Plan</div><div class="kg"><em>Entrada</em><span>${fmt(p.z[0])} – ${fmt(p.z[1])}</span><em>Stop</em><span style="color:${RED};font-weight:700">${fmt(p.sl)}</span>${p.t.map((v,j)=>`<em>TP${j+1}</em><span style="color:${GREEN};font-weight:700">${fmt(v)} <small>(${(Math.abs(v-p.e)/p.R).toFixed(1)}R)</small></span>`).join('')}</div><div class="kt" style="margin-top:6px">Se anula con un cierre ${S.tf} ${a.lg?'por debajo':'por encima'} de ${fmt(p.sl)} (stop a ${(p.R/p.e*100).toFixed(2)}%).${a.ok?'':' Setup no calificado: tamaño pequeño o esperar.'}</div>`;
    const rl=a.LQ.filter(c=>c.src=='real').length,el=a.LQ.length-rl;
    h+=`<div class="kc">Datos usados (en vivo)</div><div class="kt">Liquidaciones: ${rl} reales + ${el} estimadas · OI ${a.oic!=null?(a.oic>=0?'+':'')+a.oic.toFixed(1)+'% 24h':'sin dato'} · CVD 48v ${a.cvd48>=0?'+':'-'}${usd(a.cvd48)} · Funding ${a.fu!=null?a.fu.toFixed(4)+'%':'sin dato'} · L/S ${a.lsv!=null?a.lsv.toFixed(2):'sin dato'} · RSI ${a.rsi.toFixed(0)}. Se actualiza solo cada minuto.</div>
    <div class="kb"><button id="krAiB1">${AI.A.show?'Ocultar':'Mostrar'}</button><button id="krAiB2">↻ Repetir</button><button id="krAiB3">Cerrar</button></div><div class="kn">Lectura automática por reglas. No es consejo financiero ni una predicción.</div>`;
