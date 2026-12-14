@@ -771,7 +771,7 @@ addEventListener('keydown',function(e){if(!e.ctrlKey||!e.shiftKey)return;var c=p
     <div class="searchrow">
       <div class="searchbar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--sub);flex-shrink:0;margin-left:8px;"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input id="tokenInput" placeholder="Ej: BTC, SOL, DEEP, o pega un contrato" />
+        <input id="tokenInput" placeholder="BTC, SOL o un contrato" />
         <button id="goBtn">Analizar</button>
       </div>
     </div>
@@ -7804,7 +7804,7 @@ ready(function(){
     try{ o.reg=E.regimenMercado(cE); }catch(e){} try{ o.reb=E.rebote712(cE); }catch(e){} try{ o.fib=E.bolsillosFib(cE); }catch(e){} try{ o.wk=E.maxMinFinDeSemana(cE); }catch(e){}
     if(obs){ try{ o.obs=E.mapaObstaculos(cE,price); }catch(e){} } return o; }catch(e){ return null; } }
   function liveX(B){ let oic=null;const oi=S.oi||[];if(oi.length>3){const t1=oi[oi.length-1].time-86400;let a=oi[0];for(const o of oi){if(o.time<=t1)a=o;else break}oic=(oi[oi.length-1].value/a.value-1)*100}
-    const D=S.deriv; return{oic,fu:S.funding,lsv:D&&D.ls&&D.ls.length?D.ls.at(-1).v:null,divs:S.divs,WN:wallsNow(),imb:S.imb,htf:HT&&HT.sym===S.sym?{h4:HT.h4,d1:HT.d1}:htfFrom(B),sess:sess(B),flow:flowNow(B),eng:engX(B,true,B[B.length-1].close)}; }
+    const D=S.deriv; return{oic,fu:S.funding,lsv:D&&D.ls&&D.ls.length?D.ls.at(-1).v:null,divs:S.divs,WN:wallsNow(),imb:S.imb,htf:HT&&HT.sym===S.sym?{h4:HT.h4,d1:HT.d1}:htfFrom(B),sess:sess(B),flow:flowNow(B),chain:(/^BTC/.test(S.sym)?AI.chain:null),eng:engX(B,true,B[B.length-1].close)}; }
   const ckey=c=>(c[0]||c[3]||'').replace(/\([^)]*\)/g,'').replace(/[$+\-−]?\d[\d.,]*(?![\dHD])[KMB%]?/g,'').replace(/\s+/g,' ').replace(/\s[,:]/g,'').trim().slice(0,34);
   const wKey=()=>'kr_ai_w_'+S.tf;
   function loadW(){ try{ return JSON.parse(localStorage.getItem(wKey())||'null'); }catch(e){ return null; } }
@@ -7881,6 +7881,7 @@ ready(function(){
      cond.push([lg?'Absorción compradora: venden fuerte y el precio no cae':'Absorción vendedora: compran fuerte y el precio no sube',lg?!!F.bullAbs:!!F.bearAbs,1.5,'Sin absorción a favor en las últimas velas']);
      if(F.buyBig+F.sellBig>2e5)cond.push(['Ballenas 15 min: compras '+usd(F.buyBig)+' vs ventas '+usd(F.sellBig),lg?F.buyBig>F.sellBig:F.sellBig>F.buyBig,1,'Las ballenas operan del otro lado ('+usd(F.buyBig)+' compras vs '+usd(F.sellBig)+' ventas)']);
      if(F.longLiq+F.shortLiq>=1e5)cond.push(['Liquidaciones en vivo: '+(lg?'longs '+usd(F.longLiq):'shorts '+usd(F.shortLiq))+' (barrida confirmada)',lg?F.longLiq>=F.shortLiq:F.shortLiq>=F.longLiq,1,'Las liquidaciones en vivo van del otro lado ('+usd(F.longLiq)+' longs / '+usd(F.shortLiq)+' shorts)']); } }
+    const CN=X.chain; if(CN){ if(CN.fi&&CN.fo){ const net=CN.fi.v-CN.fo.v; cond.push(['Flujo neto a exchanges (on-chain): '+(net>=0?'+':'-')+usd(net),lg?net<0:net>0,1,'El flujo on-chain a exchanges va en contra ('+(net>0?'entra':'sale')+' '+usd(net)+')']); } if(CN.mv&&isFinite(CN.mv.v)&&(CN.mv.v>3||CN.mv.v<1)){ cond.push(['MVRV '+CN.mv.v.toFixed(2)+(CN.mv.v>3?' (euforia)':' (zona de valor)'),lg?CN.mv.v<1:CN.mv.v>3,.5,'MVRV '+CN.mv.v.toFixed(2)+' no acompaña']); } }
    if(side&&X.eng){ const g=X.eng, dirS=lg?'LONG':'SHORT';
     if(g.reg) cond.push(['Régimen '+g.reg.tipo+(g.reg.tipo==='TENDENCIA'?' '+(g.reg.dir==='LONG'?'alcista':'bajista'):'')+' ('+(g.reg.er*100).toFixed(0)+'% eficiencia)',g.reg.tipo==='TENDENCIA'&&g.reg.dir===dirS,1,g.reg.tipo==='TENDENCIA'?'Régimen de tendencia '+(g.reg.dir==='LONG'?'alcista':'bajista')+': contra la dirección':'Régimen '+g.reg.tipo+': las rupturas fallan más, priorizá niveles y entradas límite']);
     if(g.reb&&g.len-g.reb.idx<=40) cond.push([g.reb.tipo==='SUELO'?'Rebote +7,12% confirmado desde un mínimo':'Caída −7,12% confirmada desde un máximo',(g.reb.tipo==='SUELO')===lg,1,(g.reb.tipo==='SUELO'?'Hubo rebote +7,12% desde un mínimo':'Hubo caída −7,12% desde un máximo')+': el movimiento reciente va del otro lado']);
@@ -8067,7 +8068,7 @@ ready(function(){
   /* ---------- control ---------- */
   async function run(anim){ try{ return await run0(anim); }catch(e){ window.__krErr=String(e&&e.stack||e); console.error('krAI '+window.__krErr); alert('Análisis IA: error '+(e&&e.message||e)); } }
   async function run0(anim){ if(!S.candles||S.candles.length<200){ alert('Esperá a que cargue el gráfico.'); return; }
-   let M=null;try{ M=await window._krLiqMap(S.sym); }catch(e){} try{ await htfGet(); }catch(e){}
+   let M=null;try{ M=await window._krLiqMap(S.sym); }catch(e){} try{ await htfGet(); }catch(e){} AI.chain=null; try{ if(/^BTC/.test(S.sym)&&window._krChainGet) AI.chain=await Promise.race([window._krChainGet(),new Promise(r=>setTimeout(()=>r(null),6000))]); }catch(e){}
    if(!AI.on) return; const B=bars(),pr=B[B.length-1].close,LQ=liqSet(M,pr),SW=swSet(M,pr),a=analyze(B,LQ,M,SW),items=build(a),prev=AI.A;
    AI.A={a,items,show:prev?prev.show:true,slow:.4};
    if(anim){play()}else{items.forEach(i=>i.g=1);paintCard()}
@@ -8075,7 +8076,7 @@ ready(function(){
   function on(){ mkUi(); AI.on=true; try{ window._gfNew.fpOn(true); }catch(e){} try{ if(window._gfNew.modoCur()!=='ia'){ window._gfNew.modo('ia'); AI.modoSet=true; } }catch(e){} try{ CH().timeScale().setVisibleLogicalRange({from:S.candles.length-120,to:S.candles.length+30}); }catch(e){} run(true);
    clearInterval(AI.tm); AI.tm=setInterval(()=>{ if(!AI.on||AI.playing) return; if(AI.sig!==S.sym+S.tf){ run(true); return; } try{ run(false); }catch(e){} },60000); }
   function off(){ try{ window._gfNew.fpOn(false); }catch(e){} try{ if(AI.modoSet&&window._gfNew.modoCur()==='ia') window._gfNew.modo('ia'); }catch(e){} AI.modoSet=false; AI.on=false; AI.A=null; AI.playing=false; clearInterval(AI.tm); if(card) card.style.display='none'; chip(false); if(cv) cv.style.display='none'; const pl=$p('krAiPill'); if(pl) pl.style.display='none'; }
-  window._krAI={_d:{histGet,walk,analyze,sim,ckey,liqSet,swSet,htfFrom,sess,engX},toggle:()=>{ AI.on?off():on(); },isOn:()=>AI.on};
+  window._krAI={_d:{histGet,walk,analyze,sim,ckey,liqSet,swSet,htfFrom,sess,engX},toggle:()=>{ AI.on?off():on(); },isOn:()=>AI.on,chain:()=>AI.chain};
  });
 })();
 </script>
@@ -8232,7 +8233,7 @@ function pass(root){ if(!root) return; var w=document.createTreeWalker(root,Node
   if(i<v.length)fr.appendChild(document.createTextNode(v.slice(i))); t.parentNode.replaceChild(fr,t);});}
 function all(){ document.querySelectorAll('.tabpanel.active,.more-sheet,header,#apkPage,#bottomNav,.avatar-dropdown,#tickerBar,#greetingBanner,#infoDatosBar,.modal,[id$="Modal"],[id$="Overlay"]').forEach(pass); }
 var st=document.createElement('style');st.textContent='.ei{display:inline-flex;vertical-align:-.17em;width:1.12em;height:1.12em;margin-right:.32em;flex:none;align-items:center;justify-content:center}.ei svg{width:100%;height:100%}.ei.dot{width:.55em;height:.55em;border-radius:50%;vertical-align:.05em;margin-right:.4em}.more-item>i .ei{margin:0;width:18px;height:18px}';document.head.appendChild(st);
-setTimeout(all,600);setInterval(all,2500);document.addEventListener('click',function(){setTimeout(all,250)},true);
+setTimeout(all,600);setInterval(function(){ if(!document.hidden) all(); },2500);document.addEventListener('click',function(){setTimeout(all,250)},true);
 })();</script>
 <style id="krPulido5">
 /* ── Pulido v5: pestañas viejas al mismo estilo ── */
@@ -8262,7 +8263,7 @@ function info(){ document.querySelectorAll('.tabpanel:not(#panel-grafico):not(#p
 function sk(){ var live=Date.now()-T0<20000; document.querySelectorAll('.sk').forEach(function(e){ if(!BAD.test(e.textContent.trim())||!live) e.classList.remove('sk'); });
  if(!live) return; document.querySelectorAll('#tickerBar *,.tabpanel.active .dual-hero *,.tabpanel.active .subrow,.tabpanel.active .mini-ring-label+div').forEach(function(e){ if(!e.children.length&&BAD.test(e.textContent.trim())) e.classList.add('sk'); }); }
 function go(){ try{info();sk();}catch(e){} }
-setTimeout(go,700); setInterval(go,1500); document.addEventListener('click',function(){setTimeout(go,300)},true);
+setTimeout(go,700); setInterval(function(){ if(!document.hidden) go(); },1500); document.addEventListener('click',function(){setTimeout(go,300)},true);
 })();</script>
 <style id="krChainCss">
 #krChain .cg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -8298,7 +8299,32 @@ function load(force){ var c=card(); if(!c||busy) return; if(!force&&Date.now()-l
   document.getElementById('krChainF').textContent=ok?'Fuentes: mempool.space · Coin Metrics · '+new Date().toTimeString().slice(0,5):'';
   last=Date.now(); busy=false; window._krChainData={fe:fe,mp:mp,da:da,hr:hr,ad:ad,tx:tx,fi:fi,fo:fo,mv:mv}; }).catch(function(){ busy=false; });
 }
+var _cd=null,_ct=0,_cp=null;
+window._krChainGet=function(){ if(_cd&&Date.now()-_ct<300000) return Promise.resolve(_cd); if(_cp) return _cp;
+ _cp=Promise.all([cm('FlowInExUSD'),cm('FlowOutExUSD'),cm('CapMVRVCur')]).then(function(r){ _cd={fi:r[0],fo:r[1],mv:r[2]}; _ct=Date.now(); _cp=null; return _cd; }).catch(function(){ _cp=null; return null; }); return _cp; };
 setInterval(function(){ var pn=document.getElementById('panel-heatmap'); if(pn&&pn.classList.contains('active')) load(false); },2000);
+})();</script>
+<style id="krPulido6">
+/* campanita y probeta fuera del encabezado */
+#notifBtn,#notifTestBtn{display:none!important}
+/* Consultar: sin cajas dentro de cajas, nada se sale de la tarjeta */
+.searchrow{display:block!important;width:100%}
+.searchbar{min-width:0!important;max-width:none!important;width:100%;box-sizing:border-box;align-items:center;padding:5px!important;border-radius:14px!important;background:#0a0c11!important}
+#panel-analizar .searchbar #tokenInput.tkx,#panel-analizar .searchbar input#tokenInput{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;min-width:0;font-family:Inter,system-ui,sans-serif!important;font-size:15px!important}
+#goBtn{flex:none;height:40px;padding:0 18px!important;border-radius:10px!important;font:700 14px Inter,sans-serif!important}
+.tf-group{background:none!important;border:0!important;padding:0!important;display:flex;gap:8px;margin-top:12px}
+.tf-group .tf-btn{flex:1;height:38px;border-radius:11px!important;font:600 13px Inter,sans-serif!important}
+.search-card-fila2{align-items:stretch}
+.search-card-fila2>*{min-height:44px;border-radius:12px!important;box-sizing:border-box}
+.search-card-titulo{display:flex;align-items:center;gap:9px;font:700 12px Inter,sans-serif!important;letter-spacing:.14em!important;color:#c9d0da!important}
+.search-card-titulo::before{content:'';flex:none;width:3px;height:14px;border-radius:2px;background:#F5A524}
+.search-card-titulo .ei{display:none}
+/* respuesta al toque */
+.bn-btn,.tf-btn,.chip,.krinfo{-webkit-user-select:none;user-select:none}
+</style>
+<script>(function(){ /* vibración suave al tocar (donde el teléfono lo permita) */
+var ok=typeof navigator.vibrate==='function';
+document.addEventListener('pointerdown',function(e){ if(!ok||e.pointerType==='mouse') return; var t=e.target.closest&&e.target.closest('.bn-btn,.tf-btn,.chip,.krinfo,#goBtn,.backtest-btn,.more-item'); if(t){ try{ navigator.vibrate(8); }catch(x){} } },{passive:true,capture:true});
 })();</script>
 </body>
 
