@@ -670,6 +670,36 @@ function huellaDe(texto){
   return String(h);
 }
 
+// ═══ ON-CHAIN BTC (Coin Metrics Community, gratis y sin clave) ═══
+// Solo informativo: se agrega una línea al mensaje de Telegram. No cambia puntajes ni decisiones.
+let _chainCache = null;
+async function fetchChainBTC(){
+  if(_chainCache && Date.now()-_chainCache.t < 10*60*1000) return _chainCache.v;
+  const get = async (m)=>{
+    try{
+      const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 7000);
+      const r = await fetch(`https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=${m}&frequency=1d&page_size=3&paging_from=end`, { signal: ctl.signal });
+      clearTimeout(to); if(!r.ok) return null;
+      const j = await r.json(); const d = (j.data||[]).filter(x=>x[m]!=null); const v = d.length ? +d[d.length-1][m] : null;
+      return Number.isFinite(v) ? v : null;
+    }catch(e){ return null; }
+  };
+  const fin = await get('FlowInExUSD'), fout = await get('FlowOutExUSD'), mvrv = await get('CapMVRVCur');
+  const v = { net: (fin!=null&&fout!=null) ? fin-fout : null, mvrv };
+  _chainCache = { t: Date.now(), v }; return v;
+}
+async function chainLineFor(dir){
+  try{
+    const c = await fetchChainBTC(); const p = [];
+    if(c.net!=null){
+      const m = Math.abs(c.net)/1e6, favor = (c.net<0 && dir==='LONG') || (c.net>0 && dir==='SHORT');
+      p.push(`${c.net<0?'salen':'entran'} ${m.toFixed(0)}M a exchanges ${favor?'✅ a favor':'⚠️ en contra'}`);
+    }
+    if(c.mvrv!=null) p.push(`MVRV ${c.mvrv.toFixed(2)}${c.mvrv>3?' (caro)':c.mvrv<1?' (barato)':''}`);
+    return p.length ? `⛓ On-chain BTC (ayer): ${p.join(' · ')}\n` : '';
+  }catch(e){ return ''; }
+}
+
 async function sendTelegram(text, opciones = {}){
   // Los mensajes importantes (señales, cierres) nunca se filtran: si se repiten, es porque
   // pasó algo de verdad dos veces.
@@ -2573,6 +2603,7 @@ async function confirmTheses(state, capitalFlow){
           .filter(g=>g.vote===thesis.dir).slice(0,4)
           .map(g=>`✅ ${g.name.replace(/^[^\s]+\s/,'')}`).join('\n');
 
+        const chainLine = await chainLineFor(thesis.dir);
         sendPromises.push(sendTelegram(
           // ═══ ENCABEZADO: LO QUE HAY QUE SABER DE UN VISTAZO ═══
           // Antes eran 5 líneas sueltas (score, confianza, setup, dirección, timeframe) que
@@ -2591,7 +2622,8 @@ async function confirmTheses(state, capitalFlow){
           `TP2: <code>$${fmtPrecio(setup.t2)}</code> (${pct(setup.t2)>=0?'+':''}${pct(setup.t2).toFixed(2)}%) · R:R ${rrTp2}\n` +
 
           `Riesgo: ${(riskPct*100).toFixed(1)}% del capital · Apalancamiento ${setup.leverage}\n` +
-          `Gestión: se cierra el 100% en TP1\n\n` +
+          `Gestión: se cierra el 100% en TP1\n` +
+          chainLine + `\n` +
 
           // Todo el contexto de mercado en una sola sección, ya calculado arriba
           // ═══ ESTADO DE LA CINTA ═══
