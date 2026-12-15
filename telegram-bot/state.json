@@ -26,7 +26,7 @@
   },
   "account": {
     "id": 1,
-    "capital": 36.0546,
+    "capital": 35.6219,
     "initialCapital": 100,
     "openPositions": [
       {
@@ -50675,6 +50675,264 @@
         "pnlPct": -4.451,
         "motivoCierre": "stop antes de TP1",
         "closedAt": 1797303689250
+      },
+      {
+        "id": "1797332535611_OPG",
+        "symbol": "OPG",
+        "dir": "LONG",
+        "tag": " (cap chico)",
+        "status": "ACTIVE",
+        "conviction": 76,
+        "detectedAt": 1797332535611,
+        "expiresAt": 1797397335611,
+        "breakEvenMoved": false,
+        "journal": [
+          {
+            "ts": 1797332535611,
+            "note": "Tesis detectada en 4h: LONG (score 7.6/10, confianza 52%). A favor: Dios de Tendencia, Dios Momentum, Dios Smart Money, Dios Derivados. Bajando a 15m a buscar confirmación de entrada."
+          },
+          {
+            "ts": 1797334309507,
+            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.1515, 2 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.32:1. No vale la pena la operación."
+          },
+          {
+            "ts": 1797336158471,
+            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 70% del volumen está ABAJO del precio en una tesis LONG. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797337943378,
+            "note": "Entrada CONFIRMADA en 15m (Bear Trap barrido y rechazado (liquidez tomada en contra del mercado, a favor de la tesis)). Entrada: $0.1515, Stop: $0.144598, TP1: $0.16226883, TP2: $0.16502963. riesgo reducido a 1.0% (drawdown 64% o 3 pérdidas seguidas) · patrón de alta calidad (BOS/Bear-Trap): tamaño ligeramente mayor."
+          },
+          {
+            "ts": 1797343291352,
+            "note": "Stop tocado antes de TP1 (-0.43 USDT). Capital: 35.62."
+          }
+        ],
+        "theoEntry": 0.1492,
+        "theoStop": 0.14024799999999998,
+        "theoTp1": 0.16262800000000002,
+        "timeline": [
+          {
+            "ts": 1797332535611,
+            "etapa": "🔭 Detectada",
+            "detalle": "score 7.6/10 en 4h"
+          },
+          {
+            "ts": 1797337943378,
+            "etapa": "🟢 Confirmada",
+            "detalle": "por Confluencia + Bear/Bull Trap"
+          },
+          {
+            "ts": 1797337943378,
+            "etapa": "🚀 Entrada",
+            "detalle": "$0.1515"
+          },
+          {
+            "ts": 1797343291352,
+            "etapa": "🛑 Cerrada por stop",
+            "detalle": "-0.43 USDT"
+          }
+        ],
+        "abiertaEnDrawdownAlto": true,
+        "drawdownAlDetectar": 63.95,
+        "score4h": 7.6,
+        "score15m": 7,
+        "score": 7.6,
+        "confianza": 39,
+        "dataQuality": 76,
+        "marketPhase": "EXPANSIÓN ALCISTA",
+        "registro": {
+          "componentes": [
+            {
+              "n": "Macro (4h)",
+              "aporte": 1.1,
+              "senal": 1
+            },
+            {
+              "n": "Tendencia",
+              "aporte": 1.05,
+              "senal": 1
+            },
+            {
+              "n": "Estructura",
+              "aporte": 0.36,
+              "senal": 0.4
+            },
+            {
+              "n": "Momentum",
+              "aporte": 0.23,
+              "senal": 0.29
+            },
+            {
+              "n": "Derivados",
+              "aporte": 0.2,
+              "senal": 0.3
+            },
+            {
+              "n": "Dominancias",
+              "aporte": 0,
+              "senal": 0
+            }
+          ],
+          "ajusteCalidad": -0.98,
+          "estocastico": 87.10647049517475,
+          "rsi": 61.57808540957761,
+          "adx": 29.668785891017457,
+          "divergencia": "alcista",
+          "triangulo": "simétrico",
+          "liquidezAFavor": null,
+          "fuerzaVolumen": 72,
+          "caminos": "Confluencia + Bear/Bull Trap",
+          "horasHastaConfirmar": 1.5,
+          "porValvulaEscape": false,
+          "gestion": {
+            "stopPct": 4.56,
+            "rTp1": 1.56,
+            "rTp2": 1.96,
+            "rTp3": 2.5,
+            "atrPct": 0.92,
+            "stopEstructural": null
+          },
+          "mfe": 0.01,
+          "mae": -0.57,
+          "ifvg": "resistencia",
+          "imbalance": null,
+          "rupturaTriangulo": "simétrico/parejo",
+          "onChain": null,
+          "apalancamiento": null,
+          "libro": null,
+          "flujoOrdenes": null,
+          "wallets": null,
+          "actividadAnomala": null,
+          "diosesAFavor": [
+            "Dios de Tendencia",
+            "Dios Smart Money",
+            "Dios Derivados",
+            "Dios Macro (4h)",
+            "Dios Memoria",
+            "Dios VWAP"
+          ],
+          "parecidasAlEntrar": {
+            "cantidad": 32,
+            "winRate": 43.8
+          }
+        },
+        "entry": 0.1515,
+        "stop": 0.144598,
+        "tp1": 0.16226883464943212,
+        "tp2": 0.16502963464943213,
+        "tp3": 0.168755,
+        "units": 62.68548246884969,
+        "originalUnits": 62.68548246884969,
+        "riskPct": 0.012,
+        "confirmedAt": 1797337943378,
+        "partialTaken": false,
+        "originalStop": 0.144598,
+        "originalRisk": 0.0069019999999999915,
+        "entryAt": 1797337943378,
+        "stopHistory": [
+          {
+            "tipo": "ORIGINAL",
+            "precio": 0.144598,
+            "desde": 1797337943378,
+            "hasta": null
+          }
+        ],
+        "tipoSetup": "Bear/Bull Trap",
+        "horaConfirmacion": 12,
+        "committeeSnapshot": [
+          {
+            "name": "📈 Dios de Tendencia",
+            "vote": "LONG"
+          },
+          {
+            "name": "⚡ Dios Momentum",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "🧠 Dios Smart Money",
+            "vote": "LONG"
+          },
+          {
+            "name": "💰 Dios Derivados",
+            "vote": "LONG"
+          },
+          {
+            "name": "🌐 Dios Macro (4h)",
+            "vote": "LONG"
+          },
+          {
+            "name": "💧 Dios Capital Flow",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "⚠️ Dios Gestión de Riesgo",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📡 Dios Radar del Mercado",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "🧠 Dios Memoria",
+            "vote": "LONG"
+          },
+          {
+            "name": "💪 Dios de Fuerza Relativa (vs BTC)",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📊 Dios VWAP",
+            "vote": "LONG"
+          },
+          {
+            "name": "📉 Dios CVD",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📊 Dios Market Context Matrix",
+            "vote": "NEUTRAL"
+          }
+        ],
+        "auditoria": {
+          "minDesdeEntrada": 0.1379,
+          "maxDesdeEntrada": 0.1525,
+          "eventos": [
+            {
+              "ts": 1797339690178,
+              "precio": 0.1516
+            },
+            {
+              "ts": 1797341478079,
+              "precio": 0.1476
+            },
+            {
+              "ts": 1797343291351,
+              "precio": 0.1479
+            }
+          ],
+          "ultimaMedicion": {
+            "ts": 1797343291351,
+            "desde": 1797337943378,
+            "velas": 6,
+            "low": 0.1379,
+            "high": 0.1525,
+            "precio": 0.1479
+          },
+          "slTocadoDesdeEntrada": true,
+          "tp1TocadoDesdeEntrada": false
+        },
+        "priceFailCount": 0,
+        "lastCheckedAt": 1797343291351,
+        "exit": 0.144598,
+        "alcanzoTp1": false,
+        "pnlPctTramoFinal": -4.556,
+        "result": "loss",
+        "pnl": -0.4327,
+        "pnlUsd": -0.4327,
+        "pnlPct": -4.556,
+        "motivoCierre": "stop antes de TP1",
+        "closedAt": 1797343291352
       }
     ],
     "tradesToday": {
@@ -51037,10 +51295,6 @@
           "maxDesdeEntrada": 0.00929,
           "eventos": [
             {
-              "ts": 1797307284347,
-              "precio": 0.00786
-            },
-            {
               "ts": 1797309068970,
               "precio": 0.00785
             },
@@ -51115,21 +51369,25 @@
             {
               "ts": 1797341476257,
               "precio": 0.00791
+            },
+            {
+              "ts": 1797343288142,
+              "precio": 0.00794
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797341476257,
-            "desde": 1797318676257,
+            "ts": 1797343288142,
+            "desde": 1797320488142,
             "velas": 26,
             "low": 0.00768,
             "high": 0.00808,
-            "precio": 0.00791
+            "precio": 0.00794
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797341476257,
+        "lastCheckedAt": 1797343288142,
         "lastNarrationAt": 1797314498392
       },
       {
@@ -51417,10 +51675,6 @@
           "maxDesdeEntrada": 0.02915,
           "eventos": [
             {
-              "ts": 1797307284586,
-              "precio": 0.02831
-            },
-            {
               "ts": 1797309069562,
               "precio": 0.02821
             },
@@ -51495,21 +51749,25 @@
             {
               "ts": 1797341476540,
               "precio": 0.0287
+            },
+            {
+              "ts": 1797343288804,
+              "precio": 0.0288
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797341476540,
-            "desde": 1797318676540,
+            "ts": 1797343288804,
+            "desde": 1797320488804,
             "velas": 26,
             "low": 0.0279,
             "high": 0.02915,
-            "precio": 0.0287
+            "precio": 0.0288
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797341476540
+        "lastCheckedAt": 1797343288804
       },
       {
         "id": "1797249747336_APEX",
@@ -51771,10 +52029,6 @@
           "maxDesdeEntrada": 0.1313,
           "eventos": [
             {
-              "ts": 1797307285112,
-              "precio": 0.1274
-            },
-            {
               "ts": 1797309070383,
               "precio": 0.1262
             },
@@ -51849,21 +52103,25 @@
             {
               "ts": 1797341477281,
               "precio": 0.1286
+            },
+            {
+              "ts": 1797343289627,
+              "precio": 0.129
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797341477281,
-            "desde": 1797318677281,
+            "ts": 1797343289627,
+            "desde": 1797320489627,
             "velas": 25,
-            "low": 0.125,
+            "low": 0.1253,
             "high": 0.1308,
-            "precio": 0.1286
+            "precio": 0.129
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797341477281
+        "lastCheckedAt": 1797343289627
       },
       {
         "id": "1797255183427_KNC",
@@ -52131,10 +52389,6 @@
           "maxDesdeEntrada": 0.0811,
           "eventos": [
             {
-              "ts": 1797307285350,
-              "precio": 0.079
-            },
-            {
               "ts": 1797309070990,
               "precio": 0.0794
             },
@@ -52209,21 +52463,25 @@
             {
               "ts": 1797341477574,
               "precio": 0.0792
+            },
+            {
+              "ts": 1797343290228,
+              "precio": 0.0794
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797341477574,
-            "desde": 1797318677574,
+            "ts": 1797343290228,
+            "desde": 1797320490228,
             "velas": 26,
             "low": 0.0776,
             "high": 0.0799,
-            "precio": 0.0792
+            "precio": 0.0794
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797341477574
+        "lastCheckedAt": 1797343290228
       },
       {
         "id": "1797255210651_METIS",
@@ -52485,10 +52743,6 @@
           "maxDesdeEntrada": 1.66,
           "eventos": [
             {
-              "ts": 1797307285588,
-              "precio": 1.601
-            },
-            {
               "ts": 1797309071578,
               "precio": 1.598
             },
@@ -52563,21 +52817,25 @@
             {
               "ts": 1797341477834,
               "precio": 1.613
+            },
+            {
+              "ts": 1797343290782,
+              "precio": 1.617
             }
           ],
           "ultimaMedicion": {
-            "ts": 1797341477834,
-            "desde": 1797318677834,
+            "ts": 1797343290782,
+            "desde": 1797320490782,
             "velas": 26,
             "low": 1.575,
             "high": 1.638,
-            "precio": 1.613
+            "precio": 1.617
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1797341477834
+        "lastCheckedAt": 1797343290782
       },
       {
         "id": "1797318129571_TIA",
@@ -52644,6 +52902,10 @@
           },
           {
             "ts": 1797341490669,
+            "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
+          },
+          {
+            "ts": 1797343308516,
             "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
@@ -52727,6 +52989,10 @@
           {
             "ts": 1797341492226,
             "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
+          },
+          {
+            "ts": 1797343310649,
+            "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
         "theoEntry": 0.02845,
@@ -52808,6 +53074,10 @@
           },
           {
             "ts": 1797341493732,
+            "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
+          },
+          {
+            "ts": 1797343312993,
             "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
@@ -52891,6 +53161,10 @@
           {
             "ts": 1797341495208,
             "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 82% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797343315731,
+            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 80% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
           }
         ],
         "theoEntry": 0.0002209,
@@ -52973,6 +53247,10 @@
           {
             "ts": 1797341496681,
             "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
+          },
+          {
+            "ts": 1797343318147,
+            "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
         "theoEntry": 0.04974,
@@ -53051,6 +53329,10 @@
           {
             "ts": 1797341498238,
             "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 91% del volumen está ABAJO del precio en una tesis LONG. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797343320575,
+            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 96% del volumen está ABAJO del precio en una tesis LONG. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
           }
         ],
         "theoEntry": 0.1458,
@@ -53125,6 +53407,10 @@
           {
             "ts": 1797341499473,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 17 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797343322914,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 18 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
         "theoEntry": 0.1732,
@@ -53198,6 +53484,10 @@
           },
           {
             "ts": 1797341500947,
+            "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
+          },
+          {
+            "ts": 1797343325542,
             "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
@@ -53273,6 +53563,10 @@
           {
             "ts": 1797341502296,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 14 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797343327896,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 13 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
         "theoEntry": 0.0266,
@@ -53343,6 +53637,10 @@
           {
             "ts": 1797341503727,
             "note": "Todavía esperando confirmación (Posible CPI (ventana aproximada, no fecha exacta) fue hace 0.0hs — se exige BOS claro o un Bear/Bull Trap confirmado hasta que el mercado se asiente)."
+          },
+          {
+            "ts": 1797343330503,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
         "theoEntry": 0.009158,
@@ -53413,6 +53711,10 @@
           {
             "ts": 1797341504943,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 14 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797343332874,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 16 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
         "theoEntry": 0.002922,
@@ -53483,6 +53785,10 @@
           {
             "ts": 1797341506311,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); Estocástico 1D ya en 6 (sin espacio en el marco mayor). Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797343335531,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); Estocástico 1D ya en 7 (sin espacio en el marco mayor). Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
         "theoEntry": 0.005327,
@@ -53553,6 +53859,10 @@
           {
             "ts": 1797341507759,
             "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
+          },
+          {
+            "ts": 1797343338103,
+            "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
         "theoEntry": 0.05088,
@@ -53611,6 +53921,10 @@
           {
             "ts": 1797341509216,
             "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
+          },
+          {
+            "ts": 1797343340513,
+            "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
         "theoEntry": 0.02653,
@@ -53665,6 +53979,10 @@
           {
             "ts": 1797341510540,
             "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 91% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797343342773,
+            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 86% del volumen está ARRIBA del precio en una tesis SHORT. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
           }
         ],
         "theoEntry": 4.346,
@@ -53719,6 +54037,10 @@
           {
             "ts": 1797341511939,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 13 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797343345379,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 13 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
         "theoEntry": 7.382,
@@ -53769,6 +54091,10 @@
           {
             "ts": 1797341513277,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797343348473,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — MACD 4h perdiendo fuerza en las últimas 3 velas (el histograma se viene achicando); ADX 4h débil y bajando (21) — la tendencia se está quedando sin fuerza. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
         "theoEntry": 0.006872,
@@ -53784,242 +54110,6 @@
         "abiertaEnDrawdownAlto": true,
         "drawdownAlDetectar": 63.95,
         "score4h": 8
-      },
-      {
-        "id": "1797332535611_OPG",
-        "symbol": "OPG",
-        "dir": "LONG",
-        "tag": " (cap chico)",
-        "status": "ACTIVE",
-        "conviction": 76,
-        "detectedAt": 1797332535611,
-        "expiresAt": 1797397335611,
-        "breakEvenMoved": false,
-        "journal": [
-          {
-            "ts": 1797332535611,
-            "note": "Tesis detectada en 4h: LONG (score 7.6/10, confianza 52%). A favor: Dios de Tendencia, Dios Momentum, Dios Smart Money, Dios Derivados. Bajando a 15m a buscar confirmación de entrada."
-          },
-          {
-            "ts": 1797334309507,
-            "note": "Confirmación descartada: el TP1 quedaría detrás de una barrera de liquidez ($0.1515, 2 toques) y ajustarlo antes de esa barrera daría un R:R de solo 0.32:1. No vale la pena la operación."
-          },
-          {
-            "ts": 1797336158471,
-            "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 70% del volumen está ABAJO del precio en una tesis LONG. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
-          },
-          {
-            "ts": 1797337943378,
-            "note": "Entrada CONFIRMADA en 15m (Bear Trap barrido y rechazado (liquidez tomada en contra del mercado, a favor de la tesis)). Entrada: $0.1515, Stop: $0.144598, TP1: $0.16226883, TP2: $0.16502963. riesgo reducido a 1.0% (drawdown 64% o 3 pérdidas seguidas) · patrón de alta calidad (BOS/Bear-Trap): tamaño ligeramente mayor."
-          }
-        ],
-        "theoEntry": 0.1492,
-        "theoStop": 0.14024799999999998,
-        "theoTp1": 0.16262800000000002,
-        "timeline": [
-          {
-            "ts": 1797332535611,
-            "etapa": "🔭 Detectada",
-            "detalle": "score 7.6/10 en 4h"
-          },
-          {
-            "ts": 1797337943378,
-            "etapa": "🟢 Confirmada",
-            "detalle": "por Confluencia + Bear/Bull Trap"
-          },
-          {
-            "ts": 1797337943378,
-            "etapa": "🚀 Entrada",
-            "detalle": "$0.1515"
-          }
-        ],
-        "abiertaEnDrawdownAlto": true,
-        "drawdownAlDetectar": 63.95,
-        "score4h": 7.6,
-        "score15m": 7,
-        "score": 7.6,
-        "confianza": 39,
-        "dataQuality": 76,
-        "marketPhase": "EXPANSIÓN ALCISTA",
-        "registro": {
-          "componentes": [
-            {
-              "n": "Macro (4h)",
-              "aporte": 1.1,
-              "senal": 1
-            },
-            {
-              "n": "Tendencia",
-              "aporte": 1.05,
-              "senal": 1
-            },
-            {
-              "n": "Estructura",
-              "aporte": 0.36,
-              "senal": 0.4
-            },
-            {
-              "n": "Momentum",
-              "aporte": 0.23,
-              "senal": 0.29
-            },
-            {
-              "n": "Derivados",
-              "aporte": 0.2,
-              "senal": 0.3
-            },
-            {
-              "n": "Dominancias",
-              "aporte": 0,
-              "senal": 0
-            }
-          ],
-          "ajusteCalidad": -0.98,
-          "estocastico": 87.10647049517475,
-          "rsi": 61.57808540957761,
-          "adx": 29.668785891017457,
-          "divergencia": "alcista",
-          "triangulo": "simétrico",
-          "liquidezAFavor": null,
-          "fuerzaVolumen": 72,
-          "caminos": "Confluencia + Bear/Bull Trap",
-          "horasHastaConfirmar": 1.5,
-          "porValvulaEscape": false,
-          "gestion": {
-            "stopPct": 4.56,
-            "rTp1": 1.56,
-            "rTp2": 1.96,
-            "rTp3": 2.5,
-            "atrPct": 0.92,
-            "stopEstructural": null
-          },
-          "mfe": 0.01,
-          "mae": -0.57,
-          "ifvg": "resistencia",
-          "imbalance": null,
-          "rupturaTriangulo": "simétrico/parejo",
-          "onChain": null,
-          "apalancamiento": null,
-          "libro": null,
-          "flujoOrdenes": null,
-          "wallets": null,
-          "actividadAnomala": null,
-          "diosesAFavor": [
-            "Dios de Tendencia",
-            "Dios Smart Money",
-            "Dios Derivados",
-            "Dios Macro (4h)",
-            "Dios Memoria",
-            "Dios VWAP"
-          ],
-          "parecidasAlEntrar": {
-            "cantidad": 32,
-            "winRate": 43.8
-          }
-        },
-        "entry": 0.1515,
-        "stop": 0.144598,
-        "tp1": 0.16226883464943212,
-        "tp2": 0.16502963464943213,
-        "tp3": 0.168755,
-        "units": 62.68548246884969,
-        "originalUnits": 62.68548246884969,
-        "riskPct": 0.012,
-        "confirmedAt": 1797337943378,
-        "partialTaken": false,
-        "originalStop": 0.144598,
-        "originalRisk": 0.0069019999999999915,
-        "entryAt": 1797337943378,
-        "stopHistory": [
-          {
-            "tipo": "ORIGINAL",
-            "precio": 0.144598,
-            "desde": 1797337943378,
-            "hasta": null
-          }
-        ],
-        "tipoSetup": "Bear/Bull Trap",
-        "horaConfirmacion": 12,
-        "committeeSnapshot": [
-          {
-            "name": "📈 Dios de Tendencia",
-            "vote": "LONG"
-          },
-          {
-            "name": "⚡ Dios Momentum",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "🧠 Dios Smart Money",
-            "vote": "LONG"
-          },
-          {
-            "name": "💰 Dios Derivados",
-            "vote": "LONG"
-          },
-          {
-            "name": "🌐 Dios Macro (4h)",
-            "vote": "LONG"
-          },
-          {
-            "name": "💧 Dios Capital Flow",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "⚠️ Dios Gestión de Riesgo",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "📡 Dios Radar del Mercado",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "🧠 Dios Memoria",
-            "vote": "LONG"
-          },
-          {
-            "name": "💪 Dios de Fuerza Relativa (vs BTC)",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "📊 Dios VWAP",
-            "vote": "LONG"
-          },
-          {
-            "name": "📉 Dios CVD",
-            "vote": "NEUTRAL"
-          },
-          {
-            "name": "📊 Dios Market Context Matrix",
-            "vote": "NEUTRAL"
-          }
-        ],
-        "auditoria": {
-          "minDesdeEntrada": 0.1459,
-          "maxDesdeEntrada": 0.1525,
-          "eventos": [
-            {
-              "ts": 1797339690178,
-              "precio": 0.1516
-            },
-            {
-              "ts": 1797341478079,
-              "precio": 0.1476
-            }
-          ],
-          "ultimaMedicion": {
-            "ts": 1797341478079,
-            "desde": 1797337943378,
-            "velas": 4,
-            "low": 0.1459,
-            "high": 0.1525,
-            "precio": 0.1476
-          },
-          "slTocadoDesdeEntrada": false,
-          "tp1TocadoDesdeEntrada": false
-        },
-        "priceFailCount": 0,
-        "lastCheckedAt": 1797341478079
       },
       {
         "id": "1797337968808_ANKR",
@@ -54043,6 +54133,10 @@
           {
             "ts": 1797341514628,
             "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 18 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
+          },
+          {
+            "ts": 1797343350426,
+            "note": "Todavía esperando confirmación: el marco mayor (4h/1D) no muestra espacio real para que el movimiento continúe — Estocástico 4h en 20 (sobreventa) — abrir un SHORT acá es vender en el piso del movimiento. Puede que el precio no llegue ni a TP1 antes de girar (por ejemplo, si primero va a buscar liquidez cercana)."
           }
         ],
         "theoEntry": 0.002418,
@@ -54077,6 +54171,10 @@
           {
             "ts": 1797341517483,
             "note": "Todavía esperando confirmación: el perfil de volumen contradice la dirección — 74% del volumen está ABAJO del precio en una tesis LONG. El precio tiende a ir hacia donde está la concentración de volumen. Se exige BOS o Bear/Bull Trap para confirmar contra esa lectura."
+          },
+          {
+            "ts": 1797343354625,
+            "note": "Todavía esperando confirmación (Fear&Greed en 5, contexto adverso para LONG — se exige BOS claro o un Bear/Bull Trap confirmado, no alcanza con confluencia sola en este contexto)."
           }
         ],
         "theoEntry": 146.15,
@@ -54091,6 +54189,36 @@
         ],
         "abiertaEnDrawdownAlto": true,
         "drawdownAlDetectar": 63.95,
+        "score4h": 7.9
+      },
+      {
+        "id": "1797343366464_XNY",
+        "symbol": "XNY",
+        "dir": "SHORT",
+        "tag": " (cap chico)",
+        "status": "WATCHING",
+        "conviction": 79,
+        "detectedAt": 1797343366464,
+        "expiresAt": 1797408166464,
+        "breakEvenMoved": false,
+        "journal": [
+          {
+            "ts": 1797343366464,
+            "note": "Tesis detectada en 4h: SHORT (score 7.9/10, confianza 59%). A favor: Dios de Tendencia, Dios Smart Money, Dios Derivados, Dios Macro (4h). Bajando a 15m a buscar confirmación de entrada."
+          }
+        ],
+        "theoEntry": 0.003664,
+        "theoStop": 0.003782313,
+        "theoTp1": 0.00355645830584321,
+        "timeline": [
+          {
+            "ts": 1797343366464,
+            "etapa": "🔭 Detectada",
+            "detalle": "score 7.9/10 en 4h"
+          }
+        ],
+        "abiertaEnDrawdownAlto": true,
+        "drawdownAlDetectar": 64.38,
         "score4h": 7.9
       }
     ],
@@ -500971,24 +501099,24 @@
       "ts": 1797318130289
     },
     "JUP": {
-      "lastRecommendation": "NO OPERAR",
-      "ts": 1797341517877
+      "lastRecommendation": "SHORT",
+      "ts": 1797343355380
     },
     "STRK": {
       "lastRecommendation": "LONG",
-      "ts": 1797341519739
+      "ts": 1797343359638
     },
     "ENA": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797341520257
+      "ts": 1797343360371
     },
     "W": {
       "lastRecommendation": "SHORT",
-      "ts": 1797341520700
+      "ts": 1797343361512
     },
     "TNSR": {
       "lastRecommendation": "SHORT",
-      "ts": 1797341521405
+      "ts": 1797343362238
     },
     "WOLF": {
       "lastRecommendation": "SHORT",
@@ -501287,8 +501415,8 @@
       "ts": 1785398252533
     },
     "AKE": {
-      "lastRecommendation": "NO OPERAR",
-      "ts": 1797327113653
+      "lastRecommendation": "SHORT",
+      "ts": 1797343387636
     },
     "PYBOBO": {
       "lastRecommendation": "NO OPERAR",
@@ -501332,11 +501460,11 @@
     },
     "ORDI": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797341519293
+      "ts": 1797343358509
     },
     "PYTH": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797341518277
+      "ts": 1797343356498
     },
     "BANK": {
       "lastRecommendation": "NO OPERAR",
@@ -501368,7 +501496,7 @@
     },
     "WIF": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797341518736
+      "ts": 1797343357259
     },
     "LUNA": {
       "lastRecommendation": "NO OPERAR",
@@ -501511,16 +501639,16 @@
       "ts": 1797341530235
     },
     "HYPER": {
-      "lastRecommendation": "NO OPERAR",
-      "ts": 1797327114562
+      "lastRecommendation": "SHORT",
+      "ts": 1797343389255
     },
     "CTSI": {
       "lastRecommendation": "SHORT",
       "ts": 1797341534615
     },
     "GMT": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797327103798
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797343364554
     },
     "ONG": {
       "lastRecommendation": "SHORT",
@@ -501540,11 +501668,11 @@
     },
     "NAORIS": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327106762
+      "ts": 1797343371423
     },
     "SLP": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327105424
+      "ts": 1797343368386
     },
     "ARK": {
       "lastRecommendation": "NO OPERAR",
@@ -501556,11 +501684,11 @@
     },
     "CVC": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327113228
+      "ts": 1797343386442
     },
     "LQTY": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327110763
+      "ts": 1797343380230
     },
     "BASED": {
       "lastRecommendation": "NO OPERAR",
@@ -501600,7 +501728,7 @@
     },
     "ONE": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797330763749
+      "ts": 1797343373400
     },
     "BREV": {
       "lastRecommendation": "NO OPERAR",
@@ -501644,7 +501772,7 @@
     },
     "CETUS": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327104991
+      "ts": 1797343367603
     },
     "LUMIA": {
       "lastRecommendation": "SHORT",
@@ -501652,15 +501780,15 @@
     },
     "XNY": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327104602
+      "ts": 1797343366464
     },
     "ARPA": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797327111964
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797343383359
     },
     "CELR": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327108110
+      "ts": 1797343374567
     },
     "CLO": {
       "lastRecommendation": "SHORT",
@@ -501884,7 +502012,7 @@
     },
     "BIGTIME": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327109382
+      "ts": 1797343377367
     },
     "GIGGLE": {
       "lastRecommendation": "SHORT",
@@ -501924,7 +502052,7 @@
     },
     "TRUTH": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327112348
+      "ts": 1797343384506
     },
     "ROBO": {
       "lastRecommendation": "SHORT",
@@ -501984,7 +502112,7 @@
     },
     "ZIL": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327104196
+      "ts": 1797343365306
     },
     "SKR": {
       "lastRecommendation": "SHORT",
@@ -502196,7 +502324,7 @@
     },
     "SQD": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327106348
+      "ts": 1797343370241
     },
     "MASK": {
       "lastRecommendation": "NO OPERAR",
@@ -502220,7 +502348,7 @@
     },
     "AIN": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327108516
+      "ts": 1797343375335
     },
     "BANANA": {
       "lastRecommendation": "LONG",
@@ -502240,7 +502368,7 @@
     },
     "SLX": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327111171
+      "ts": 1797343381377
     },
     "BIRB": {
       "lastRecommendation": "LONG",
@@ -502507,12 +502635,12 @@
       "ts": 1797341532749
     },
     "WCT": {
-      "lastRecommendation": "NO OPERAR",
-      "ts": 1797327108932
+      "lastRecommendation": "SHORT",
+      "ts": 1797343376556
     },
     "DIA": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327107190
+      "ts": 1797343372602
     },
     "SOMI": {
       "lastRecommendation": "LONG",
@@ -502536,7 +502664,7 @@
     },
     "AVA": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327103399
+      "ts": 1797343363368
     },
     "ACE": {
       "lastRecommendation": "SHORT",
@@ -502724,7 +502852,7 @@
     },
     "ANIME": {
       "lastRecommendation": "SHORT",
-      "ts": 1797327114161
+      "ts": 1797343388427
     },
     "MON": {
       "lastRecommendation": "LONG",
@@ -502796,7 +502924,7 @@
     },
     "BTR": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327111576
+      "ts": 1797343382543
     },
     "GENIUS": {
       "lastRecommendation": "NO OPERAR",
@@ -502848,7 +502976,7 @@
     },
     "LA": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1797327112808
+      "ts": 1797343385279
     },
     "AR": {
       "lastRecommendation": "LONG",
@@ -502944,7 +503072,7 @@
     },
     "KERNEL": {
       "lastRecommendation": "LONG",
-      "ts": 1797327110348
+      "ts": 1797343379381
     },
     "NOM": {
       "lastRecommendation": "LONG",
@@ -502960,7 +503088,7 @@
     },
     "JOE": {
       "lastRecommendation": "LONG",
-      "ts": 1797327105834
+      "ts": 1797343369477
     },
     "GRIFFAIN": {
       "lastRecommendation": "NO OPERAR",
@@ -503027,8 +503155,8 @@
       "ts": 1791401436874
     },
     "OGN": {
-      "lastRecommendation": "SHORT",
-      "ts": 1797327109763
+      "lastRecommendation": "NO OPERAR",
+      "ts": 1797343378564
     },
     "KAIA": {
       "lastRecommendation": "NO OPERAR",
@@ -619811,8 +619939,9 @@
       "tp2": 0.0117834,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796648533817,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1797343300384
     },
     {
       "symbol": "DNA",
@@ -619827,8 +619956,9 @@
       "tp2": 0.13119512694833205,
       "marketPhase": "RANGO",
       "detectadaEn": 1796648535443,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría ganado",
+      "evaluadaEn": 1797343301392
     },
     {
       "symbol": "NIL",
@@ -619843,8 +619973,9 @@
       "tp2": 0.024878400000000002,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796648536268,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797343302217
     },
     {
       "symbol": "MOVE",
@@ -619859,8 +619990,9 @@
       "tp2": 0.0026767440984164412,
       "marketPhase": "CAPITULACIÓN",
       "detectadaEn": 1796648537936,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1797343303213
     },
     {
       "symbol": "FRAX",
@@ -619875,8 +620007,9 @@
       "tp2": 0.11557008971966996,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796648538345,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1797343304186
     },
     {
       "symbol": "UMA",
@@ -619891,8 +620024,9 @@
       "tp2": 0.142204,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1796648539201,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1797343304990
     },
     {
       "symbol": "IOTX",
@@ -715109,6 +715243,166 @@
       "detectadaEn": 1797341543314,
       "evaluada": false,
       "resultado": null
+    },
+    {
+      "symbol": "JUP",
+      "tag": " (custom)",
+      "dir": "SHORT",
+      "score": 7,
+      "faltaba": 0.6,
+      "confianza": 40,
+      "precio": 0.1857,
+      "stop": 0.19684200000000002,
+      "tp1": 0.1740658007657382,
+      "tp2": 0.15227399999999996,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1797343355381,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "STRK",
+      "tag": " (custom)",
+      "dir": "LONG",
+      "score": 7.2,
+      "faltaba": 0.4,
+      "confianza": 43,
+      "precio": 0.04375,
+      "stop": 0.041124999999999995,
+      "tp1": 0.0476875,
+      "tp2": 0.051625000000000004,
+      "marketPhase": "EXPANSIÓN ALCISTA",
+      "detectadaEn": 1797343359639,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "W",
+      "tag": " (custom)",
+      "dir": "SHORT",
+      "score": 6.9,
+      "faltaba": 0.7,
+      "confianza": 39,
+      "precio": 0.006558,
+      "stop": 0.00695148,
+      "tp1": 0.005967779999999999,
+      "tp2": 0.005402808278111876,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1797343361513,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "SLP",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 6.8,
+      "faltaba": 0.8,
+      "confianza": 36,
+      "precio": 0.0003379,
+      "stop": 0.000371693,
+      "tp1": 0.00029903804999999997,
+      "tp2": 0.00027134640198769205,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1797343368387,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "JOE",
+      "tag": " (cap chico)",
+      "dir": "LONG",
+      "score": 7.3,
+      "faltaba": 0.3,
+      "confianza": 46,
+      "precio": 0.02287,
+      "stop": 0.019439500000000002,
+      "tp1": 0.026815075,
+      "tp2": 0.029044900000000002,
+      "marketPhase": "EXPANSIÓN ALCISTA",
+      "detectadaEn": 1797343369478,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "NAORIS",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 7.2,
+      "faltaba": 0.4,
+      "confianza": 44,
+      "precio": 0.01917,
+      "stop": 0.0220455,
+      "tp1": 0.015863175,
+      "tp2": 0.013994099999999999,
+      "marketPhase": "CAPITULACIÓN",
+      "detectadaEn": 1797343371423,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "TRUTH",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 7.5,
+      "faltaba": 0.1,
+      "confianza": 51,
+      "precio": 0.006299,
+      "stop": 0.00724385,
+      "tp1": 0.005116,
+      "tp2": 0.004598270000000001,
+      "marketPhase": "CAPITULACIÓN",
+      "detectadaEn": 1797343384507,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "CVC",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 6.8,
+      "faltaba": 0.8,
+      "confianza": 36,
+      "precio": 0.01055,
+      "stop": 0.011504409999999998,
+      "tp1": 0.009211567871112849,
+      "tp2": 0.00882980387111285,
+      "marketPhase": "CAPITULACIÓN",
+      "detectadaEn": 1797343386442,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "AKE",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 7.3,
+      "faltaba": 0.3,
+      "confianza": 45,
+      "precio": 0.0004748,
+      "stop": 0.0005198853129522713,
+      "tp1": 0.000422951890104888,
+      "tp2": 0.00039364643668591165,
+      "marketPhase": "CAPITULACIÓN",
+      "detectadaEn": 1797343387636,
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "HYPER",
+      "tag": " (cap chico)",
+      "dir": "SHORT",
+      "score": 6.8,
+      "faltaba": 0.8,
+      "confianza": 35,
+      "precio": 0.03107,
+      "stop": 0.03322095,
+      "tp1": 0.028596407500000004,
+      "tp2": 0.027198290000000003,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1797343389257,
+      "evaluada": false,
+      "resultado": null
     }
   ],
   "killSwitchNotifiedDate": "2026-12-15",
@@ -728162,6 +728456,24 @@
       "drawdownPct": 63.95,
       "operacionesCerradas": 129,
       "tesisAbiertas": 25
+    },
+    {
+      "ts": 1797343354636,
+      "cuenta": 1,
+      "capital": 35.6219,
+      "pico": 100,
+      "drawdownPct": 64.38,
+      "operacionesCerradas": 130,
+      "tesisAbiertas": 24
+    },
+    {
+      "ts": 1797343362239,
+      "cuenta": 1,
+      "capital": 35.6219,
+      "pico": 100,
+      "drawdownPct": 64.38,
+      "operacionesCerradas": 130,
+      "tesisAbiertas": 24
     }
   ],
   "mesesArchivados": [],
@@ -728169,18 +728481,20 @@
     "242815147": 1797321790324,
     "336329057": 1797332535612,
     "452442949": 1797323548315,
+    "591710388": 1797343291354,
     "635757230": 1797321798554,
     "760849585": 1797321758552,
     "1287700414": 1797337968809,
+    "1329697730": 1797343366465,
     "1540417521": 1797323553718,
     "1741813682": 1797330739966,
     "1775063442": 1797328947670,
-    "-1810856924": 1797319943724,
     "-366736865": 1797323532330,
     "-643926539": 1797323561305,
     "-1397713072": 1797330770466,
     "-234456619": 1797332534167,
-    "-56944500": 1797339783489
+    "-56944500": 1797339783489,
+    "-987757824": 1797343291353
   },
   "ultimoScalpBTC": "2026-12-15",
   "ultimoInformeBTC": "2026-12-13",
