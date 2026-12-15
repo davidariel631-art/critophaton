@@ -700,6 +700,74 @@ async function chainLineFor(dir){
   }catch(e){ return ''; }
 }
 
+// ═══ ESTRATEGIA DE ENTRADA: Power of Three (4H) · Turtle Soup · Envolvente · Teoría de subasta ═══
+// Mismo motor que usa la app (capa "Estrategia"). Solo informa y puntúa calidad: no cambia la decisión del bot.
+
+/* Estrategia de entrada: Power of Three (AMD) · Turtle Soup · Envolvente · Teoría de subasta */
+function krPlay(B,from){
+ var n=B.length; if(n<60) return null; from=Math.max(30,from==null?30:from);
+ var H=function(i){return B[i].high},L=function(i){return B[i].low},C=function(i){return B[i].close},O=function(i){return B[i].open};
+ var tr=[],i,j; for(i=0;i<n;i++) tr.push(i?Math.max(H(i)-L(i),Math.abs(H(i)-C(i-1)),Math.abs(L(i)-C(i-1))):H(i)-L(i));
+ var atr=function(k){ var s=0,c=0; for(var q=Math.max(0,k-13);q<=k;q++){ s+=tr[q]; c++; } return s/c; };
+ var dt=B[n-1].time-B[n-2].time||3600, day=function(t){return Math.floor(t/86400)};
+ var days={}; for(i=0;i<n;i++){ var d=day(B[i].time); if(!days[d]) days[d]={a:i,b:i}; days[d].b=i; }
+ var blocks={}; if(dt<=3600) for(i=0;i<n;i++){ var bk=Math.floor(B[i].time/14400); if(!blocks[bk]) blocks[bk]={a:i,b:i,hi:H(i),lo:L(i)}; var rb=blocks[bk]; rb.b=i; rb.hi=Math.max(rb.hi,H(i)); rb.lo=Math.min(rb.lo,L(i)); }
+ var va={}; Object.keys(days).forEach(function(d){ var r=days[d]; if(r.b-r.a<6) return; var mn=1e18,mx=-1e18,k; for(k=r.a;k<=r.b;k++){ mn=Math.min(mn,L(k)); mx=Math.max(mx,H(k)); } var NB=24,bin=(mx-mn)/NB||1,pv=[]; for(k=0;k<NB;k++) pv.push(0); var tot=0; for(k=r.a;k<=r.b;k++){ var m=Math.min(NB-1,Math.floor(((H(k)+L(k)+C(k))/3-mn)/bin)); pv[m]+=B[k].v; tot+=B[k].v; } var pi=0; for(k=1;k<NB;k++) if(pv[k]>pv[pi]) pi=k; var lo=pi,hi=pi,acc=pv[pi]; while(acc<.7*tot&&(lo>0||hi<NB-1)){ var dn=lo>0?pv[lo-1]:-1,up=hi<NB-1?pv[hi+1]:-1; if(up>=dn){ hi++; acc+=pv[hi]; } else { lo--; acc+=pv[lo]; } } va[d]={val:mn+lo*bin,vah:mn+(hi+1)*bin,poc:mn+(pi+.5)*bin}; });
+ var prevVA=function(k){ var d=day(B[k].time); for(var q=1;q<=4;q++){ if(va[d-q]) return va[d-q]; } return null; };
+ var bpd=86400/dt, q4=Math.round(bpd/4), amdOk=dt<=14400&&bpd>=6;
+ var amdAt=function(k){ if(!amdOk) return null; var r=days[day(B[k].time)]; if(!r||k<r.a+q4) return {ph:'A'}; var hi=-1e18,lo=1e18,m; for(m=r.a;m<r.a+q4;m++){ hi=Math.max(hi,H(m)); lo=Math.min(lo,L(m)); } for(m=r.a+q4;m<=k;m++){ if(H(m)>hi&&C(m)<hi&&C(m)<O(m)) return {ph:k-m<=2?'M':'D',dir:-1,at:m,hi:hi,lo:lo,ext:H(m)}; if(L(m)<lo&&C(m)>lo&&C(m)>O(m)) return {ph:k-m<=2?'M':'D',dir:1,at:m,hi:hi,lo:lo,ext:L(m)}; } return {ph:'R',hi:hi,lo:lo}; };
+ var tags=[]; 
+ for(i=from;i<n;i++){ var s=0,pat=[],st='in',lv=null,A=atr(i),pv2=prevVA(i);
+  if(pv2){ st=C(i)>pv2.vah?'up':C(i)<pv2.val?'dn':'in';
+   if(H(i)>pv2.vah&&C(i)<pv2.vah){ s-=1.5; pat.push('SUB▼'); lv={lvl:pv2.vah,ext:H(i)}; }
+   else if(L(i)<pv2.val&&C(i)>pv2.val){ s+=1.5; pat.push('SUB▲'); lv={lvl:pv2.val,ext:L(i)}; }
+   else if(st==='up'&&C(i-1)>pv2.vah) s+=.5; else if(st==='dn'&&C(i-1)<pv2.val) s-=.5; }
+  var h20=-1e18,l20=1e18; for(j=i-20;j<=i-3;j++){ h20=Math.max(h20,H(j)); l20=Math.min(l20,L(j)); }
+  if(H(i)>h20&&C(i)<h20){ s-=2; pat.push('TS▼'); lv=lv||{lvl:h20,ext:H(i)}; } else if(L(i)<l20&&C(i)>l20){ s+=2; pat.push('TS▲'); lv=lv||{lvl:l20,ext:L(i)}; }
+  var bd=Math.abs(C(i)-O(i)),pb=Math.abs(C(i-1)-O(i-1));
+  if(C(i)>O(i)&&C(i-1)<O(i-1)&&C(i)>=O(i-1)&&O(i)<=C(i-1)&&bd>pb&&bd>=.5*A){ s+=1.5; pat.push('ENV▲'); lv=lv||{lvl:(O(i)+C(i))/2,ext:L(i)}; }
+  else if(C(i)<O(i)&&C(i-1)>O(i-1)&&C(i)<=O(i-1)&&O(i)>=C(i-1)&&bd>pb&&bd>=.5*A){ s-=1.5; pat.push('ENV▼'); lv=lv||{lvl:(O(i)+C(i))/2,ext:H(i)}; }
+  if(dt<=3600){ var bk2=Math.floor(B[i].time/14400), pbk=blocks[bk2-1]; if(pbk){ var sU=0,sD=0,mxH=-1e18,mnL=1e18,swL=1e18,swH=-1e18,swLi=-1,swHi=-1,j2; for(j2=i-8;j2<=i;j2++){ if(L(j2)<pbk.lo&&L(j2)<swL){ swL=L(j2); swLi=j2; } if(H(j2)>pbk.hi&&H(j2)>swH){ swH=H(j2); swHi=j2; } }
+    var pH=-1e18,pL=1e18; for(j2=i-3;j2<i;j2++){ pH=Math.max(pH,H(j2)); pL=Math.min(pL,L(j2)); }
+    var sw30H=-1e18,sw30L=1e18; for(j2=i-30;j2<=i;j2++){ sw30H=Math.max(sw30H,H(j2)); sw30L=Math.min(sw30L,L(j2)); }
+    if(swL<1e17&&C(i)>O(i)&&C(i)>pH&&bd>=.4*A){ s+=2.5; pat.push('P3▲'); lv={lvl:(O(i)+C(i))/2,ext:swL,tp:Math.max(pbk.hi,sw30H),p3:1,swI:swLi,engI:i,blk:pbk.lo}; }
+    else if(swH>-1e17&&C(i)<O(i)&&C(i)<pL&&bd>=.4*A){ s-=2.5; pat.push('P3▼'); lv={lvl:(O(i)+C(i))/2,ext:swH,tp:Math.min(pbk.lo,sw30L),p3:1,swI:swHi,engI:i,blk:pbk.hi}; } } }
+  var am=amdAt(i); if(am&&am.dir){ if(am.ph==='M'){ s+=1.5*am.dir; pat.push('AMD'+(am.dir>0?'▲':'▼')); lv=lv||{lvl:am.dir>0?am.lo:am.hi,ext:am.ext}; } else s+=.5*am.dir; }
+  var dl=2*B[i].tb-B[i].q; if(B[i].q>0&&Math.abs(dl)>.15*B[i].q) s+=dl>0?.5:-.5;
+  tags.push({i:i,s:s,st:st,pat:pat,lv:lv,amd:am&&am.ph}); }
+ var rec=tags.slice(-6), up=0,dn=0,rU=[],rD=[],lvU=null,lvD=null; rec.forEach(function(t){ t.pat.forEach(function(p){ var nm=p.replace(/[▲▼]/g,''), long=p.indexOf('▲')>-1; if(long){ up+=1; if(rU.indexOf(nm)<0) rU.push(nm); lvU=t.lv||lvU; } else if(p.indexOf('▼')>-1){ dn+=1; if(rD.indexOf(nm)<0) rD.push(nm); lvD=t.lv||lvD; } }); });
+ var now=null,pa=prevVA(n-1),a=atr(n-1),px=C(n-1);
+ if(up>0&&up>dn){ var z=lvU?lvU.lvl:px, sl=(lvU?lvU.ext:L(n-1))-.15*a; var p3=lvU&&lvU.p3; now={dir:'LONG',reasons:rU,e:p3?px:Math.min(px,z),sl:sl,tp:(lvU&&lvU.tp>px)?lvU.tp:(pa?(pa.poc>px?pa.poc:pa.vah):null)}; if(now.tp&&now.e>now.sl) now.rr=(now.tp-now.e)/(now.e-now.sl); if(p3){ now.p3={swI:lvU.swI,engI:lvU.engI,mid:lvU.lvl,blk:lvU.blk}; } }
+ else if(dn>0&&dn>up){ var z2=lvD?lvD.lvl:px, sl2=(lvD?lvD.ext:H(n-1))+.15*a; var p32=lvD&&lvD.p3; now={dir:'SHORT',reasons:rD,e:p32?px:Math.max(px,z2),sl:sl2,tp:(lvD&&lvD.tp<px)?lvD.tp:(pa?(pa.poc<px?pa.poc:pa.val):null)}; if(now.tp&&now.sl>now.e) now.rr=(now.e-now.tp)/(now.sl-now.e); if(p32){ now.p3={swI:lvD.swI,engI:lvD.engI,mid:lvD.lvl,blk:lvD.blk}; } }
+ return {tags:tags,now:now,va:pa,amd:amdAt(n-1)};
+}
+
+function estrategiaBloque(candles, dir){
+  try{
+    if(!candles || candles.length<120) return { text:'', corto:'', plan:null, n:0, rr:null };
+    const B = candles.map(c=>({ time:c.t/1000, open:c.o, high:c.h, low:c.l, close:c.c, v:c.v, q:c.v*c.c, tb:(c.vc||0)*c.c }));
+    const P = krPlay(B, B.length-8); if(!P) return { text:'', corto:'', plan:null, n:0, rr:null };
+    const mark = dir==='LONG' ? '▲' : '▼', opp = dir==='LONG' ? '▼' : '▲';
+    const NOM = { P3:'Power of Three (barrido de la vela 4H + envolvente)', TS:'Turtle Soup (falsa ruptura del rango)', ENV:'Vela envolvente', SUB:'Subasta fallida (área de valor de ayer)', AMD:'Power of Three del día' };
+    const mine = new Set(), against = new Set();
+    P.tags.slice(-6).forEach(t=>t.pat.forEach(p=>{ const k = p.replace(/[▲▼]/g,''); if(p.includes(mark)) mine.add(k); else if(p.includes(opp)) against.add(k); }));
+    const lines = [...mine].map(k=>`✅ ${NOM[k]||k}`);
+    [...against].forEach(k=>lines.push(`⚠️ ${NOM[k]||k} en CONTRA`));
+    if(!lines.length) lines.push('⚪ Sin patrón de la estrategia en las últimas 6 velas');
+    const nw = P.now && P.now.dir===dir ? P.now : null;
+    let plan = '';
+    if(nw && nw.rr){ const f = v=>fmtPrecio(v); plan = `\nPlan de la estrategia: entrada <code>$${f(nw.e)}</code> · stop <code>$${f(nw.sl)}</code> · TP <code>$${f(nw.tp)}</code> · R:R 1:${nw.rr.toFixed(1)}${nw.rr<2?' ⚠️ bajo':''}`; }
+    const corto = [...[...mine].map(k=>`✅ ${k}`), ...[...against].map(k=>`⚠️ ${k}`)].join(' · ') || '⚪ sin patrón';
+    return { corto, plan: nw&&nw.rr ? { e:nw.e, sl:nw.sl, tp:nw.tp, rr:nw.rr } : null, text:`🎯 <b>ESTRATEGIA</b> <i>(P3 · Turtle Soup · Envolvente · Subasta)</i>\n${lines.join('\n')}${plan}\n\n`, n:mine.size, contra:against.size, rr:nw?nw.rr:null };
+  }catch(e){ return { text:'', corto:'', plan:null, n:0, rr:null }; }
+}
+function calidadSenal(score, estr, chainTxt){
+  let p = 0; p += score>=8.5 ? 2 : score>=7.6 ? 1 : 0; p += Math.min(2, estr.n||0); p -= Math.min(2, estr.contra||0);
+  p += (estr.rr && estr.rr>=2) ? 1 : 0; p += /✅ a favor/.test(chainTxt||'') ? 1 : /en contra/.test(chainTxt||'') ? -1 : 0;
+  const g = p>=5 ? 'A' : p>=3 ? 'B' : 'C';
+  return { g, p, txt: g==='A' ? '🟢 A · confluencia fuerte' : g==='B' ? '🟡 B · aceptable' : '🔴 C · cuidado: poca confluencia' };
+}
+
 async function sendTelegram(text, opciones = {}){
   // Los mensajes importantes (señales, cierres) nunca se filtran: si se repiten, es porque
   // pasó algo de verdad dos veces.
@@ -2604,7 +2672,9 @@ async function confirmTheses(state, capitalFlow){
           .map(g=>`✅ ${g.name.replace(/^[^\s]+\s/,'')}`).join('\n');
 
         const chainLine = await chainLineFor(thesis.dir);
-        sendPromises.push(sendTelegram(
+        const estr = estrategiaBloque(data15.candles, thesis.dir);
+        const calidad = calidadSenal(Math.max(result15.longScore,result15.shortScore), estr, chainLine);
+        const _largo = (
           // ═══ ENCABEZADO: LO QUE HAY QUE SABER DE UN VISTAZO ═══
           // Antes eran 5 líneas sueltas (score, confianza, setup, dirección, timeframe) que
           // había que leer una por una. Ahora la primera línea dice qué operación es y qué tan
@@ -2613,7 +2683,8 @@ async function confirmTheses(state, capitalFlow){
           `<b>${Math.max(result15.longScore,result15.shortScore).toFixed(1)}</b>/10\n` +
           `<i>Confianza ${result15.confidence}%` +
           (thesis.score4h ? ` · la tesis nació en 4h con ${thesis.score4h}/10` : '') +
-          ` · ${setupsActivos}</i>\n\n` +
+          ` · ${setupsActivos}</i>\n` +
+          `<b>Calidad de la señal: ${calidad.txt}</b>\n\n` +
 
           `${DIV}\n📌 <b>OPERACIÓN</b>\n` +
           `Entrada: <code>$${fmtPrecio(entryPrice)}</code>\n` +
@@ -2624,6 +2695,7 @@ async function confirmTheses(state, capitalFlow){
           `Riesgo: ${(riskPct*100).toFixed(1)}% del capital · Apalancamiento ${setup.leverage}\n` +
           `Gestión: se cierra el 100% en TP1\n` +
           chainLine + `\n` +
+          estr.text + '\u0001' +
 
           // Todo el contexto de mercado en una sola sección, ya calculado arriba
           // ═══ ESTADO DE LA CINTA ═══
@@ -2825,7 +2897,37 @@ async function confirmTheses(state, capitalFlow){
           `${DIV}\n❌ Invalidación: ${invalidacion}\n` +
           `💰 Capital: ${acc.capital.toFixed(2)} USDT (cuenta #${acc.id})\n\n` +
           `⚠️ Solo educativo. DYOR y gestioná tu riesgo. 🛡️`
-        ), { permitirRepetido: true });
+        );
+        // ═══ MENSAJE CORTO + DETALLE PLEGABLE ═══
+        // Primero llega una tarjeta que se lee en 5 segundos: qué operación es, qué tan buena es,
+        // niveles y por qué. Todo lo demás (cinta, liquidez, fase, memoria, analista…) va en un
+        // segundo mensaje plegado: se toca solo si se quiere profundizar.
+        const _sc = Math.max(result15.longScore,result15.shortScore);
+        const _det = (_largo.split('\u0001')[1] || '').trim();
+        const _lado = thesis.dir==='LONG';
+        const _cadena = (chainLine||'').replace(/^⛓ On-chain BTC \(ayer\): /,'').trim();
+        const _card =
+          `${_lado?'🟢':'🔴'} <b>${thesis.dir} · $${thesis.symbol}${thesis.tag||''}</b>  <b>${_sc.toFixed(1)}</b>/10\n` +
+          `<b>${calidad.txt}</b>\n\n` +
+          `📌 Entrada <code>$${fmtPrecio(entryPrice)}</code>\n` +
+          `🛑 Stop <code>$${fmtPrecio(setup.stop)}</code> (${pct(setup.stop).toFixed(2)}%)\n` +
+          `🎯 TP1 <code>$${fmtPrecio(setup.t1)}</code> (${pct(setup.t1)>=0?'+':''}${pct(setup.t1).toFixed(2)}%) · R:R ${rrTp1}\n` +
+          `🎯 TP2 <code>$${fmtPrecio(setup.t2)}</code> (${pct(setup.t2)>=0?'+':''}${pct(setup.t2).toFixed(2)}%) · R:R ${rrTp2}\n` +
+          `Riesgo ${(riskPct*100).toFixed(1)}% · ${setup.leverage}\n\n` +
+          `<b>Por qué:</b> ${estr.corto || '⚪ sin patrón'}\n` +
+          (confluenciaLineas ? confluenciaLineas.split('\n').slice(0,3).join(' · ') + '\n' : '') +
+          (_cadena ? `⛓ ${_cadena.replace(/\n/g,' ')}\n` : '') +
+          (estr.plan ? `🧭 Plan estrategia: $${fmtPrecio(estr.plan.e)} → $${fmtPrecio(estr.plan.tp)} · stop $${fmtPrecio(estr.plan.sl)} · R:R 1:${estr.plan.rr.toFixed(1)}${estr.plan.rr<2?' ⚠️':''}\n` : '') +
+          `\n❌ Invalida: ${invalidacion}\n` +
+          `💰 ${acc.capital.toFixed(2)} USDT · cuenta #${acc.id}\n` +
+          `<i>Solo educativo. DYOR.</i>`;
+        sendPromises.push(sendTelegram(_card, { permitirRepetido: true }));
+        if(_det){
+          // el detalle va plegado; se corta en límite de sección para no dejar etiquetas HTML abiertas
+          let _d = _det; const LIM = 3600;
+          if(_d.length > LIM){ const cut = _d.lastIndexOf('\n\n', LIM); _d = _d.slice(0, cut>500?cut:LIM) + '\n\n<i>… (detalle recortado)</i>'; }
+          sendPromises.push(sendTelegram(`📎 <b>Detalle · ${thesis.symbol}${thesis.tag||''}</b>\n<blockquote expandable>${_d}</blockquote>`, { permitirRepetido: true }));
+        }
         sendPromises.push(sendPushToAll(
           `${thesis.dir==='LONG'?'🟢':'🔴'} Señal: ${thesis.symbol} ${thesis.dir}`,
           `Entrada $${fmtPrecio(entryPrice)} · Score ${Math.max(result15.longScore,result15.shortScore).toFixed(1)}/10`, null, 'senal', thesis.symbol));
