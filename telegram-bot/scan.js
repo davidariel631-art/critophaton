@@ -737,8 +737,13 @@ function krPlay(B,from){
   tags.push({i:i,s:s,st:st,pat:pat,lv:lv,amd:am&&am.ph}); }
  var rec=tags.slice(-6), up=0,dn=0,rU=[],rD=[],lvU=null,lvD=null; rec.forEach(function(t){ t.pat.forEach(function(p){ var nm=p.replace(/[▲▼]/g,''), long=p.indexOf('▲')>-1; if(long){ up+=1; if(rU.indexOf(nm)<0) rU.push(nm); lvU=t.lv||lvU; } else if(p.indexOf('▼')>-1){ dn+=1; if(rD.indexOf(nm)<0) rD.push(nm); lvD=t.lv||lvD; } }); });
  var now=null,pa=prevVA(n-1),a=atr(n-1),px=C(n-1);
- if(up>0&&up>dn){ var z=lvU?lvU.lvl:px, sl=(lvU?lvU.ext:L(n-1))-.15*a; var p3=lvU&&lvU.p3; now={dir:'LONG',reasons:rU,e:p3?px:Math.min(px,z),sl:sl,tp:(lvU&&lvU.tp>px)?lvU.tp:(pa?(pa.poc>px?pa.poc:pa.vah):null)}; if(now.tp&&now.e>now.sl) now.rr=(now.tp-now.e)/(now.e-now.sl); if(p3){ now.p3={swI:lvU.swI,engI:lvU.engI,mid:lvU.lvl,blk:lvU.blk}; } }
- else if(dn>0&&dn>up){ var z2=lvD?lvD.lvl:px, sl2=(lvD?lvD.ext:H(n-1))+.15*a; var p32=lvD&&lvD.p3; now={dir:'SHORT',reasons:rD,e:p32?px:Math.max(px,z2),sl:sl2,tp:(lvD&&lvD.tp<px)?lvD.tp:(pa?(pa.poc<px?pa.poc:pa.val):null)}; if(now.tp&&now.sl>now.e) now.rr=(now.e-now.tp)/(now.sl-now.e); if(p32){ now.p3={swI:lvD.swI,engI:lvD.engI,mid:lvD.lvl,blk:lvD.blk}; } }
+ function fix(now,lg,lv,a,px){ var risk, cand=[]; now.e=px; var ext=lv?lv.ext:(lg?L(n-1):H(n-1)); var sl=lg?Math.min(ext-.15*a,px-.7*a):Math.max(ext+.15*a,px+.7*a); risk=Math.abs(px-sl); if(risk>3*a){ risk=3*a; sl=lg?px-risk:px+risk; } now.sl=sl;
+  if(lv&&lv.tp) cand.push(lv.tp); if(pa){ cand.push(pa.poc,pa.vah,pa.val); } var k,hh=-1e18,ll=1e18; for(k=Math.max(0,n-60);k<n;k++){ hh=Math.max(hh,H(k)); ll=Math.min(ll,L(k)); } cand.push(lg?hh:ll);
+  var ok=cand.filter(function(t){ return t!=null&&isFinite(t)&&(lg?t>px:t<px)&&Math.abs(t-px)>=1.5*risk; }).sort(function(x,y){ return Math.abs(x-px)-Math.abs(y-px); });
+  if(ok.length){ now.tp=ok[0]; now.proj=false; } else { now.tp=lg?px+2*risk:px-2*risk; now.proj=true; }
+  now.rr=Math.abs(now.tp-px)/risk; return now; }
+ if(up>0&&up>dn){ var p3=lvU&&lvU.p3; now={dir:'LONG',reasons:rU}; fix(now,true,lvU,a,px); if(p3){ now.p3={swI:lvU.swI,engI:lvU.engI,mid:lvU.lvl,blk:lvU.blk}; } }
+ else if(dn>0&&dn>up){ var p32=lvD&&lvD.p3; now={dir:'SHORT',reasons:rD}; fix(now,false,lvD,a,px); if(p32){ now.p3={swI:lvD.swI,engI:lvD.engI,mid:lvD.lvl,blk:lvD.blk}; } }
  return {tags:tags,now:now,va:pa,amd:amdAt(n-1)};
 }
 
