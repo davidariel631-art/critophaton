@@ -40,6 +40,8 @@ const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const THRESHOLD = 7.6;
 const TOP_N_BINANCE = 60;
+// Universo operable: solo oro (PAXG), BTC, ETH y monedas grandes. Se puede cambiar con la variable ALLOWED_COINS (separadas por coma).
+const ALLOWED_COINS = (process.env.ALLOWED_COINS || 'BTC,ETH,PAXG,BNB,SOL,XRP,ADA,DOGE,LINK,AVAX,LTC,TRX').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
 const DEX_NETWORKS = ['solana','base','eth'];
 const STATE_FILE = 'telegram-bot/state.json';
 const MAX_TRADES_PER_DAY = 4;
@@ -164,13 +166,12 @@ async function runMarketPulse(state, capitalFlow){
 
     const lecturaLiqWS = lecturaDeLiquidez(results['4h'].rawData?.candles || [], results['4h'].structure, results['4h'].recommendation);
     const DIVW = '━━━━━━━━━━━━━━━━━━━━';
-    sendPromises.push(sendTelegram(
-      `${label} — <b>BTC/USDT</b>\n` +
-      `${DIVW}\n` +
-      `💰 Precio: <code>$${price.toFixed(0)}</code>\n` +
-      `📊 Sesgo: <b>${lean}</b>\n` +
-      `<i>${contexto}</i>\n\n` +
-
+    const _wsCard = `${label} — <b>BTC/USDT</b>\n` +
+      `💰 <code>$${price.toFixed(0)}</code> · Sesgo <b>${lean}</b>\n` +
+      `📊 1h ${results['1h'].recommendation} · 4h ${results['4h'].recommendation} · 1D ${results['1d'].recommendation}\n` +
+      `📍 Soporte <code>$${(m4h.support||0).toFixed(0)}</code> · Resistencia <code>$${(m4h.resistance||0).toFixed(0)}</code>\n` +
+      `<i>${contexto}</i> · pulso informativo, no es señal de entrada.`;
+    const _wsDet = (
       `${DIVW}\n📊 <b>MULTI-TIMEFRAME</b>\n` +
       `1h → ${results['1h'].recommendation}\n` +
       `4h → ${results['4h'].recommendation}\n` +
@@ -241,7 +242,9 @@ async function runMarketPulse(state, capitalFlow){
       `${DIVW}\n📌 <b>TESIS</b>\n${tesis}\n\n` +
       `${parrafo}\n\n` +
       `⚠️ Pulso informativo del mercado, no es una señal de entrada.`
-    ));
+    );
+    sendPromises.push(sendTelegram(_wsCard));
+    { let _d=String(_wsDet); if(_d.length>3600){ const cut=_d.lastIndexOf('\n\n',3600); _d=_d.slice(0,cut>500?cut:3600)+'\n…'; } sendPromises.push(sendTelegram(`📎 <b>Detalle · Wall Street</b>\n<blockquote expandable>${_d}</blockquote>`, { permitirRepetido: true })); }
     state.lastMarketPulse = { date: todayKey2, type };
   }catch(e){ console.error('Error en el análisis de Wall Street:', e.message); }
 }
@@ -3223,11 +3226,9 @@ async function manageActiveTheses(state){
         hito(thesis, '🎯 TP1 alcanzado', `cerrada completa +${pnl.toFixed(2)} USDT`);
         cerrarOperacion(acc, thesis, thesis.tp1, pnl, 'TP1', sendPromises);
         sendPromises.push(sendTelegram(
-          (isReconciliation ? `🔎 <b>Auditoría/conciliación:</b> se detectó que esto ya había pasado y no estaba reflejado. Corrigiendo:\n\n` : '') +
-          `✅ <b>TheHaton cerró ${thesis.symbol}${thesis.tag||''} ${thesis.dir}</b>\n` +
-          `GANÓ en TP1: $${fmtPrecio(thesis.tp1)} (+${pnl.toFixed(2)} USDT)\n` +
-          `Capital actual: ${acc.capital.toFixed(2)} USDT`
-        ), { permitirRepetido: true });
+          (isReconciliation ? `🔎 ` : '') +
+          `✅ <b>${thesis.symbol}${thesis.tag||''} ${thesis.dir}</b> · TP1 $${fmtPrecio(thesis.tp1)} · <b>+${pnl.toFixed(2)} USDT</b> · capital ${acc.capital.toFixed(2)}`
+        , { permitirRepetido: true }));
         sendPromises.push(sendPushToAll(`✅ TP1: ${thesis.symbol}`, `+${pnl.toFixed(2)} USDT · cerrada completa`, null, 'cierre', thesis.symbol));
       } else if(hitSL){
         const pnl = thesis.units * (thesis.stop-thesis.entry) * (thesis.dir==='LONG'?1:-1);
@@ -3236,10 +3237,9 @@ async function manageActiveTheses(state){
         hito(thesis, '🛑 Cerrada por stop', `${pnl>=0?'+':''}${pnl.toFixed(2)} USDT`);
         cerrarOperacion(acc, thesis, thesis.stop, pnl, 'stop antes de TP1', sendPromises);
         sendPromises.push(sendTelegram(
-          (isReconciliation ? `🔎 <b>Auditoría/conciliación:</b> se detectó que esto ya había pasado y no estaba reflejado. Corrigiendo:\n\n` : '') +
-          `🛑 <b>TheHaton cerró ${thesis.symbol}${thesis.tag||''} ${thesis.dir}</b>\n` +
-          `PERDIÓ (${pnl.toFixed(2)} USDT)\nCapital actual: ${acc.capital.toFixed(2)} USDT`
-        ), { permitirRepetido: true });
+          (isReconciliation ? `🔎 ` : '') +
+          `🛑 <b>${thesis.symbol}${thesis.tag||''} ${thesis.dir}</b> · stop · <b>${pnl.toFixed(2)} USDT</b> · capital ${acc.capital.toFixed(2)}`
+        , { permitirRepetido: true }));
         sendPromises.push(sendPushToAll(`🛑 Stop tocado: ${thesis.symbol}`, `${pnl.toFixed(2)} USDT`, null, 'cierre', thesis.symbol));
       } else {
         stillOpen.push(thesis);
@@ -3300,11 +3300,9 @@ async function manageActiveTheses(state){
       hito(thesis, '🎯 TP2 alcanzado', `cierre completo · ${totalPnl>=0?'+':''}${totalPnl.toFixed(2)} USDT`);
       cerrarOperacion(acc, thesis, thesis.tp2, totalPnl, 'TP2', sendPromises);
       sendPromises.push(sendTelegram(
-        (isReconciliation ? `🔎 <b>Auditoría/conciliación:</b> se detectó que esto ya había pasado y no estaba reflejado. Corrigiendo:\n\n` : '') +
-        `🎯 <b>TheHaton cerró ${thesis.symbol}${thesis.tag||''} ${thesis.dir} en TP2</b>\n` +
-        `TP2 alcanzado: $${fmtPrecio(thesis.tp2)} ✅\n` +
-        `Resultado total de la operación: ${totalPnl>=0?'+':''}${totalPnl.toFixed(2)} USDT\nCapital actual: ${acc.capital.toFixed(2)} USDT`
-      ), { permitirRepetido: true });
+        (isReconciliation ? `🔎 ` : '') +
+        `🎯 <b>${thesis.symbol}${thesis.tag||''} ${thesis.dir}</b> · TP2 $${fmtPrecio(thesis.tp2)} · total <b>${totalPnl>=0?'+':''}${totalPnl.toFixed(2)} USDT</b> · capital ${acc.capital.toFixed(2)}`
+      , { permitirRepetido: true }));
       sendPromises.push(sendPushToAll(`🎯 TP2 alcanzado: ${thesis.symbol}`, `Total: ${totalPnl>=0?'+':''}${totalPnl.toFixed(2)} USDT`, null, 'cierre', thesis.symbol));
       continue;
     }
@@ -3317,11 +3315,9 @@ async function manageActiveTheses(state){
       hito(thesis, '⚖️ Cerrada en breakeven', `${totalPnl>=0?'+':''}${totalPnl.toFixed(2)} USDT`);
       cerrarOperacion(acc, thesis, thesis.stop, totalPnl, 'breakeven tras TP1', sendPromises);
       sendPromises.push(sendTelegram(
-        (isReconciliation ? `🔎 <b>Auditoría/conciliación:</b> se detectó que esto ya había pasado y no estaba reflejado. Corrigiendo:\n\n` : '') +
-        `⚖️ <b>TheHaton cerró el resto de ${thesis.symbol}${thesis.tag||''} ${thesis.dir}</b>\n` +
-        `El precio volvió al punto de entrada después de haber tomado ganancia en TP1.\n` +
-        `Resultado total de la operación: ${totalPnl>=0?'+':''}${totalPnl.toFixed(2)} USDT\nCapital actual: ${acc.capital.toFixed(2)} USDT`
-      ), { permitirRepetido: true });
+        (isReconciliation ? `🔎 ` : '') +
+        `⚖️ <b>${thesis.symbol}${thesis.tag||''} ${thesis.dir}</b> · breakeven tras TP1 · total <b>${totalPnl>=0?'+':''}${totalPnl.toFixed(2)} USDT</b> · capital ${acc.capital.toFixed(2)}`
+      , { permitirRepetido: true }));
       sendPromises.push(sendPushToAll(`⚖️ Breakeven: ${thesis.symbol}`, `Total: ${totalPnl>=0?'+':''}${totalPnl.toFixed(2)} USDT`, null, 'cierre', thesis.symbol));
       continue;
     }
@@ -3456,11 +3452,9 @@ async function main(){
   await confirmTheses(state, capitalFlow);
 
   console.log('--- Fase 3: escaneando Binance top', TOP_N_BINANCE, 'en busca de nuevas tesis ---');
-  const pairs = await getTopBinancePairs(TOP_N_BINANCE);
+  const pairs = ALLOWED_COINS.slice();
   const candidates = pairs.map(symbol=>({symbol, tag:''}));
-  for(const symbol of CUSTOM_COINS){
-    if(!pairs.includes(symbol)) candidates.push({symbol, tag:' (custom)'});
-  }
+  console.log('Universo operable:', pairs.join(', '));
   // ═══ PROTECCIÓN DEL GUARDADO ═══
   // Si la búsqueda de tesis falla, el proceso moría ANTES de saveState. Eso hacía que todo lo
   // hecho en esta corrida —cierres, TP1, breakeven— se perdiera, y en la próxima se volviera a
@@ -3477,6 +3471,7 @@ async function main(){
     ));
   }
 
+  if(process.env.ALLOW_MIDCAPS==='1'){
   console.log('--- Fase 4: monedas de cap chico ($1M-$100M) para la Market Context Matrix ---');
   const midCaps = await getMidCapCandidates(state);
   console.log(midCaps.length, 'monedas de cap chico encontradas.');
@@ -3492,6 +3487,7 @@ async function main(){
     .slice(offset, offset+BATCH_SIZE)
     .map(symbol=>({symbol, tag:' (cap chico)'}));
   await scanForTheses(state, midCapCandidates, capitalFlow, btcReference4h);
+  } else console.log('--- Fase 4 omitida: el bot opera solo el universo grande (ALLOWED_COINS) ---');
 
   // allSettled, no all: con Promise.all, si UNA promesa se rechazaba se cancelaban todas las
   // demás y se perdían los mensajes de esa corrida entera.
