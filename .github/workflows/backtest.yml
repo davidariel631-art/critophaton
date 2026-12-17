@@ -1,0 +1,31 @@
+name: Backtest estrategia y Eliot
+on:
+  workflow_dispatch:
+    inputs:
+      simbolos:
+        description: 'Símbolos (sin USDT, separados por coma)'
+        default: 'BTC,ETH,PAXG'
+      temporalidades:
+        description: 'Temporalidades'
+        default: '15m,1h,4h'
+      velas:
+        description: 'Velas por símbolo/temporalidad'
+        default: '6000'
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Correr el backtest
+        run: node telegram-bot/backtest.js SIMBOLOS="${{ github.event.inputs.simbolos }}" TFS="${{ github.event.inputs.temporalidades }}" BARS="${{ github.event.inputs.velas }}"
+      - name: Guardar el informe
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-report
+          path: backtest-report.md
