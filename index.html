@@ -1620,7 +1620,8 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   const fm = v => { const a=Math.abs(v); return (v<0?'-':'')+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':a.toFixed(0)); };
   /* Fuentes: registra cada pedido por servidor para saber qué tan fresco es el dato y si algún servidor falla */
   window._gfSrc={}; (function(){ const F=window.fetch; if(F._gf) return; const NM={'fapi.binance.com':'Binance futuros','api.binance.com':'Binance spot','dapi.binance.com':'Binance coin-M','api.bybit.com':'Bybit','www.okx.com':'OKX','www.deribit.com':'Deribit','api.exchange.coinbase.com':'Coinbase','api.coinbase.com':'Coinbase','api.hyperliquid.xyz':'Hyperliquid','api.coingecko.com':'CoinGecko','api.llama.fi':'DefiLlama','coins.llama.fi':'DefiLlama','mempool.space':'mempool.space','raw.githubusercontent.com':'Bot (GitHub)'}; const w=function(u,o){ let h=''; try{ h=new URL(typeof u==='string'?u:u.url,location.href).hostname; }catch(e){} const nm=NM[h]; const pr=F.apply(this,arguments); if(!nm) return pr; const r=window._gfSrc[nm]||(window._gfSrc[nm]={ok:0,fail:0,nf:0,last:0}); pr.then(x=>{ r.last=Date.now(); if(x.ok){ r.ok=Date.now(); r.nf=0; } else { r.fail=Date.now(); r.nf++; r.code=x.status; } },()=>{ r.last=Date.now(); r.fail=Date.now(); r.nf++; r.code='red'; }); return pr; }; w._gf=1; window.fetch=w; })();
-  const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+  const xk=k=>(k==='gf_ind'&&window._gfEstado&&window._gfEstado.ex==='bitunix')?'gf_ind_bx':k;
+  const store = { get(k){ try{ return JSON.parse(localStorage.getItem(xk(k))||'null'); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(xk(k),JSON.stringify(v)); }catch(e){} } };
   const FUT='https://fapi.binance.com', SPOT='https://api.binance.com';
   const base = ()=> S.fut?FUT+'/fapi/v1':SPOT+'/api/v3';
 
@@ -2624,7 +2625,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     live('load'); S.fut=true; const _sy=S.sym,_tf=S.tf; const oiP=loadOI();
     try{ const m=KM.get((S.ex?'bx_':'')+_sy+'_'+_tf); if(m&&m.c.length>50&&!S.candles.length&&fresh(m.c[m.c.length-1].time)){ S.candles=m.c.slice(); S.fut=m.fut!==false; setAll(); chart.timeScale().scrollToPosition(6,false); S._fromMem=1; } }catch(e){}
     if(!S.candles.length) try{ const kc=JSON.parse(localStorage.getItem('gf_kc_'+(S.ex?'bx_':'')+S.sym+'_'+S.tf)||'null'); if(kc&&kc.length>50&&!S.candles.length&&fresh(kc[kc.length-1][0])){ S.candles=kc.map(k=>({time:k[0],open:k[1],high:k[2],low:k[3],close:k[4],vol:k[5],vc:k[6]})); setAll(); chart.timeScale().scrollToPosition(6,false); } }catch(e){}
-    let _kl; if(S.ex==='bitunix'){ try{ _kl=await bxKl(_sy,_tf,200); S.fut=true; }catch(e){ S.ex=''; store.set('gf_ex',''); try{ $('gfBarSym').textContent=_sy.replace('USDT',''); }catch(_){} } }
+    let _kl; if(S.ex==='bitunix'){ try{ _kl=await bxKl(_sy,_tf,200); S.fut=true; }catch(e){ S.ex=''; store.set('gf_ex',''); try{ exProfile(); }catch(_){} try{ $('gfBarSym').textContent=_sy.replace('USDT',''); }catch(_){} } }
     if(!_kl) try{ _kl=(await jget(`${FUT}/fapi/v1/klines?symbol=${_sy}&interval=${_tf}&limit=1000`)).map(bar); }
     catch(e){ S.fut=false; _kl=(await jget(`${SPOT}/api/v3/klines?symbol=${_sy}&interval=${_tf}&limit=1000`)).map(bar); }
     if(_sy!==S.sym||_tf!==S.tf) return; KM.set((S.ex?'bx_':'')+_sy+'_'+_tf,{t:Date.now(),c:_kl.slice(),fut:S.fut}); S.candles=_kl;
@@ -2979,7 +2980,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   function tToX(t){ const x=chart.timeScale().timeToCoordinate(t); if(x!=null) return x; const n=S.candles.length; if(!n) return null; const ts=chart.timeScale(), l=(t-S.candles[n-1].time)/iv()+(n-1), f=Math.floor(l), c0=ts.logicalToCoordinate(f), c1=ts.logicalToCoordinate(f+1); if(c0==null||c1==null) return null; return c0+(l-f)*(c1-c0); }
   function xToT(x){ const l=chart.timeScale().coordinateToLogical(x); if(l==null) return null; const n=S.candles.length,i=Math.round(l); return i>=0&&i<n?S.candles[i].time:S.candles[n-1].time+(i-(n-1))*iv(); }
   const pToY=p=>cs.priceToCoordinate(p), yToP=y=>cs.coordinateToPrice(y);
-  const key=()=>'gf_draw_'+S.sym, saveDraws=()=>{ store.set(key(),S.draws); try{ hPush(); }catch(e){} };
+  const key=()=>'gf_draw_'+S.sym+(S.ex==='bitunix'?'_bx':''), saveDraws=()=>{ store.set(key(),S.draws); try{ hPush(); }catch(e){} };
   function xToTp(x){ const l=chart.timeScale().coordinateToLogical(x); if(l==null) return null; const n=S.candles.length; if(!n) return null; if(S.ind.magnet) return xToT(x); return Math.round(S.candles[n-1].time+(l-(n-1))*iv()); }
   function pt(e){ const r=$('gfDraw').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top; return {x,y,time:xToTp(x),tr:xToT(x),price:nwSnap(yToP(y),xToT(x))}; }
   const TOOLS=[['cursor','✥','Mover'],['hline','―','Línea horizontal'],['trend','╱','Tendencia'],['rect','▭','Zona'],['fib','Φ','Fibonacci'],['ruler','⟷','Regla'],['path','〰','Trayectoria (Path)'],['avwap','⚓','VWAP anclado'],['dv','≋','Divergencias'],['alert','🔔','Alerta de precio'],['op','⚖','Operación'],['rr','⇕','Long/Short (RR)'],['lm','◫','Mapa de liquidaciones'],['eye','👁','Ocultar / mostrar dibujos'],['lock','🔒','Bloquear dibujos'],['undo','↶','Deshacer'],['clear','✕','Borrar todo']];
@@ -3428,12 +3429,16 @@ Object.assign(INFO,{bnc:['dots','Marca los mínimos desde los que el precio rebo
     $('gfSym').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''); if(!v) return; S.sym=v.endsWith('USDT')?v:v+'USDT'; reload(); e.target.blur(); } });
     setTool('cursor'); bindDraw();
   }
-  async function reload(){ S.spotK=null; S.htf=null; S.htfTry=0; S.aper=null; S.aperTry=0;
+  const EXKEEP=['lblprio','lbldock','calm','lock','grp','pedit','undo2','hollow','sonda'];
+  function exProfile(){ const now=S.ex||''; if((S._pEx||'')===now) return; S._pEx=now; const D=S._indDef||{}; Object.keys(S.ind).forEach(k=>{ if(typeof S.ind[k]==='boolean') S.ind[k]=(k in D)?D[k]:false; });
+    const sv=store.get('gf_ind'); if(sv) Object.assign(S.ind,sv); else if(now==='bitunix') Object.keys(S.ind).forEach(k=>{ if(typeof S.ind[k]==='boolean'&&!EXKEEP.includes(k)) S.ind[k]=false; });
+    if(now==='bitunix'&&!sv) S.ind.lblprio=true; if(S.lm){ if(now==='bitunix'){ if(S._lmBk==null) S._lmBk=!!S.lm.on; S.lm.on=false; } else if(S._lmBk!=null){ S.lm.on=S._lmBk; S._lmBk=null; } } S.ver=(S.ver|0)+1; try{ lmPaint(); }catch(e){} try{ applyInd(); }catch(e){} }
+  async function reload(){ try{ exProfile(); }catch(e){} S.spotK=null; S.htf=null; S.htfTry=0; S.aper=null; S.aperTry=0;
     S.draws=store.get(key())||[]; S.dh={past:[],future:[],cur:JSON.stringify(S.draws)}; S.dhSym=S.sym; S.sel=-1; selUi(); open24=null; S.candles=[]; S.oi=[]; S.walls=null; S.bookH=new Map(); S.liqs=[]; S.est=null; S.fp=new Map(); S.fpIds=new Set(); S.sz=new Map(); S.szIds=new Set(); S.szOn=0; S._szSig=null; S.fpF=null; S.fpOn=0; S.trades=[]; S.tradeSizes=[]; S.funding=null; S.deriv=null; S.alerts=store.get(alKey())||[]; S.keyL=null; loadKey();
     try{ await loadHist(); connect(); connectBybitLiq(); side(); loadBook(); }
     catch(e){ $('gfLive').textContent='● no existe en Binance'; $('gfLive').style.color=DN; } }
   function init(){
-    started=true; S.ex=store.get('gf_ex')||''; const saved=store.get('gf_ind'); if(saved) Object.assign(S.ind,saved); if(!saved||saved.lblprio===undefined) S.ind.lblprio=true; S._modo=store.get('gf_modo')||null; const sc=store.get('gf_cfg'); if(sc) Object.assign(S.cfg,sc);
+    started=true; S._indDef=JSON.parse(JSON.stringify(S.ind)); S.ex=store.get('gf_ex')||''; S._pEx=''; const saved=store.get('gf_ind'); if(saved) Object.assign(S.ind,saved); else if(S.ex==='bitunix') Object.keys(S.ind).forEach(k=>{ if(typeof S.ind[k]==='boolean'&&!EXKEEP.includes(k)) S.ind[k]=false; }); if(!saved||saved.lblprio===undefined) S.ind.lblprio=true; S._modo=store.get('gf_modo')||null; const sc=store.get('gf_cfg'); if(sc) Object.assign(S.cfg,sc);
     build();
     const opt=(extra={})=>({ layout:{background:{color:BG},textColor:MUT,fontFamily:'JetBrains Mono, monospace',fontSize:10},
       grid:{vertLines:{color:'rgba(255,255,255,0)'},horzLines:{color:'rgba(255,255,255,.035)'}},
@@ -7628,7 +7633,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1797620000';
+/*KR_BUILD*/const KR_BUILD='1797640000';
 (function krSelfUpdate(){ try{ if(window.__G2) return; if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.|capacitor)/.test(location.hostname)) return;
   let busy=false; const chk=async()=>{ if(busy) return; busy=true; try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const t=await r.text(); const m=t.match(/KR_BUILD='(\d+)'/); if(m&&m[1]!==KR_BUILD){ const k='kr_upd_'+m[1]; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1'); try{ const rg=await navigator.serviceWorker.getRegistrations(); await Promise.all(rg.map(x=>x.update())); const ks=await caches.keys(); await Promise.all(ks.map(x=>caches.delete(x))); }catch(e){} location.replace(location.pathname+'?v='+m[1]+location.hash); } }catch(e){} finally{ busy=false; } };
   chk(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chk(); }); setInterval(chk,120000); }catch(e){} })();
@@ -7710,7 +7715,7 @@ function ready(f){ if(window._gfEstado&&document.getElementById('gfStage')&&docu
 ready(function(){
   const st=document.getElementById('gfStage'); if(!st||document.getElementById('gfBar')) return;
   const bar=document.createElement('div'); bar.id='gfBar';
-  bar.innerHTML='<div class="gfPop" id="gfTfPop"></div><div class="gfPop" id="gfMenuPop"></div><button class="bpill" id="gfBarPill"><span><i>₿</i><b id="gfBarSym">BTC</b></span><span id="gfBarTf">15m ▾</span></button><button class="ib" id="gfBarDraw" aria-label="Dibujar">✎</button><button class="ib" id="gfBarLayers" aria-label="Capas">◫<b id="gfBarN">0</b></button><button class="ib" id="gfBarMore" aria-label="Más">⋯</button>';
+  bar.innerHTML='<div class="gfPop" id="gfTfPop"></div><div class="gfPop" id="gfMenuPop"></div><button class="bpill" id="gfBarPill"><span><i id="gfBarIco">₿</i><b id="gfBarSym">BTC</b></span><span id="gfBarTf">15m ▾</span></button><button class="ib" id="gfBarDraw" aria-label="Dibujar">✎</button><button class="ib" id="gfBarLayers" aria-label="Capas">◫<b id="gfBarN">0</b></button><button class="ib" id="gfBarMore" aria-label="Más">⋯</button>';
   st.parentNode.insertBefore(bar,st.nextSibling);
   const $=id=>document.getElementById(id), S=()=>window._gfEstado;
   const hide=()=>{ $('gfTfPop').classList.remove('on'); $('gfMenuPop').classList.remove('on'); };
@@ -7727,7 +7732,9 @@ ready(function(){
   $('gfBarMore').onclick=()=>{ const pop=$('gfMenuPop'); const was=pop.classList.contains('on'); hide(); if(was) return; const dv=$('gfDv'); pop.innerHTML='<button data-m="gfSum">Resumen</button><button data-m="gfRead">Lectura</button><button data-m="krRpBtn">⏪ Repetición</button><button data-m="krCalcBtn">🧮 Calculadora</button><button data-m="krShareBtn">📤 Compartir gráfico</button><button data-m="krStyleBtn">🎨 Estilo (velas y cuadrícula)</button><button data-m="krDockBtn">🏷️ Etiquetas fijas abajo: on/off</button>'+(dv&&dv.style.display!=='none'?'<button data-m="gfDv">Deriv</button>':'')+'<button data-m="gfHelp">Ayuda</button>'; pop.classList.add('on'); };
   $('gfMenuPop').onclick=e=>{ const b=e.target.closest('[data-m]'); if(!b) return; hide(); const o=$(b.dataset.m); if(o) o.click(); };
   document.addEventListener('click',e=>{ if(!e.target.closest('#gfBar')) hide(); },true);
-  function paint(){ try{ const sy=($('gfSym').value||'BTC').toUpperCase(); $('gfBarSym').textContent=sy+((S().ex==='bitunix')?'.P·BX':''); $('gfBarTf').textContent=String(S().tf).replace(/^(\d+)m$/,'$1m')+' ▾'; const n=Object.values(S().ind).filter(v=>v===true).length; $('gfBarN').textContent=n; }catch(e){} }
+  const ICO_C={BTC:'#f7931a',ETH:'#627eea',SOL:'#9945ff',BNB:'#f3ba2f',XRP:'#23292f',DOGE:'#c2a633',ADA:'#0033ad',AVAX:'#e84142',LINK:'#2a5ada',LTC:'#345d9d',TRX:'#ff060a',PAXG:'#e4b94a'};
+  function coinIco(sy){ const e=$('gfBarIco'); if(!e||e.dataset.sy===sy) return; e.dataset.sy=sy; const l=sy.toLowerCase().replace(/[^a-z0-9]/g,''); const col=ICO_C[sy]||'#f5a524'; e.style.background=col; e.style.width=e.style.height='26px'; e.style.fontSize='11px'; e.style.overflow='hidden'; e.style.padding='0'; e.textContent=''; const im=new Image(); im.alt=''; im.decoding='async'; im.style.cssText='width:100%;height:100%;display:block;border-radius:50%;object-fit:cover'; im.onload=()=>{ e.style.background='transparent'; }; im.onerror=()=>{ im.remove(); e.textContent=sy.slice(0,sy.length>3?2:1).toUpperCase(); e.style.fontWeight='800'; }; im.src='https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/'+l+'.svg'; e.appendChild(im); }
+  function paint(){ try{ const sy=($('gfSym').value||'BTC').toUpperCase(); $('gfBarSym').textContent=sy+((S().ex==='bitunix')?'.P·BX':''); try{ coinIco(sy); }catch(e){} $('gfBarTf').textContent=String(S().tf).replace(/^(\d+)m$/,'$1m')+' ▾'; const n=Object.values(S().ind).filter(v=>v===true).length; $('gfBarN').textContent=n; }catch(e){} }
   paint(); setInterval(paint,1200);
   try{ if(innerWidth<1000&&localStorage.getItem('gf_rail')===null&&!S().railHide){ const t=$('gfRailTog'); if(t) t.click(); } }catch(e){}
 });
