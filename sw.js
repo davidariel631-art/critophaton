@@ -1,6 +1,6 @@
 // KRAX Capital — service worker mínimo, solo para que el navegador reconozca la app como instalable.
 // No cachea agresivamente (los datos son en vivo), solo permite que "Agregar a inicio" / "Instalar app" aparezca.
-const CACHE_NAME = 'krax-capital-v4';
+const CACHE_NAME = 'krax-capital-v6';
 const CORE_ASSETS = ['./', './index.html', './thehaton-engine.js', './wallet-intelligence.js', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -12,7 +12,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter(k => k !== CACHE_NAME && k !== 'kr-remote').map(k => caches.delete(k))))
   );
   self.clients.claim();
 });
@@ -21,6 +21,11 @@ self.addEventListener('fetch', (event) => {
   // Solo intervenimos en pedidos al propio sitio (no APIs externas) — pass-through para todo lo demás.
   const url = new URL(event.request.url);
   if(url.origin !== self.location.origin) return;
+  // APK: si hay una versión más nueva de la página guardada (bajada desde GitHub Pages), se usa esa.
+  if(event.request.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname)){
+    event.respondWith((async()=>{ try{ const c = await caches.open('kr-remote'); const hit = await c.match(new Request(url.origin + '/index.html')); if(hit) return hit; }catch(e){} return fetch(event.request, {cache:'no-store'}).catch(()=>caches.match(event.request)); })());
+    return;
+  }
   event.respondWith(
     // 'no-store' asegura que el pedido a la red nunca use una copia vieja guardada por el navegador
     // (el caché de la Service Worker es distinto, ese lo manejamos nosotros abajo) — así, si subiste
