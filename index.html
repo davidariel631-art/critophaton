@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>(function(){try{ if(!/[?&]g2=1/.test(location.search)) return; window.__G2=1; var L=window.localStorage, rx=/^(gf_|kr_)/, P='g2_', g=Storage.prototype.getItem, st=Storage.prototype.setItem, rm=Storage.prototype.removeItem;
+<script>
+/* KRAX perf: con la app oculta/en segundo plano se saltan los timers rápidos (<=5 s). Los lentos (alertas, versiones) siguen. */
+(function(){ try{ if(window.__krHid) return; window.__krHid=1; const si=window.setInterval.bind(window);
+  window.setInterval=function(f,ms){ const a=[].slice.call(arguments,2); if(typeof f!=='function'||!(ms<=5000)) return si.apply(null,arguments);
+    return si(function(){ if(document.hidden) return; return f.apply(this,a); },ms); }; }catch(e){} })();
+(function(){try{ if(!/[?&]g2=1/.test(location.search)) return; window.__G2=1; var L=window.localStorage, rx=/^(gf_|kr_)/, P='g2_', g=Storage.prototype.getItem, st=Storage.prototype.setItem, rm=Storage.prototype.removeItem;
  if(!g.call(L,'g2__seeded')){ var ks=[]; for(var i=0;i<L.length;i++) ks.push(L.key(i)); ks.forEach(function(n){ if(rx.test(n)&&!/^gf_(kc_|oc_)/.test(n)) st.call(L,P+n,g.call(L,n)); }); st.call(L,'g2__seeded','1'); }
  var k=function(t,n){ return (t===L&&rx.test(n))?P+n:n; };
  Storage.prototype.getItem=function(n){ return g.call(this,k(this,n)); }; Storage.prototype.setItem=function(n,v){ return st.call(this,k(this,n),v); }; Storage.prototype.removeItem=function(n){ return rm.call(this,k(this,n)); };
@@ -1648,14 +1653,14 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   const base = ()=> S.fut?FUT+'/fapi/v1':SPOT+'/api/v3';
 
   // ── indicadores clásicos ──
-  const ema=(c,n)=>{const k=2/(n+1);let e=null;return c.map((x,i)=>{e=e==null?x.close:x.close*k+e*(1-k);return i<n-1?null:{time:x.time,value:e};}).filter(Boolean);};
+  const ema=(c,n)=>{const k=2/(n+1);let e=null,s=0;return c.map((x,i)=>{if(i<n-1){s+=x.close;return null;}if(i===n-1){s+=x.close;e=s/n;}else e=x.close*k+e*(1-k);return{time:x.time,value:e};}).filter(Boolean);};
   const boll=(c,n=20,m=2)=>{const u=[],l=[],mid=[];for(let i=n-1;i<c.length;i++){let s=0;for(let j=i-n+1;j<=i;j++)s+=c[j].close;const a=s/n;let v=0;for(let j=i-n+1;j<=i;j++)v+=(c[j].close-a)**2;const sd=Math.sqrt(v/n);mid.push({time:c[i].time,value:a});u.push({time:c[i].time,value:a+m*sd});l.push({time:c[i].time,value:a-m*sd});}return{u,l,mid};};
   const adxCalc=(c,n=14)=>{ const o=[]; let tr=0,pd=0,md=0,adx=null,dxs=[]; for(let i=1;i<c.length;i++){ const h=c[i].high,l=c[i].low,pc=c[i-1].close,up=h-c[i-1].high,dn=c[i-1].low-l; const t=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)), p=up>dn&&up>0?up:0, m=dn>up&&dn>0?dn:0;
       if(i<=n){ tr+=t; pd+=p; md+=m; if(i<n) continue; } else { tr=tr-tr/n+t; pd=pd-pd/n+p; md=md-md/n+m; }
       const pi=tr?100*pd/tr:0, mi=tr?100*md/tr:0, dx=pi+mi?100*Math.abs(pi-mi)/(pi+mi):0;
       if(adx==null){ dxs.push(dx); if(dxs.length===n){ adx=dxs.reduce((a,b)=>a+b,0)/n; o.push({time:c[i].time,value:adx}); } } else { adx=(adx*(n-1)+dx)/n; o.push({time:c[i].time,value:adx}); } } return o; };
   const vwap=c=>{let pv=0,vv=0,day=-1;return c.map(x=>{const d=Math.floor(x.time/86400);if(d!==day){day=d;pv=0;vv=0;}const tp=(x.high+x.low+x.close)/3;pv+=tp*x.vol;vv+=x.vol;return{time:x.time,value:vv?pv/vv:tp};});};
-  const rsi=(c,n=14)=>{const o=[];let g=0,l=0;for(let i=1;i<c.length;i++){const d=c[i].close-c[i-1].close,up=Math.max(d,0),dn=Math.max(-d,0);if(i<=n){g+=up;l+=dn;if(i===n){g/=n;l/=n;o.push({time:c[i].time,value:l===0?100:100-100/(1+g/l)});}}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;o.push({time:c[i].time,value:l===0?100:100-100/(1+g/l)});}}return o;};
+  const rsi=(c,n=14)=>{const o=[];let g=0,l=0;for(let i=1;i<c.length;i++){const d=c[i].close-c[i-1].close,up=Math.max(d,0),dn=Math.max(-d,0);if(i<=n){g+=up;l+=dn;if(i===n){g/=n;l/=n;o.push({time:c[i].time,value:l===0?(g===0?50:100):100-100/(1+g/l)});}}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;o.push({time:c[i].time,value:l===0?(g===0?50:100):100-100/(1+g/l)});}}return o;};
 
   const emaV=(arr,n)=>{ if(n<=1) return arr.slice(); const k=2/(n+1); let e=null; return arr.map(v=>{ e=e==null?v:v*k+e*(1-k); return e; }); };
   function macdCalc(c){ const cl=c.map(x=>x.close), f=emaV(cl,S.cfg.macdF), sl=emaV(cl,S.cfg.macdS);
@@ -1696,7 +1701,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
         const pa=isHigh?c[a].high:c[a].low, pb=isHigh?c[b].high:c[b].low;
         const priceHH = isHigh? pb>pa : pb<pa; if(!priceHH) continue;
         const ca=cv[a].close, cb=cv[b].close, oa=oiAt(c[a].time), ob=oiAt(c[b].time);
-        const cvdDiv = isHigh? cb<ca : cb>ca;           // el precio empuja pero el flujo agresivo no
+        const cvdDiv = (S.ind.cvdrs&&Math.floor(c[a].time/86400)!==Math.floor(c[b].time/86400)) ? false : (isHigh? cb<ca : cb>ca);           // el precio empuja pero el flujo agresivo no
         const oiDiv  = oa!=null&&ob!=null&&ob<oa;        // el precio hace extremo con menos interés abierto
         if(cvdDiv) S.divs.push({tipo:'CVD',lado:isHigh?'SHORT':'LONG',a,b,pa,pb});
         if(oiDiv)  S.divs.push({tipo:'OI', lado:isHigh?'SHORT':'LONG',a,b,pa,pb});
@@ -1851,7 +1856,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     line:'<path d="M2 18C8 6 14 20 20 10s12-4 18-8"/>',bands:'<path d="M2 17C9 8 15 16 21 9s11-3 17-6"/><path d="M2 21C9 13 15 21 21 14s11-3 17-6" opacity=".5"/><path d="M2 12C9 3 15 11 21 4" opacity=".5"/>',bars:'<path d="M5 20V12M12 20V6M19 20V10M26 20V4M33 20V13" stroke-width="3.2"/>',dots:'<circle cx="8" cy="17" r="2"/><circle cx="20" cy="9" r="2"/><circle cx="32" cy="14" r="2"/><path d="M8 17L20 9M20 9l12 5" opacity=".5" stroke-dasharray="2 2"/>',heat:'<path d="M2 5h26M2 10h36M2 15h18M2 20h30" stroke-width="3" opacity=".8"/>',level:'<path d="M2 12h36" stroke-dasharray="4 3"/><path d="M6 18l6-6 5 3 8-9" opacity=".6"/>',osc:'<path d="M2 14C7 4 11 20 16 12s9-8 14 2 6 2 8 0"/><path d="M2 12h36" opacity=".3" stroke-dasharray="2 3"/>',profile:'<path d="M2 4h10M2 8h20M2 12h30M2 16h22M2 20h12" stroke-width="3" opacity=".8"/>',bubble:'<circle cx="10" cy="14" r="5"/><circle cx="26" cy="9" r="3.5"/><circle cx="33" cy="17" r="2.5"/>',cone:'<path d="M4 12h12l20-8M16 12l20 8" /><path d="M16 12h20" opacity=".4" stroke-dasharray="3 3"/>'}; return b+(M[k]||M.line)+'</svg>'; };
   const INFO={barr:['dots','Precio toma máximos/mínimos recientes y vuelve adentro: posible giro.'],htf:['level','POC/VAH/VAL de los últimos 30 días (velas de 4h), visibles en cualquier temporalidad.'],cvdgap:['line','Barras abajo del CVD: turquesa = en esa vela compró más el SPOT que los futuros; naranja = compraron más los futuros (apalancado). Barras grandes y seguidas de un color indican quién lidera el movimiento.'],cvdrs:['line','El CVD arranca en cero cada día (UTC). Así los números son comparables entre días en vez de acumular desde el inicio de lo cargado.'],fpc:['level','Footprint sin los números de cada nivel: queda el delta por vela y las marcas (apilado, absorción). Se entiende sin hacer zoom en el celular.'],cvdspot:['line','Compras menos ventas agresivas en SPOT, superpuestas al CVD de futuros. Si divergen, el movimiento es apalancado.'],dprof:['level','Barras al borde derecho: en qué precios se compró (turquesa) o vendió (rojo) más de forma agresiva. Aproximado: reparte el delta de cada vela en su rango.'],oiprof:['level','Barras: naranja = en qué precios se abrieron posiciones nuevas (OI sube); gris = en cuáles se cerraron. Donde se abrió mucho OI hay gente atrapada si el precio se aleja en contra. Aproximado por vela.'],sess:['level','Barritas arriba y fondo suave: Asia (gris), Londres (azul) y Nueva York (naranja), en hora UTC aproximada. Las aperturas de Londres y NY concentran gran parte del movimiento de BTC.'],aper:['level','Líneas de apertura del día, la semana y el mes: niveles que el precio suele respetar.'],pos:['level','Dibuja tu entrada, liquidación estimada y stop, con PnL en vivo. Datos solo en tu navegador.'],hc:['dots','Colores y grosores más fuertes para ver mejor.'],macroEv:['level','Líneas en CPI, FOMC y otros datos fuertes (con cuenta regresiva).'],ema20:['line','Media móvil rápida: sigue la tendencia corta.'],ema50:['line','Media media: filtra el ruido de la tendencia.'],ema200:['line','La media larga: separa mercado alcista de bajista.'],vwap:['level','Precio medio del día ponderado por volumen.'],vwap7:['level','Precio medio de los últimos 7 días.'],vwap30:['level','Precio medio de los últimos 30 días.'],bb:['bands','Bandas de volatilidad: el precio suele volver al centro.'],vol:['bars','Volumen de cada vela; verde compra, rojo venta.'],rsi:['osc','Fuerza del movimiento: sobre 70 caro, bajo 30 barato.'],rsiDiv:['dots','Avisa si el precio y el RSI se contradicen.'],macd:['osc','Cambios de impulso entre dos medias.'],adx:['line','ADX: fuerza de la tendencia (no la dirección). Sobre 25 hay tendencia; bajo 20 es rango. Va en el mismo panel que el MACD.'],agot:['dots','Marca rachas largas de velas: posible agotamiento.'],
     cvd:['osc','Compras menos ventas agresivas, acumuladas.'],delta:['bars','Compras menos ventas agresivas de cada vela.'],oi:['bars','Interés abierto: cuánto dinero hay apostando en futuros.'],oisplit:['bars','Interés abierto separado en nuevos longs y nuevos shorts.'],footprint:['profile','Cada vela abierta por precio: dónde se compró y se vendió (con zoom).'],div:['dots','Todas las divergencias (RSI, CVD, MACD, OI) con línea.'],bubbles:['bubble','Operaciones grandes en vivo como burbujas.'],liq3d:['dots','Abre el mapa 3D de liquidez de 6 exchanges sobre el gráfico, con filtros de exchange y zoom. Se cierra con la ✕.'],tgt:['dots','Soportes y resistencias limpios y, según estés en long o short, los 3 objetivos con su R, el mejor SL y cuánto cerrar en cada uno.'],lsig:['dots','Dice si conviene LONG o SHORT, la entrada, el mejor stop (bajo/sobre el último swing) y cuántos R va llevando.'],eliot:['dots','Conteo de ondas de Elliott: tendencia y probabilidad, puntos de reacción, soportes/resistencias y zonas de compra y venta.'],play:['dots','Power of Three, Turtle Soup, envolventes y teoría de subasta, vela por vela.'],liqLive:['dots','Liquidaciones reales que van ocurriendo.'],ls:['osc','% de traders largos vs cortos y flujo taker.'],deriv:['bars','Funding, premium Coinbase y datos de otros exchanges.'],proy:['cone','Cono estimado de hacia dónde puede ir el precio.'],oper:['level','Plan de operación: entrada, stop y objetivos.'],keyl:['level','Máximos y mínimos de ayer y de la semana.'],
-    calor:['heat','Dónde el precio pasó más tiempo y volumen.'],libroH:['heat','Órdenes límite reales esperando en el libro.'],walls:['profile','Las paredes de compra y venta más grandes.'],opts:['level','Strikes de opciones (Deribit) que actúan de imán.'],pools:['level','Máximos/mínimos iguales: donde se acumulan stops.'],bot:['level','Las operaciones reales de tu bot en esta moneda: entrada, stop y objetivos de lo que tiene abierto, y las ya cerradas (verde ganó, rojo perdió).'],flsz:['line','Compras menos ventas de operaciones chicas, medianas y grandes, acumuladas. Muestra quién empuja el precio. Empieza con las últimas operaciones y se llena en vivo.'],fbar:['line','La barra de dibujo se arrastra a cualquier lugar con el agarre ⠿. Se pega a los bordes (arriba y abajo la pone horizontal), se achica a un botón y puede mostrar solo tus favoritos.'],vorder:['line','Fondos más sólidos, línea de separación marcada entre paneles y títulos con más contraste.'],cvdsp:['line','Panel aparte con el flujo comprador neto del spot y de los perpetuos. Elegís velas o línea para cada uno.'],topbias:['level','El mapa de calor reparte longs y shorts usando el dato de los traders grandes de cada momento, no el de ahora para toda la historia. Es una estimación; cuando haya liquidaciones reales registradas se puede comprobar si mejora.'],lblprio:['level','Cuando dos etiquetas chocan, se muestran primero las más importantes (tu bot, imanes, rechazados), las movidas llevan un trazo hasta su nivel y las menos importantes se ocultan con un aviso.'],sonda:['level','Mantené apretado el gráfico y arrastrá: una línea te sigue con el precio en el eje y marca la vela. El cartel chico muestra la liquidez estimada de arriba y de abajo, cuánto se liquida del precio actual hasta ahí, y vibra al cruzar un nivel fuerte.'],undo2:['level','Historial de varios pasos: deshacer y rehacer cualquier cambio de dibujos, con un aviso corto cada vez que borrás o movés algo.'],trash:['level','Lo que borrás va a una papelera por 24 horas. La recuperás desde esta misma pestaña.'],cfmclr:['level','El botón Borrar todo pide confirmación antes de borrar.'],dedit:['level','Al tocar un dibujo podés ponerle nombre, color y grosor, duplicarlo y bloquearlo (una línea bloqueada no se mueve ni se borra por error).'],magnet:['level','Al dibujar o mover una línea se pega sola al máximo, mínimo, apertura o cierre de la vela, o a un nivel del mapa, si está cerca.'],qruler:['level','Mantené apretado el gráfico y arrastrá: mide % y velas entre dos puntos, sin cambiar de herramienta.'],cpat:['level','Marcas chicas sobre las velas: ▲/▼ rechazo (mecha larga), ◆ absorción (mucho volumen, poco movimiento), ★ ruptura con fuerza.'],ccard:['level','Tocá una vela y aparece un cartel con su apertura, cierre, volumen, Δ comprador/vendedor y cambio del OI.'],rvolh:['level','Marca con ×N las velas con volumen mucho mayor a lo normal para esa hora del día, y lo cuenta en Lectura.'],vcol:['level','El volumen se pinta por intención: verde compra agresiva, rojo venta agresiva, ámbar absorción, gris parejo.'],grp:['level','Agrega filtros por tema (Esenciales, Liquidez, Flujo, Avanzados) arriba de las listas de Capas.'],prof:['level','Guardá tres combinaciones de capas con nombre y cambiá de una a otra con un toque.'],pedit:['level','Agrega en Ajustes un botón para volver los períodos de EMA, RSI, MACD y Bollinger a sus valores originales.'],btcarrow:['level','En el Panel BTC suma flechas ↗ ↘ → comparando cada dato con una foto de hace 30 minutos o más.'],lecshort:['level','La Lectura abre mostrando solo lo que cambió desde la última vez; la completa queda desplegable.'],lefty:['level','Pasa la barra de herramientas al lado derecho.'],rej:['level','Niveles donde el precio ya rebotó 2 veces o más. Son los más confiables: el mercado los respeta.'],cd:['level','Cuánto falta para que cierre la vela actual, debajo del precio. Sirve para no decidir antes del cierre.'],perfil:['profile','Perfil de volumen visible: POC, VAH y VAL.'],vpD:['profile','Perfil de volumen del día.'],vpW:['profile','Perfil de volumen de la semana.'],vpM:['profile','Perfil de volumen del mes.'],pzD:['profile','Zona de valor gris y POC rojo del día, extendidos hacia la derecha. El POC sin tocar queda marcado como NPOC.'],pzW:['profile','Zona de valor gris y POC rojo de la semana, extendidos hacia la derecha. El POC sin tocar queda marcado como NPOC.'],pzM:['profile','Zona de valor gris y POC rojo del mes, extendidos hacia la derecha. El POC sin tocar queda marcado como NPOC.']};
+    calor:['heat','Dónde el precio pasó más tiempo y volumen.'],libroH:['heat','Órdenes límite reales esperando en el libro.'],walls:['profile','Las paredes de compra y venta más grandes.'],opts:['level','Strikes de opciones (Deribit) que actúan de imán.'],pools:['level','Máximos/mínimos iguales: donde se acumulan stops.'],bot:['level','Las operaciones reales de tu bot en esta moneda: entrada, stop y objetivos de lo que tiene abierto, y las ya cerradas (verde ganó, rojo perdió).'],flsz:['line','Compras menos ventas de operaciones chicas, medianas y grandes, acumuladas. Muestra quién empuja el precio. Empieza con las últimas operaciones y se llena en vivo.'],fbar:['line','La barra de dibujo se arrastra a cualquier lugar con el agarre ⠿. Se pega a los bordes (arriba y abajo la pone horizontal), se achica a un botón y puede mostrar solo tus favoritos.'],vorder:['line','Fondos más sólidos, línea de separación marcada entre paneles y títulos con más contraste.'],cvdsp:['line','Panel aparte con el flujo comprador neto del spot y de los perpetuos. Elegís velas o línea para cada uno.'],topbias:['level','El mapa de calor reparte longs y shorts usando el dato de los traders grandes de cada momento, no el de ahora para toda la historia. Es una estimación; cuando haya liquidaciones reales registradas se puede comprobar si mejora.'],lblprio:['level','Cuando dos etiquetas chocan, se muestran primero las más importantes (tu bot, imanes, rechazados), las movidas llevan un trazo hasta su nivel y las menos importantes se ocultan con un aviso.'],sonda:['level','Mantené apretado el gráfico y arrastrá: una línea te sigue con el precio en el eje y marca la vela. El cartel chico muestra la liquidez estimada de arriba y de abajo, cuánto se liquida del precio actual hasta ahí, y vibra al cruzar un nivel fuerte.'],undo2:['level','Historial de varios pasos: deshacer y rehacer cualquier cambio de dibujos, con un aviso corto cada vez que borrás o movés algo.'],trash:['level','Lo que borrás va a una papelera por 24 horas. La recuperás desde esta misma pestaña.'],cfmclr:['level','El botón Borrar todo pide confirmación antes de borrar.'],dedit:['level','Al tocar un dibujo podés ponerle nombre, color y grosor, duplicarlo y bloquearlo (una línea bloqueada no se mueve ni se borra por error).'],magnet:['level','Al dibujar o mover una línea se pega sola al máximo, mínimo, apertura o cierre de la vela, o a un nivel del mapa, si está cerca.'],qruler:['level','Mantené apretado el gráfico y arrastrá: mide % y velas entre dos puntos, sin cambiar de herramienta.'],cpat:['level','Marcas chicas sobre las velas: ▲/▼ rechazo (mecha larga), ◆ absorción (mucho volumen, poco movimiento), ★ ruptura con fuerza.'],ccard:['level','Tocá una vela y aparece un cartel con su apertura, cierre, volumen, Δ comprador/vendedor y cambio del OI.'],rvolh:['level','Marca con ×N las velas con volumen mucho mayor a lo normal para esa hora del día, y lo cuenta en Lectura.'],vcol:['level','El volumen se pinta por intención: verde compra agresiva, rojo venta agresiva, ámbar absorción, gris parejo.'],grp:['level','Agrega filtros por tema (Esenciales, Liquidez, Flujo, Avanzados) arriba de las listas de Capas.'],prof:['level','Guardá tres combinaciones de capas con nombre y cambiá de una a otra con un toque.'],pedit:['level','Agrega en Ajustes un botón para volver los períodos de EMA, RSI, MACD y Bollinger a sus valores originales.'],btcarrow:['level','En el Panel BTC suma flechas ↗ ↘ → comparando cada dato con una foto de hace 30 minutos o más.'],lecshort:['level','La Lectura abre mostrando solo lo que cambió desde la última vez; la completa queda desplegable.'],lefty:['level','Pasa la barra de herramientas al lado derecho.'],rej:['level','Niveles donde el precio ya rebotó 2 veces o más. Son los más confiables: el mercado los respeta.'],cd:['level','Cuánto falta para que cierre la vela actual, debajo del precio. Sirve para no decidir antes del cierre.'],perfil:['profile','Perfil de volumen visible: POC, VAH y VAL.'],vpD:['profile','Perfil de volumen del día. ESTIMADO: reparte el volumen de cada vela entre los precios que toca, no usa trades reales; POC/VAH/VAL son aproximados.'],vpW:['profile','Perfil de volumen de la semana. ESTIMADO: reparte el volumen de cada vela entre los precios que toca, no usa trades reales; POC/VAH/VAL son aproximados.'],vpM:['profile','Perfil de volumen del mes. ESTIMADO: reparte el volumen de cada vela entre los precios que toca, no usa trades reales; POC/VAH/VAL son aproximados.'],pzD:['profile','ESTIMADO (volumen de cada vela repartido por precio, no trades reales). Zona de valor gris y POC rojo del día, extendidos hacia la derecha. El POC sin tocar queda marcado como NPOC.'],pzW:['profile','Zona de valor gris y POC rojo de la semana, extendidos hacia la derecha. El POC sin tocar queda marcado como NPOC.'],pzM:['profile','Zona de valor gris y POC rojo del mes, extendidos hacia la derecha. El POC sin tocar queda marcado como NPOC.']};
   function sqz(){ try{ const D0=S.deriv, c=S.candles, n=c.length, oi=S.oi||[]; const lsv=D0&&D0.ls&&D0.ls.length?D0.ls.at(-1).v:null, fu=S.funding; if(lsv==null||fu==null||n<=12) return null;
       const oiUp=oi.length>12&&oi.at(-1).value>oi.at(-12).value*1.01, chg=(c[n-1].close/c[n-12].close-1)*100; let lg=0, sh=0; lg+=Math.max(0,Math.min(40,(lsv-1)*100)); sh+=Math.max(0,Math.min(40,(1-lsv)*100)); lg+=Math.max(0,Math.min(30,fu*400)); sh+=Math.max(0,Math.min(30,-fu*400)); if(oiUp){ lg+=15; sh+=15; } if(chg<0) lg+=Math.min(15,-chg*5); if(chg>0) sh+=Math.min(15,chg*5); return {lg:Math.round(Math.min(100,lg)),sh:Math.round(Math.min(100,sh))}; }catch(e){ return null; } }
   function planCond(){ const c=S.candles, n=c.length; if(n<20) return ''; const last=c[n-1].close; let atr=0; for(let i=n-14;i<n;i++) atr+=Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)); atr/=14;
@@ -4596,6 +4601,7 @@ async function analyze(qOverride){
   renderResults(data, result, setup);
   prefillCapitalMgmt(setup);
   pushHistory(data, result, setup);
+  try{ krFwdLog(data, result, setup); }catch(e){}
 
   // Apalancamiento y flujo real (informativo, no afecta el score). El ratio OI/Market Cap NO se
   // trae automático — usa CoinGecko (que ya está muy saturado con el ticker/heatmap) y sumarlo acá
@@ -6722,30 +6728,119 @@ function runBacktest(){
   out.textContent = 'Corriendo backtest sobre velas históricas...';
   const candles = lastAnalysisData.candles;
   if(candles.length < 90){ out.textContent = 'Historial insuficiente para backtest confiable.'; return; }
-  let wins=0, losses=0, noSignal=0;
-  for(let i=60; i<candles.length-10; i+=4){
+  // Config propia del backtest (no toca computeScore ni el bot)
+  const BT = { fee:0.0005, slip:0.0002, hold:10, step:2 }; // comisión y slippage por lado (fracción), velas máx., paso
+  let tp=0, sl=0, exp=0, noSignal=0; const R=[];
+  for(let i=60; i<candles.length-BT.hold-1; i+=BT.step){
     const slice = candles.slice(0, i+1);
     let r;
-    try{ r = computeScore({candles: slice, funding: lastAnalysisData.funding}); } catch(e){ continue; }
+    try{ r = computeScore({candles: slice, funding: null}); } catch(e){ continue; } // sin funding: no hay histórico real
     if(r.recommendation==='NO OPERAR'){ noSignal++; continue; }
-    const entry = candles[i].c;
+    const nx = candles[i+1];
+    const entry = (nx.o!=null && nx.o>0) ? nx.o : nx.c;   // entra en la apertura de la vela siguiente
     const atrNow = r.metrics.lastATR;
     const risk = Math.max(atrNow*0.6, entry*0.01);
-    const forward = candles.slice(i+1, i+11);
-    let hitTP=false, hitSL=false;
-    if(r.recommendation==='LONG'){
-      const tp = entry + risk*1.5, sl = entry - risk;
-      for(const c of forward){ if(c.l<=sl){ hitSL=true; break;} if(c.h>=tp){ hitTP=true; break; } }
-    } else {
-      const tp = entry - risk*1.5, sl = entry + risk;
-      for(const c of forward){ if(c.h>=sl){ hitSL=true; break;} if(c.l<=tp){ hitTP=true; break; } }
-    }
-    if(hitTP) wins++; else if(hitSL) losses++;
+    const long = r.recommendation==='LONG';
+    const tpP = long ? entry+risk*1.5 : entry-risk*1.5, slP = long ? entry-risk : entry+risk;
+    const forward = candles.slice(i+1, i+1+BT.hold);
+    let exitP=null, kind='exp', k=0;
+    for(; k<forward.length; k++){ const c=forward[k];
+      const hitSL = long ? c.l<=slP : c.h>=slP, hitTP = long ? c.h>=tpP : c.l<=tpP;
+      if(hitSL){ exitP=slP; kind='sl'; break; }      // si tocó ambos en la misma vela, cuenta el stop
+      if(hitTP){ exitP=tpP; kind='tp'; break; } }
+    if(exitP==null){ exitP=forward[forward.length-1].c; k=forward.length-1; } // EXPIRADA: sale al cierre del período
+    const gross = (long ? exitP-entry : entry-exitP)/risk;
+    const net = gross - (2*BT.fee+2*BT.slip)*entry/risk;
+    R.push(net); if(kind==='tp') tp++; else if(kind==='sl') sl++; else exp++;
+    i += k; // sin solapamiento: la próxima señal se busca después de cerrar esta operación
   }
-  const total = wins+losses;
-  const winRate = total? Math.round((wins/total)*100) : 0;
-  out.innerHTML = `Sobre ${total} señales históricas del propio motor (TF ${currentTF}): <b>${winRate}% acertaron TP1 antes que el stop</b> (${wins}W / ${losses}L, ${noSignal} sin señal). Esto es un backtest simplificado de ESTE modelo, no una garantía a futuro.`;
+  const n=R.length;
+  if(!n){ out.innerHTML = `Sin operaciones en el historial cargado (${noSignal} velas sin señal). <div style="color:#f5a524;font-size:11px;margin-top:4px">BACKTEST SIN FUNDING HISTÓRICO</div>`; return; }
+  const wins=R.filter(x=>x>0), loss=R.filter(x=>x<=0);
+  const sw=wins.reduce((a,b)=>a+b,0), sl2=-loss.reduce((a,b)=>a+b,0);
+  const pf = sl2>0 ? (sw/sl2).toFixed(2) : '∞';
+  const exp_ = (R.reduce((a,b)=>a+b,0)/n);
+  let cum=0,pk=0,dd=0,streak=0,mx=0; R.forEach(x=>{ cum+=x; pk=Math.max(pk,cum); dd=Math.max(dd,pk-cum); if(x<=0){ streak++; mx=Math.max(mx,streak);} else streak=0; });
+  const wr=Math.round(wins.length/n*100), col=exp_>0?'#4ade80':'#f87171';
+  out.innerHTML = `<b>${n} operaciones</b> simuladas de este motor (TF ${currentTF}, sin solaparse): ${tp} TP · ${sl} SL · ${exp} EXPIRADAS (cerradas al final de ${BT.hold} velas).<br>`+
+    `Ganadas netas: <b>${wr}%</b> · Expectancy: <b style="color:${col}">${exp_>=0?'+':''}${exp_.toFixed(2)} R</b> por operación · Profit Factor: <b>${pf}</b> · Drawdown máx.: <b>${dd.toFixed(1)} R</b> · Peor racha: ${mx} pérdidas seguidas.<br>`+
+    `<div style="color:#f5a524;font-size:11px;margin-top:4px">BACKTEST SIN FUNDING HISTÓRICO · entra en la apertura de la vela siguiente · descuenta comisión ${(BT.fee*100).toFixed(2)}% y slippage ${(BT.slip*100).toFixed(2)}% por lado · ${n<30?'pocas operaciones: no es estadísticamente confiable. ':''}Es una simulación de ESTE modelo, no una garantía a futuro.</div>`;
 }
+
+// ================= FORWARD-TEST (registro automático de señales en vivo) =================
+// Solo OBSERVA: guarda cada señal LONG/SHORT que genera el análisis y después comprueba con velas reales qué pasó.
+// No lee ni cambia computeScore/buildSetup ni nada del bot. Los datos quedan en este navegador (kr_fwd_v1).
+const FW = { key:'kr_fwd_v1', hold:72*3600*1000, fee:0.0005, slip:0.0002, max:400, every:120000 };
+function fwLoad(){ try{ return JSON.parse(localStorage.getItem(FW.key)||'[]'); }catch(e){ return []; } }
+function fwSave(a){ try{ localStorage.setItem(FW.key, JSON.stringify(a.slice(-FW.max))); }catch(e){} }
+function fwTfMs(tf){ const m=/^(\d+)(m|h|d|w)/i.exec(tf||''); if(!m) return 3600000; return (+m[1])*({m:60,h:3600,d:86400,w:604800}[m[2].toLowerCase()])*1000; }
+function krFwdLog(data, result, setup){
+  const rec = result && result.recommendation; if(rec!=='LONG' && rec!=='SHORT') return;
+  if(!setup || !(setup.stop>0) || !(setup.t1>0) || !(data.price>0)) return;
+  const entry = data.price, long = rec==='LONG';
+  if(long ? !(setup.stop<entry && setup.t1>entry) : !(setup.stop>entry && setup.t1<entry)) return; // setup incoherente: no se registra
+  const a = fwLoad(), now = Date.now(), tfm = fwTfMs(currentTF);
+  if(a.some(x=>x.tok===data.displayName && x.tf===currentTF && x.dir===rec && (x.st==='open'||x.st==='tp1'||now-x.ts<tfm*4))) return; // ya registrada
+  const last = (data.candles&&data.candles.length)? data.candles[data.candles.length-1] : null, age = last&&last.t? now-last.t : null;
+  const q = { src:data.source||'?', ageSec: age==null?null:Math.round(age/1000), fund: data.funding!=null, est: age==null?'SIN DATOS':(age<tfm*2.5?'EN VIVO':'ATRASADO') };
+  let dq=null; try{ dq = result.dataQuality!=null ? JSON.stringify(result.dataQuality).slice(0,240) : null; }catch(e){}
+  a.push({ id:now+'-'+data.displayName, ts:now, tok:data.displayName, tf:currentTF, dir:rec, entry, lo:setup.entryLow, hi:setup.entryHigh, sl:setup.stop, t1:setup.t1, t2:setup.t2||null, t3:setup.t3||null,
+    ls:result.longScore, ss:result.shortScore, conf:result.confidence, stars:result.stars, q, dq,
+    com:(result.committee||[]).slice(0,14).map(c=>({n:c.name||c.label||c.id||c.n||'?', s:c.signal})), st:'open' });
+  fwSave(a); setTimeout(fwResolve, 1500); try{ fwRender(); }catch(e){}
+}
+async function fwKl(tok, startMs){
+  const sym = String(tok||'').toUpperCase().replace(/[^A-Z0-9]/g,'')+'USDT';
+  const urls = ['https://fapi.binance.com/fapi/v1/klines?symbol='+sym+'&interval=5m&limit=1000&startTime='+startMs, 'https://api.binance.com/api/v3/klines?symbol='+sym+'&interval=5m&limit=1000&startTime='+startMs];
+  for(const u of urls){ try{ const r=await fetch(u); if(!r.ok) continue; const j=await r.json(); if(Array.isArray(j)) return j.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]})); }catch(e){} }
+  return null;
+}
+let _fwBusy=false;
+async function fwResolve(){
+  if(_fwBusy) return; _fwBusy=true;
+  try{
+    let a = fwLoad(), changed=false; const now=Date.now();
+    for(const s of a){ if(s.st!=='open' && s.st!=='tp1') continue;
+      const kl = await fwKl(s.tok, s.cursor||s.ts); if(!kl){ s.miss=(s.miss||0)+1; if(s.miss>=12 && now-s.ts>FW.hold){ s.st='sin_datos'; changed=true; } continue; }
+      const long=s.dir==='LONG', risk=Math.abs(s.entry-s.sl), cost=(2*FW.fee+2*FW.slip)*s.entry/risk, end=s.ts+FW.hold; let lastC=null;
+      for(const c of kl){ if(c.t<s.ts) continue; if(c.t>end) break; lastC=c;
+        const slHit = long? c.l<=s.sl : c.h>=s.sl, t1Hit = long? c.h>=s.t1 : c.l<=s.t1, t2Hit = s.t2!=null && (long? c.h>=s.t2 : c.l<=s.t2);
+        if(s.st==='open'){
+          if(slHit){ s.st='sl'; s.R=-1-cost; s.end=c.t; changed=true; break; }   // si toca stop y objetivo en la misma vela, cuenta el stop
+          if(t1Hit){ s.st='tp1'; s.t1T=c.t; s.R=Math.abs(s.t1-s.entry)/risk-cost; changed=true; continue; }
+        } else if(s.st==='tp1'){
+          if(slHit){ s.st='tp1'; s.done=1; s.end=c.t; changed=true; break; }
+          if(t2Hit){ s.tp2=1; s.done=1; s.end=c.t; changed=true; break; } }
+      }
+      if(lastC) s.cursor=lastC.t+300000;
+      if(s.st==='tp1' && !s.done && now>end){ s.done=1; s.end=end; changed=true; }
+      if(s.st==='open' && now>end){ // vencida: se cierra al último precio disponible dentro del plazo
+        const ref = lastC? lastC.c : s.entry; s.st='exp'; s.R=(long? ref-s.entry : s.entry-ref)/risk-cost; s.end=end; changed=true; }
+    }
+    if(changed){ fwSave(a); } try{ fwRender(); }catch(e){}
+  } finally { _fwBusy=false; }
+}
+function fwStats(a){
+  const cl=a.filter(x=>x.R!=null && (x.st==='sl'||x.st==='exp'||(x.st==='tp1'&&x.done)));
+  const n=cl.length, w=cl.filter(x=>x.R>0), l=cl.filter(x=>x.R<=0), sw=w.reduce((t,x)=>t+x.R,0), sl=-l.reduce((t,x)=>t+x.R,0);
+  let cum=0,pk=0,dd=0; cl.slice().sort((p,q)=>(p.end||0)-(q.end||0)).forEach(x=>{ cum+=x.R; pk=Math.max(pk,cum); dd=Math.max(dd,pk-cum); });
+  return { n, wr:n?Math.round(w.length/n*100):0, ex:n?cl.reduce((t,x)=>t+x.R,0)/n:0, pf:sl>0?(sw/sl).toFixed(2):(sw>0?'∞':'—'), dd, tp1:cl.filter(x=>x.st==='tp1').length, tp2:cl.filter(x=>x.tp2).length, sl:cl.filter(x=>x.st==='sl').length, exp:cl.filter(x=>x.st==='exp').length, open:a.filter(x=>x.st==='open'||(x.st==='tp1'&&!x.done)).length };
+}
+function fwRender(){
+  const box=document.getElementById('fwBox'); if(!box) return;
+  const a=fwLoad(); if(!a.length){ box.innerHTML='<div class="subrow">Todavía no hay señales registradas. Cada vez que analices una moneda y el motor dé LONG o SHORT, se guarda sola y se comprueba con velas reales.</div>'; return; }
+  const S=fwStats(a), col=S.ex>0?'#4ade80':'#f87171', f=(x)=>fwStats(a.filter(x));
+  const part=(t,fn)=>{ const z=fwStats(a.filter(fn)); return z.n? `<div style="font-size:11px;color:#8b98a8">${t}: ${z.n} cerradas · ${z.wr}% · ${z.ex>=0?'+':''}${z.ex.toFixed(2)} R</div>`:''; };
+  const badge=x=>({open:['EN CURSO','#8b98a8'],sl:['SL','#f87171'],tp1:[x.tp2?'TP2':(x.done?'TP1':'TP1 ✓ siguiendo'),'#4ade80'],exp:['EXPIRADA','#f5a524'],sin_datos:['SIN DATOS','#8b98a8']}[x.st]||['?','#8b98a8']);
+  const rows=a.slice(-12).reverse().map(x=>{ const b=badge(x), d=new Date(x.ts); return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)"><span>${x.tok} ${x.dir==='LONG'?'▲':'▼'} ${x.tf} <span style="color:#6b7788">${d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} · ${x.q&&x.q.est||''}</span></span><span style="color:${b[1]}">${b[0]}${x.R!=null?` · ${x.R>=0?'+':''}${x.R.toFixed(2)} R`:''}</span></div>`; }).join('');
+  box.innerHTML=`<div style="font-size:12.5px;line-height:1.5"><b>${a.length}</b> señales registradas · <b>${S.open}</b> en curso · <b>${S.n}</b> cerradas (${S.sl} SL · ${S.tp1} TP1 · ${S.exp} expiradas · ${S.tp2} llegaron a TP2)<br>`+
+    (S.n? `Ganadas netas: <b>${S.wr}%</b> · Expectancy: <b style="color:${col}">${S.ex>=0?'+':''}${S.ex.toFixed(2)} R</b> · Profit Factor: <b>${S.pf}</b> · Drawdown: <b>${S.dd.toFixed(1)} R</b>${S.n<30?'<br><span style="color:#f5a524">Menos de 30 cerradas: todavía no es estadísticamente confiable.</span>':''}`:'<span style="color:#8b98a8">Todavía no hay señales cerradas.</span>')+
+    `</div><div style="margin:6px 0">${part('Solo LONG',x=>x.dir==='LONG')}${part('Solo SHORT',x=>x.dir==='SHORT')}${part('Datos EN VIVO',x=>x.q&&x.q.est==='EN VIVO')}${part('Datos ATRASADOS',x=>x.q&&x.q.est!=='EN VIVO')}</div>${rows}`+
+    `<div style="font-size:10.5px;color:#6b7788;margin-top:6px">Entrada = precio al momento del análisis. Stop primero si toca stop y objetivo en la misma vela. Se mide el R hasta TP1 (TP2 es aparte). Vence a las 72 h. Costos: ${(FW.fee*100).toFixed(2)}% comisión + ${(FW.slip*100).toFixed(2)}% slippage por lado. Se comprueba con velas de Binance cada 2 min con la app abierta; si se cierra, se completa al volver.</div>`;
+}
+function fwExport(){ try{ const b=new Blob([JSON.stringify(fwLoad(),null,1)],{type:'application/json'}); const u=URL.createObjectURL(b), l=document.createElement('a'); l.href=u; l.download='krax-forward-test.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000); }catch(e){} }
+(function(){ try{ const h=document.getElementById('panel-historial'); if(h && !document.getElementById('fwBox')){ const c=document.createElement('div'); c.className='card'; c.style.marginTop='14px'; c.innerHTML='<h2>Forward-test: señales reales del motor</h2><div id="fwBox"></div><div style="margin-top:8px"><button class="backtest-btn" id="fwExp" style="width:auto;padding:6px 12px">Exportar datos (.json)</button></div>'; h.appendChild(c); document.getElementById('fwExp').onclick=fwExport; fwRender(); }
+  setTimeout(fwResolve,6000); setInterval(()=>{ fwResolve(); },FW.every); }catch(e){} })();
 
 // ================= ALERTAS =================
 let alerts = [];
@@ -7695,7 +7790,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1797840000';
+/*KR_BUILD*/const KR_BUILD='1797940000';
 (function krRemoteUpdate(){ try{ if(location.hostname!=='localhost'||window.__G2||!window.caches) return; const sl=(window.KRAX_REPO&&!/__/.test(window.KRAX_REPO))?window.KRAX_REPO:'davidariel631-art/critophaton', [ow,rp]=sl.split('/'); let busy=false;
   // La APK trae una copia congelada de la página. Acá se baja la versión nueva desde GitHub Pages, se guarda
   // en el caché 'kr-remote' y el service worker la sirve en lugar de la copia vieja de la APK.
