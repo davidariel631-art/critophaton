@@ -1089,6 +1089,15 @@ function loadState(){
       breakEvenMoved: p.breakEvenMoved || false,
     }));
   }
+  // Reparación única: las posiciones viejas de julio (openPositions, formato v3) descontaron capital y nunca lo devolvieron.
+  // Esa lista ya no se usa; se descarta y el capital se recalcula = capital inicial + suma de lo realmente cerrado.
+  if(Array.isArray(raw.account.openPositions) && raw.account.openPositions.length && !raw.account._legacyFix){
+    const pnlTot = (raw.account.closedTrades||[]).reduce((x,t)=>x+(+t.pnlUsd||+t.pnl||0),0);
+    const nuevo = +((raw.account.initialCapital||100) + pnlTot).toFixed(4);
+    console.log(`Reparación: se descartan ${raw.account.openPositions.length} posiciones legacy y el capital pasa de ${raw.account.capital} a ${nuevo}.`);
+    raw.account.capital = nuevo; raw.account.openPositions = []; raw.account._legacyFix = new Date().toISOString();
+    if(raw.account.peakCapital < nuevo) raw.account.peakCapital = nuevo;
+  }
   if(!raw.account.expiredTheses) raw.account.expiredTheses = [];
   if(raw.account.peakCapital == null) raw.account.peakCapital = raw.account.capital;
 
