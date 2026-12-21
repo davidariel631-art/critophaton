@@ -1226,7 +1226,7 @@ addEventListener('keydown',function(e){if(!e.ctrlKey||!e.shiftKey)return;var c=p
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <datalist id="gfFav"><option value="BTC"><option value="ETH"><option value="SOL"><option value="BNB"><option value="XRP"><option value="DOGE"></datalist><span id="gfLive" style="font:600 10px 'JetBrains Mono',monospace;color:#8b98a8;">●</span>
-          <button class="gf-chip" id="gfSum" title="Resumen rápido">Resumen</button><button class="gf-chip" id="gfRead" title="Lectura en vivo">Lectura</button><button class="gf-chip" id="gfHelp" title="Cómo leer cada indicador">?</button><button class="gf-chip" id="gfDv" title="Derivados" style="display:none">Deriv</button><button class="gf-chip" id="gfGear">Capas ▴</button>
+          <button class="gf-chip" id="gfSum" title="Resumen rápido">Resumen</button><button class="gf-chip" id="gfRead" title="Lectura en vivo">Lectura</button><button class="gf-chip" id="gfHelp" title="Cómo leer cada indicador">?</button><button class="gf-chip" id="gfDv" title="Derivados" style="display:none">Deriv</button><button class="gf-chip" id="gfClean" title="Modo limpio: solo gráfico y dibujo">Limpio</button><button class="gf-chip" id="gfGear">Capas ▴</button>
         </div>
       </div>
       <div class="gf-row" id="gfTfs"></div>
@@ -3498,6 +3498,20 @@ Object.assign(INFO,{bnc:['dots','Marca los mínimos desde los que el precio rebo
   function exProfile(){ const now=S.ex||''; if((S._pEx||'')===now) return; S._pEx=now; const D=S._indDef||{}; Object.keys(S.ind).forEach(k=>{ if(typeof S.ind[k]==='boolean') S.ind[k]=(k in D)?D[k]:false; });
     let sv=store.get('gf_ind'); if(now==='bitunix'&&localStorage.getItem('gf_bx_ok')!=='2'){ sv=null; localStorage.setItem('gf_bx_ok','2'); }
     if(sv) Object.assign(S.ind,sv); else if(now==='bitunix'){ Object.keys(S.ind).forEach(k=>{ if(typeof S.ind[k]==='boolean'&&!EXKEEP.includes(k)) S.ind[k]=false; }); S.ind.lblprio=true; store.set('gf_ind',S.ind); } if(S.lm){ if(now==='bitunix'){ if(S._lmBk==null) S._lmBk=!!S.lm.on; S.lm.on=false; } else if(S._lmBk!=null){ S.lm.on=S._lmBk; S._lmBk=null; } } S.ver=(S.ver|0)+1; try{ lmPaint(); }catch(e){} try{ applyInd(); }catch(e){} }
+  // ── Modo limpio: apaga indicadores/capas y deja solo el gráfico + herramientas de dibujo ──
+  function cleanApplyUi(on){ try{ const b=document.getElementById('gfClean'); if(b){ b.classList.toggle('on',!!on); b.style.cssText=on?'background:rgba(18,184,134,.18);border-color:#12b886;color:#7ee6c6':''; } ['gfSum','gfRead','gfHelp','gfDv'].forEach(i=>{ const e=document.getElementById(i); if(e){ if(on){ e.dataset.krd=e.style.display||''; e.style.display='none'; } else if(e.dataset.krd!==undefined){ e.style.display=e.dataset.krd; delete e.dataset.krd; } } }); }catch(e){} }
+  function cleanSet(on){
+    try{
+      if(on){ if(!store.get('gf_clean_bk')){ store.set('gf_clean_bk',{ind:JSON.parse(JSON.stringify(S.ind)),lm:S.lm?!!S.lm.on:null}); }
+        Object.keys(S.ind).forEach(k=>{ if(typeof S.ind[k]==='boolean'&&!EXKEEP.includes(k)) S.ind[k]=false; });
+        if(S.lm&&S.lm.on){ S.lm.on=false; try{ lmSave(); }catch(e){} } }
+      else { const bk=store.get('gf_clean_bk'); if(bk){ if(bk.ind) Object.assign(S.ind,bk.ind); if(S.lm&&bk.lm!=null){ S.lm.on=!!bk.lm; try{ lmSave(); }catch(e){} } } store.set('gf_clean_bk',null); }
+      S.clean=!!on; store.set('gf_clean',on?1:0); store.set('gf_ind',S.ind); S.ver=(S.ver|0)+1; try{ lmPaint(); }catch(e){} try{ applyInd(); }catch(e){} cleanApplyUi(on);
+      try{ const t=document.getElementById('gfToast')||null; }catch(e){}
+    }catch(e){}
+  }
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#gfClean')){ cleanSet(!S.clean); } });
+  setTimeout(()=>{ try{ S.clean=!!store.get('gf_clean'); cleanApplyUi(S.clean); }catch(e){} },2000);
   window._gfExSw=()=>{ try{ exProfile(); }catch(e){} };
   async function reload(){ try{ exProfile(); }catch(e){} S.spotK=null; S.htf=null; S.htfTry=0; S.aper=null; S.aperTry=0;
     S.draws=store.get(key())||[]; S.dh={past:[],future:[],cur:JSON.stringify(S.draws)}; S.dhSym=S.sym; S.sel=-1; selUi(); open24=null; S.candles=[]; S.oi=[]; S.walls=null; S.bookH=new Map(); S.liqs=[]; S.est=null; S.fp=new Map(); S.fpIds=new Set(); S.sz=new Map(); S.szIds=new Set(); S.szOn=0; S._szSig=null; S.fpF=null; S.fpOn=0; S.trades=[]; S.tradeSizes=[]; S.funding=null; S.deriv=null; S.alerts=store.get(alKey())||[]; S.keyL=null; loadKey();
@@ -6842,6 +6856,41 @@ function fwExport(){ try{ const b=new Blob([JSON.stringify(fwLoad(),null,1)],{ty
 (function(){ try{ const h=document.getElementById('panel-historial'); if(h && !document.getElementById('fwBox')){ const c=document.createElement('div'); c.className='card'; c.style.marginTop='14px'; c.innerHTML='<h2>Forward-test: señales reales del motor</h2><div id="fwBox"></div><div style="margin-top:8px"><button class="backtest-btn" id="fwExp" style="width:auto;padding:6px 12px">Exportar datos (.json)</button></div>'; h.appendChild(c); document.getElementById('fwExp').onclick=fwExport; fwRender(); }
   setTimeout(fwResolve,6000); setInterval(()=>{ fwResolve(); },FW.every); }catch(e){} })();
 
+// ================= HYPERLIQUID: lista ordenable (incluye mercados HIP-3) =================
+const HL = { rows:[], sort:'vol', dir:-1, t:0, busy:false, q:'' };
+async function hlPost(b){ const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}); if(!r.ok) throw new Error('hl'); return r.json(); }
+async function hlLoad(force){
+  if(HL.busy||(!force&&Date.now()-HL.t<20000)) return; HL.busy=true; const st=document.getElementById('hlSt'); if(st) st.textContent='Cargando…';
+  try{
+    let dexs=[null]; try{ const d=await hlPost({type:'perpDexs'}); if(Array.isArray(d)) dexs=d.map(x=>x&&x.name?x.name:null); }catch(e){}
+    const rows=[]; const res=await Promise.all(dexs.map(d=>hlPost(d?{type:'metaAndAssetCtxs',dex:d}:{type:'metaAndAssetCtxs'}).then(j=>({d,j})).catch(()=>null)));
+    res.forEach(x=>{ if(!x||!Array.isArray(x.j)||!x.j[0]||!x.j[0].universe) return; const u=x.j[0].universe, c=x.j[1]||[]; u.forEach((m,i)=>{ const k=c[i]; if(!k||m.isDelisted) return; const px=+k.markPx, pv=+k.prevDayPx; if(!(px>0)) return;
+      rows.push({ n:m.name, hip:!!x.d, dex:x.d||'', px, chg:pv>0?(px/pv-1)*100:0, oi:(+k.openInterest||0)*px, vol:+k.dayNtlVlm||0, fr:+k.funding||0 }); }); });
+    if(rows.length){ HL.rows=rows; HL.t=Date.now(); } if(st) st.textContent=rows.length?(rows.length+' mercados · '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})):'Sin respuesta de Hyperliquid';
+  }catch(e){ if(st) st.textContent='Sin respuesta de Hyperliquid'; }
+  HL.busy=false; hlRender();
+}
+function hlFmt(v){ const a=Math.abs(v); return a>=1e9?(v/1e9).toFixed(2)+'B':a>=1e6?(v/1e6).toFixed(1)+'M':a>=1e3?(v/1e3).toFixed(0)+'K':v.toFixed(0); }
+function hlPx(p){ return p>=100?p.toFixed(2):p>=1?p.toFixed(3):p.toPrecision(3); }
+function hlRender(){
+  const el=document.getElementById('hlList'); if(!el) return; const q=HL.q.trim().toUpperCase();
+  const a=HL.rows.filter(r=>!q||r.n.toUpperCase().includes(q)).slice().sort((x,y)=>(x[HL.sort]-y[HL.sort])*HL.dir).slice(0,80);
+  const th=(k,t)=>`<button data-hs="${k}" style="all:unset;cursor:pointer;color:${HL.sort===k?'#7ee6c6':'#8b98a8'};font-weight:700">${t}${HL.sort===k?(HL.dir<0?' ▼':' ▲'):''}</button>`;
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1.5fr 1fr .9fr .9fr .9fr;gap:6px;font-size:10.5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.1)"><span style="color:#8b98a8">Mercado</span>${th('px','Precio')}${th('chg','24 h')}${th('oi','OI')}${th('vol','Volumen')}</div>`+
+   a.map(r=>`<div data-hn="${r.n}" data-hip="${r.hip?1:0}" style="display:grid;grid-template-columns:1.5fr 1fr .9fr .9fr .9fr;gap:6px;font-size:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer"><span><b>${r.n.replace(/^.*:/,'')}</b>${r.hip?` <span style="font-size:9px;color:#f5a524;border:1px solid #f5a52455;border-radius:4px;padding:0 3px">HIP-3 ${r.dex}</span>`:''}</span><span>${hlPx(r.px)}</span><span style="color:${r.chg>=0?'#4ade80':'#f87171'}">${r.chg>=0?'+':''}${r.chg.toFixed(2)}%</span><span>$${hlFmt(r.oi)}</span><span>$${hlFmt(r.vol)}</span></div>`).join('')||'<div class="subrow">Sin resultados.</div>';
+}
+(function(){ try{ const h=document.getElementById('panel-comparar'); if(!h||document.getElementById('hlBox')) return; const c=document.createElement('div'); c.className='card'; c.style.marginTop='14px'; c.id='hlBox';
+  c.innerHTML='<h2>Hyperliquid · mercados</h2><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input id="hlQ" type="text" placeholder="Buscar (BTC, XYZ…)" autocapitalize="characters" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0d0e14;color:#e6edf3"><button class="backtest-btn" id="hlRf" style="width:auto;padding:6px 12px;margin:0">Actualizar</button></div><div id="hlSt" style="font-size:10.5px;color:#6b7788;margin-bottom:4px">Tocá un encabezado para ordenar.</div><div id="hlList"></div><div style="font-size:10.5px;color:#6b7788;margin-top:6px">Toca un mercado para abrirlo en el gráfico (los HIP-3 solo existen en Hyperliquid y no tienen gráfico propio acá). Datos públicos de Hyperliquid, se actualizan al abrir y cada 20 s mientras esta pestaña está visible.</div>';
+  h.appendChild(c);
+  c.addEventListener('click',e=>{ const s=e.target.closest('[data-hs]'); if(s){ const k=s.dataset.hs; if(HL.sort===k) HL.dir*=-1; else { HL.sort=k; HL.dir=-1; } hlRender(); return; }
+    if(e.target.id==='hlRf'){ hlLoad(true); return; }
+    const r=e.target.closest('[data-hn]'); if(!r) return; if(r.dataset.hip==='1'){ const st=document.getElementById('hlSt'); if(st) st.textContent='Los mercados HIP-3 no tienen gráfico en la app (solo existen en Hyperliquid).'; return; }
+    try{ const i=document.getElementById('gfSym'); i.value=r.dataset.hn; switchTab('grafico'); i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'})); }catch(x){} });
+  document.getElementById('hlQ').addEventListener('input',e=>{ HL.q=e.target.value; hlRender(); });
+  setInterval(()=>{ try{ const p=document.getElementById('panel-comparar'); if(p&&p.classList.contains('active')&&!document.hidden) hlLoad(false); }catch(e){} },20000);
+  const old=window.switchTab; if(typeof old==='function'){ window.switchTab=function(t){ const r=old.apply(this,arguments); if(t==='comparar') setTimeout(()=>hlLoad(false),50); return r; }; }
+ }catch(e){} })();
+
 // ================= ALERTAS =================
 let alerts = [];
 let alertPollHandle = null;
@@ -7790,7 +7839,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1797940000';
+/*KR_BUILD*/const KR_BUILD='1797946000';
 (function krRemoteUpdate(){ try{ if(location.hostname!=='localhost'||window.__G2||!window.caches) return; const sl=(window.KRAX_REPO&&!/__/.test(window.KRAX_REPO))?window.KRAX_REPO:'davidariel631-art/critophaton', [ow,rp]=sl.split('/'); let busy=false;
   // La APK trae una copia congelada de la página. Acá se baja la versión nueva desde GitHub Pages, se guarda
   // en el caché 'kr-remote' y el service worker la sirve en lugar de la copia vieja de la APK.
