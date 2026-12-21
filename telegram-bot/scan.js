@@ -35,7 +35,8 @@ import {
   confluenceScore15m, fetchFearGreedIndex, getFOMCWindow, getHighImpactMacroWindow, fetchTopTraderRatio, fetchSpotFuturesFlow, computeLiquidityProfile, rsi, stochasticOscillator, macd, adx,
   computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem, divergenciaMMD, regimenMercado,
 } from '../thehaton-engine.js';
-import { fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
+import { analisisDiario, svgAPng } from './diario.js';
+import { nivelesLiquidacion, lineaLiquidaciones, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -71,6 +72,52 @@ function getWallStreetPulseType(now){
   if(hourUTC===openHour) return 'open';
   if(hourUTC===closeHour) return 'close';
   return null;
+}
+
+// ---- Análisis diario de BTC: 1 h antes de la apertura de Wall Street y 1 h después del cierre (plan para mañana) ----
+async function sendTelegramImagen(png, caption){
+  try{
+    const fd = new FormData(); fd.append('chat_id', CHAT_ID); fd.append('caption', caption); fd.append('parse_mode', 'HTML');
+    fd.append('photo', new Blob([png], { type: 'image/png' }), 'btc-analisis.png');
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: fd });
+    if(!res.ok){ console.error('Error enviando imagen a Telegram:', await res.text()); return false; }
+    return true;
+  }catch(e){ console.error('Error enviando imagen:', e.message); return false; }
+}
+function tipoAnalisisDiario(now){
+  const dst = isUSDST(now), h = now.getUTCHours();
+  if(h === (dst ? 13 : 14)) return 'pre';       // 1 h antes de la apertura (9:30 ET)
+  if(h === (dst ? 21 : 22)) return 'cierre';    // 1 h después del cierre (4:00 pm ET)
+  return null;
+}
+async function runAnalisisDiario(state, capitalFlow){
+  if(process.env.DIARIO_OFF === '1') return;
+  const now = new Date(), tipo = tipoAnalisisDiario(now); if(!tipo) return;
+  const dia = todayKey(); if(state.lastDiario && state.lastDiario.date === dia && state.lastDiario.tipo === tipo) return;
+  try{
+    const [d1h, d4h, d1d, eth] = await Promise.all(['1h','4h','1d'].map(tf => fetchTokenData('BTC', tf).catch(()=>null)).concat([fetchTokenData('ETH','4h').catch(()=>null)]));
+    if(!d4h?.candles?.length || !d1h?.candles?.length){ console.log('  Análisis diario: sin datos de BTC, se reintenta en la próxima corrida.'); return; }
+    const macro = await fetchMacroTrend('BTC').catch(()=>null);
+    const [oiT, fT, ratio, usd] = await Promise.all([fetchOpenInterestTrend('BTC','4h').catch(()=>null), fetchFundingTrend('BTC').catch(()=>null), fetchTopTraderRatio('BTC','1h').catch(()=>null), fetchUsdStrength().catch(()=>null)]);
+    const res4h = computeScore(d4h, macro, [], state.memory, { oiTrend: oiT?.trend||null, fundingTrend: fT?.trend||null, capitalFlow, usdStrength: usd }, null);
+    const m4h = res4h.metrics;
+    let rsi1d = null; try{ if(d1d?.candles?.length > 30){ const r1 = computeScore(d1d, null, [], state.memory, { capitalFlow }, null); rsi1d = r1.metrics?.lastRSI ?? null; } }catch(e){}
+    let mmd = null; try{ if(eth?.candles?.length) mmd = divergenciaMMD(d4h.candles, eth.candles); }catch(e){}
+    let regimen = null; try{ regimen = regimenMercado(d4h.candles); }catch(e){}
+    let divergencia = null; try{ divergencia = detectDivergencia(d4h.candles); }catch(e){}
+    const flujo = calcularPresionFlujo(d4h.candles, 30);
+    const liqLv = await nivelesLiquidacion('BTC', d1h.candles);
+    const lecturaLiq = lecturaDeLiquidez(d4h.candles, res4h.structure, res4h.recommendation);
+    let agenda = []; try{ agenda = calendarioMacro().proximos.filter(e => e.horas < 72); }catch(e){}
+    const fundingPct = (typeof m4h.funding === 'number') ? m4h.funding * 100 : null;
+    const R = analisisDiario({ tipo, c1h: d1h.candles, c4h: d4h.candles, m4h, flujo, divergencia, mmd, regimen, fundingPct, oiTrend: oiT?.trend, ratio, liqLv, lecturaLiq, agenda, rsi1d });
+    const png = await svgAPng(R.svg);
+    const cap = `<b>BTC · ${tipo === 'cierre' ? 'plan para mañana' : 'antes de la apertura'}</b>\nSesgo ${R.sesgo} · ${R.up} señales alcistas / ${R.dn} bajistas`;
+    if(png) await sendTelegramImagen(png, cap);
+    await sendTelegram(R.texto, { permitirRepetido: true });
+    state.lastDiario = { date: dia, tipo };
+    console.log(`  Análisis diario (${tipo}) enviado: ${R.sesgo}.`);
+  }catch(e){ console.error('Error en el análisis diario:', e.message); }
 }
 async function runMarketPulse(state, capitalFlow){
   const now = new Date();
@@ -162,17 +209,20 @@ async function runMarketPulse(state, capitalFlow){
     if(st4h.eqLows) contextoExtra.push(`hay liquidez esperando justo abajo, cerca de $${st4h.eqLows.toFixed(0)}`);
     if(contextoExtra.length) parrafo += 'Contexto: ' + contextoExtra.join('; ') + '.';
 
-    const label = type==='open' ? '🔔 Apertura de Wall Street' : '🔕 Cierre de Wall Street';
+    const label = type==='open' ? 'Apertura de Wall Street' : 'Cierre de Wall Street';
     const contexto = type==='open' ? 'perspectiva de las próximas horas' : 'de cara al día de mañana';
 
     const lecturaLiqWS = lecturaDeLiquidez(results['4h'].rawData?.candles || [], results['4h'].structure, results['4h'].recommendation);
     const DIVW = '━━━━━━━━━━━━━━━━━━━━';
-    const _wsCard = `${label} — <b>BTC/USDT</b>\n` +
-      `💰 <code>$${price.toFixed(0)}</code> · Sesgo <b>${lean}</b>\n` +
-      `📊 1h ${results['1h'].recommendation} · 4h ${results['4h'].recommendation} · 1D ${results['1d'].recommendation}\n` +
-      `📍 Soporte <code>$${(m4h.support||0).toFixed(0)}</code> · Resistencia <code>$${(m4h.resistance||0).toFixed(0)}</code>\n` +
-      `<i>${contexto}</i> · pulso informativo, no es señal de entrada.`;
-    const _wsDet = (
+    let _lvWS = ''; try{ const h1 = await fetchTokenData('BTC','1h').catch(()=>null); const lv = h1?.candles ? await nivelesLiquidacion('BTC', h1.candles) : null; _lvWS = bloqueLiq({ liqLv: lv }); }catch(e){}
+    const _wsCard = `<b>${label} · BTC/USDT</b>\n` +
+      `Precio <code>$${price.toFixed(0)}</code> · Sesgo <b>${sinEmoji(String(lean))}</b>\n` +
+      `Marcos: 1h ${results['1h'].recommendation} · 4h ${results['4h'].recommendation} · 1D ${results['1d'].recommendation}\n` +
+      `Soporte <code>$${(m4h.support||0).toFixed(0)}</code> · Resistencia <code>$${(m4h.resistance||0).toFixed(0)}</code>\n\n` +
+      `<b>Tesis</b>\n${sinEmoji(tesis)}\n\n` +
+      _lvWS +
+      `<i>${contexto} · pulso informativo, no es señal de entrada.</i>`;
+    const _wsDet0 = (
       `${DIVW}\n📊 <b>MULTI-TIMEFRAME</b>\n` +
       `1h → ${results['1h'].recommendation}\n` +
       `4h → ${results['4h'].recommendation}\n` +
@@ -244,8 +294,9 @@ async function runMarketPulse(state, capitalFlow){
       `${parrafo}\n\n` +
       `⚠️ Pulso informativo del mercado, no es una señal de entrada.`
     );
+    const _wsDet = sinEmoji(_wsDet0).replace(/(^|\n)━+\n/g,'$1');
     sendPromises.push(sendTelegram(_wsCard));
-    { let _d=String(_wsDet); if(_d.length>3600){ const cut=_d.lastIndexOf('\n\n',3600); _d=_d.slice(0,cut>500?cut:3600)+'\n…'; } sendPromises.push(sendTelegram(`📎 <b>Detalle · Wall Street</b>\n<blockquote expandable>${_d}</blockquote>`, { permitirRepetido: true })); }
+    { let _d=String(_wsDet); if(_d.length>3600){ const cut=_d.lastIndexOf('\n\n',3600); _d=_d.slice(0,cut>500?cut:3600)+'\n…'; } sendPromises.push(sendTelegram(`<b>Detalle · Wall Street</b>\n<blockquote expandable>${_d}</blockquote>`, { permitirRepetido: true })); }
     state.lastMarketPulse = { date: todayKey2, type };
   }catch(e){ console.error('Error en el análisis de Wall Street:', e.message); }
 }
@@ -381,18 +432,18 @@ function lecturaDeLiquidez(candles, estructura, dirTesis, candles4h){
     // 1 y 2: liquidez más cercana arriba y abajo, con su fuerza
     const arriba = liq?.cercanaArriba || liq?.lejanaArriba;
     const abajo  = liq?.cercanaAbajo  || liq?.lejanaAbajo;
-    if(arriba) lineas.push(`• Más cercana arriba: <code>$${fmtPrecio(arriba.precio)}</code> (${arriba.distPct.toFixed(1)}%) — ${fuerzaTxt(arriba.toques)} (${arriba.toques} toques)${arriba.consumida?' · ya barrida':''}`);
-    if(abajo)  lineas.push(`• Más cercana abajo: <code>$${fmtPrecio(abajo.precio)}</code> (${abajo.distPct.toFixed(1)}%) — ${fuerzaTxt(abajo.toques)} (${abajo.toques} toques)${abajo.consumida?' · ya barrida':''}`);
+    if(arriba) lineas.push(`▲ Arriba: <code>$${fmtPrecio(arriba.precio)}</code> (+${arriba.distPct.toFixed(1)}%) · ${fuerzaTxt(arriba.toques)}, ${arriba.toques} toques${arriba.consumida?' · ya barrida':''}`);
+    if(abajo)  lineas.push(`▼ Abajo: <code>$${fmtPrecio(abajo.precio)}</code> (−${abajo.distPct.toFixed(1)}%) · ${fuerzaTxt(abajo.toques)}, ${abajo.toques} toques${abajo.consumida?' · ya barrida':''}`);
 
     // 3: cuál es la más fuerte
     let ladoFuerte = null;
     if(arriba && abajo){
       ladoFuerte = arriba.toques > abajo.toques ? 'arriba' : abajo.toques > arriba.toques ? 'abajo' : 'pareja';
-      lineas.push(`• Liquidez más fuerte: <b>${ladoFuerte==='pareja'?'pareja de los dos lados':ladoFuerte}</b>`);
-    } else if(arriba){ ladoFuerte='arriba'; lineas.push('• Liquidez más fuerte: <b>arriba</b> (abajo no hay nivel claro)'); }
-    else if(abajo){ ladoFuerte='abajo'; lineas.push('• Liquidez más fuerte: <b>abajo</b> (arriba no hay nivel claro)'); }
+      lineas.push(`Predomina: <b>${ladoFuerte==='pareja'?'equilibrada (sin lado dominante)':ladoFuerte}</b>`);
+    } else if(arriba){ ladoFuerte='arriba'; lineas.push('Predomina: <b>arriba</b> (abajo sin nivel claro)'); }
+    else if(abajo){ ladoFuerte='abajo'; lineas.push('Predomina: <b>abajo</b> (arriba sin nivel claro)'); }
 
-    if(perfil?.poc) lineas.push(`• POC (mayor volumen): <code>$${fmtPrecio(perfil.poc)}</code>`);
+    if(perfil?.poc){ const dp=(perfil.poc-precio)/precio*100; lineas.push(`POC (zona de mayor volumen): <code>$${fmtPrecio(perfil.poc)}</code> (${dp>=0?'+':'−'}${Math.abs(dp).toFixed(1)}%)${Math.abs(dp)>8?' · lejos del precio, solo referencia':''}`); }
 
     // ═══ LIQUIDEZ DEL MARCO MAYOR ═══
     // Los niveles de 4h pesan más: llevan semanas acumulando órdenes. Cuando uno de 15m
@@ -403,8 +454,8 @@ function lecturaDeLiquidez(candles, estructura, dirTesis, candles4h){
         liq4h = detectLiquidezPorHorizonte(candles4h);
         const a4 = liq4h?.cercanaArriba || liq4h?.lejanaArriba;
         const b4 = liq4h?.cercanaAbajo || liq4h?.lejanaAbajo;
-        if(a4) lineas.push(`• <b>4h</b> arriba: <code>$${fmtPrecio(a4.precio)}</code> (${a4.distPct.toFixed(1)}%) — ${fuerzaTxt(a4.toques)}`);
-        if(b4) lineas.push(`• <b>4h</b> abajo: <code>$${fmtPrecio(b4.precio)}</code> (${b4.distPct.toFixed(1)}%) — ${fuerzaTxt(b4.toques)}`);
+        if(a4) lineas.push(`▲ 4h: <code>$${fmtPrecio(a4.precio)}</code> (+${a4.distPct.toFixed(1)}%) · ${fuerzaTxt(a4.toques)}`);
+        if(b4) lineas.push(`▼ 4h: <code>$${fmtPrecio(b4.precio)}</code> (−${b4.distPct.toFixed(1)}%) · ${fuerzaTxt(b4.toques)}`);
 
         // ¿Coincide algún nivel de 15m con uno de 4h? Ese es el nivel que hay que mirar.
         const coincide = (n1, n2) => n1 && n2 && Math.abs(n1.precio - n2.precio)/n2.precio < 0.012;
@@ -425,16 +476,16 @@ function lecturaDeLiquidez(candles, estructura, dirTesis, candles4h){
       const cercaAbajo  = abajo  && !abajo.consumida  && abajo.distPct  <= 2;
 
       if(cercaArriba && k >= 70){
-        interpretacion.push(`Hay liquidez a solo ${arriba.distPct.toFixed(1)}% arriba y el Estocástico está en ${k.toFixed(0)} (agotado). Lo más probable es que el precio vaya a buscar esa liquidez y después se dé vuelta — sería un barrido, no una continuación.`);
+        interpretacion.push(`Hay liquidez a solo ${arriba.distPct.toFixed(1)}% arriba y el Estocástico está en ${k.toFixed(0)} (agotado). Es probable que el precio barra esa liquidez y luego revierta: sería un barrido, no una continuación.`);
       } else if(cercaAbajo && k <= 30){
-        interpretacion.push(`Hay liquidez a solo ${abajo.distPct.toFixed(1)}% abajo y el Estocástico está en ${k.toFixed(0)} (agotado a la baja). Lo más probable es que el precio vaya a buscar esa liquidez y después rebote.`);
+        interpretacion.push(`Hay liquidez a solo ${abajo.distPct.toFixed(1)}% abajo y el Estocástico está en ${k.toFixed(0)} (agotado a la baja). Es probable que el precio barra esa liquidez y luego rebote.`);
       } else if(cercaArriba && k < 60){
         interpretacion.push(`Hay liquidez a ${arriba.distPct.toFixed(1)}% arriba y el Estocástico en ${k.toFixed(0)} todavía tiene recorrido. Hay espacio real para que el precio llegue hasta esa zona.`);
       } else if(cercaAbajo && k > 40){
         interpretacion.push(`Hay liquidez a ${abajo.distPct.toFixed(1)}% abajo y el Estocástico en ${k.toFixed(0)} tiene espacio para bajar. Hay recorrido hacia esa zona.`);
       } else if(ladoFuerte && ladoFuerte!=='pareja'){
         const obj = ladoFuerte==='arriba' ? arriba : abajo;
-        interpretacion.push(`La liquidez más fuerte está ${ladoFuerte}, a ${obj.distPct.toFixed(1)}%, con el Estocástico en ${k.toFixed(0)}. Ese es el imán principal del precio por ahora.`);
+        interpretacion.push(`La liquidez más fuerte está ${ladoFuerte}, a ${obj.distPct.toFixed(1)}%, con el Estocástico en ${k.toFixed(0)}. Es el principal punto de atracción del precio por ahora.`);
       }
 
       // La confluencia entre marcos es la señal más fuerte de todas
@@ -445,7 +496,7 @@ function lecturaDeLiquidez(candles, estructura, dirTesis, candles4h){
       // Advertencia si la liquidez fuerte va en contra de la tesis
       if(dirTesis && ladoFuerte && ladoFuerte!=='pareja'){
         const enContra = (dirTesis==='LONG' && ladoFuerte==='abajo') || (dirTesis==='SHORT' && ladoFuerte==='arriba');
-        if(enContra) interpretacion.push(`⚠️ Ojo: la liquidez más fuerte está ${ladoFuerte}, o sea en contra de esta operación. El precio puede ir a buscarla primero antes de girar a favor.`);
+        if(enContra) interpretacion.push(`⚠️ Atención: la liquidez dominante está ${ladoFuerte}, en contra de esta operación. El precio podría barrerla antes de moverse a favor.`);
       }
     }
 
@@ -454,7 +505,7 @@ function lecturaDeLiquidez(candles, estructura, dirTesis, candles4h){
       interpretacion: interpretacion.join(' '),
       ladoFuerte,
       liq4h, confluencia,
-      texto: `💧 <b>LECTURA DE LIQUIDEZ</b>\n${lineas.join('\n')}\n\n📊 Estocástico: <b>${estadoStoch}</b>${k!=null?` (${k.toFixed(0)})`:''}\n\n🧠 <i>${interpretacion.join(' ') || 'Sin una lectura clara todavía: no hay niveles de liquidez suficientemente definidos cerca del precio.'}</i>`,
+      texto: `<b>LIQUIDEZ</b>\n${lineas.join('\n')}\nEstocástico: <b>${estadoStoch}</b>${k!=null?` (${k.toFixed(0)})`:''}\n\n<b>Lectura:</b> <i>${interpretacion.join(' ') || 'Sin niveles de liquidez definidos cerca del precio; no hay una lectura direccional clara.'}</i>`,
     };
   }catch(e){ registrarFallo(`null#5`, e); return null; }
 }
@@ -776,6 +827,21 @@ function calidadSenal(score, estr, chainTxt){
   const g = p>=5 ? 'A' : p>=3 ? 'B' : 'C';
   return { g, p, txt: g==='A' ? '🟢 A · confluencia fuerte' : g==='B' ? '🟡 B · aceptable' : '🔴 C · cuidado: poca confluencia' };
 }
+
+const sinEmoji = t => String(t||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{FE0F}\u{200D}]/gu,'').replace(/[ \t]+\n/g,'\n').replace(/ {2,}/g,' ').trim();
+const DIV_ = '━━━━━━━━━━━━━━━━━━━━';
+const SGN = v => (v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';
+// Datos medidos que apoyan o contradicen la dirección de la tesis (MMD BTC/ETH, divergencia RSI+MACD, régimen, liquidez)
+function datosVsTesis(rec, fxU, candles, ladoFuerte){
+  const chk = [], marca = (ok, txt) => chk.push({ok, txt}); fxU = fxU || {};
+  try{ const m = fxU.mmd; if(m) marca(m.lado===rec, `BTC vs ETH (MMD): divergencia ${m.lado==='LONG'?'alcista':'bajista'}`); else marca(null, 'BTC vs ETH (MMD): sin divergencia'); }catch(e){}
+  try{ const dv = detectDivergencia(candles); if(dv) marca((dv.tipo==='alcista'?'LONG':'SHORT')===rec, `Divergencia RSI+MACD ${dv.tipo}`); else marca(null, 'Divergencia RSI+MACD: ninguna'); }catch(e){}
+  try{ if(fxU.regimen){ const [tp,dr]=fxU.regimen.split(':'); if(tp==='TENDENCIA') marca(dr===rec, `Régimen: tendencia ${dr==='LONG'?'alcista':'bajista'}`); else marca(null, 'Régimen: rango'); } }catch(e){}
+  try{ if(ladoFuerte && ladoFuerte!=='pareja'){ const ec=(rec==='LONG'&&ladoFuerte==='abajo')||(rec==='SHORT'&&ladoFuerte==='arriba'); marca(!ec, `Liquidez dominante ${ladoFuerte}`); } else marca(null, 'Liquidez: sin lado dominante'); }catch(e){}
+  const lst=(t,g)=>g.length?`<b>${t} (${g.length})</b>\n${g.map(x=>'· '+x.txt).join('\n')}\n`:'';
+  return lst('A favor',chk.filter(x=>x.ok===true)) + lst('En contra',chk.filter(x=>x.ok===false)) + lst('Neutral',chk.filter(x=>x.ok==null));
+}
+const bloqueLiq = fxU => { const t = lineaLiquidaciones(fxU && fxU.liqLv); return t ? `<b>Liquidaciones estimadas</b>\n${t}\n\n` : ''; };
 
 async function sendTelegram(text, opciones = {}){
   // Los mensajes importantes (señales, cierres) nunca se filtran: si se repiten, es porque
@@ -1289,6 +1355,7 @@ async function fxHook(state, symbol, tag, result){
     const c1h = d1?.candles, c4h = d4?.candles; if(!c1h?.length || !c4h?.length) return;
     const ctx = await fxContexto(); let regimen = null; try{ regimen = regimenMercado(c4h); }catch(e){}
     _fxUlt[symbol] = fotoFactores({ c1h, c4h, result, mmd: ctx.mmd, regimen });
+    try{ _fxUlt[symbol].liqLv = await nivelesLiquidacion(symbol, c1h); }catch(e){}
     const pp = pingPong(c1h, c4h);
     if(pp?.senal?.valida){
       state.shadowFx = state.shadowFx || [];
@@ -1473,29 +1540,21 @@ async function scanForTheses(state, candidates, capitalFlow, btcReference4h){
       const lecturaLiqRadar = lecturaDeLiquidez(data.candles, result.structure, result.recommendation);
       const DIVR = '━━━━━━━━━━━━━━━━━━━━';
       const pctR = (v) => ((v-result.metrics.price)/result.metrics.price*100);
+      const esL = result.recommendation==='LONG';
+      const rrR = Math.abs(theoSetup.t2-result.metrics.price)/Math.max(1e-12,Math.abs(theoSetup.stop-result.metrics.price));
+      const sgn = v => (v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
+      const rec = result.recommendation, fxU = _fxUlt[symbol] || {};
       sendPromises.push(sendTelegram(
-        `🔭 <b>EN RADAR — $${symbol}${tag||''}</b>\n` +
-        `${DIVR}\n` +
-        `📊 Score: <b>${best.toFixed(1)}/10</b>\n` +
-        `🎯 Confianza: <b>${result.confidence}%</b>\n` +
-        `${result.recommendation==='LONG'?'📈':'📉'} Dirección probable: <b>${result.recommendation}</b>\n` +
-        `🧩 Detectado por: ${razonesDeteccion || 'confluencia general del comité'}\n\n` +
-
-        `${DIVR}\n⏳ <b>QUÉ TIENE QUE PASAR EN 15m</b>\n` +
-        `Se confirma si:\n` +
-        `1. Rompe <code>$${fmtPrecio(nivelClave)}</code> (${nivelLabel} en 4h) con volumen\n` +
-        `2. Aparece un Bear/Bull Trap a favor\n` +
-        `3. Confluencia fuerte (MACD + Estocástico + estructura)\n\n` +
-
-        `${DIVR}\n📐 <b>SETUP ESTIMADO</b> <i>(puede cambiar)</i>\n` +
-        `Entrada: <code>$${fmtPrecio(result.metrics.price)}</code>\n` +
-        `Stop: <code>$${fmtPrecio(theoSetup.stop)}</code> (${pctR(theoSetup.stop).toFixed(2)}%)\n` +
-        `TP1: <code>$${fmtPrecio(theoSetup.t1)}</code> (${pctR(theoSetup.t1)>=0?'+':''}${pctR(theoSetup.t1).toFixed(2)}%)\n` +
-        `TP2 (cierre): <code>$${fmtPrecio(theoSetup.t2)}</code> (${pctR(theoSetup.t2)>=0?'+':''}${pctR(theoSetup.t2).toFixed(2)}%)\n\n` +
-
-        (lecturaLiqRadar ? `${DIVR}\n${lecturaLiqRadar.texto}\n\n` : '') +
-
-        `${DIVR}\n⚠️ <b>Todavía NO es una entrada.</b> Te aviso si se confirma.`
+        `<b>$${symbol}${tag||''} · RADAR ${rec}</b>\n` +
+        `Score ${best.toFixed(1)}/10 · Confianza ${result.confidence}%\n` +
+        `Confirma con ruptura de <code>$${fmtPrecio(nivelClave)}</code> (${nivelLabel} 4h) y volumen\n\n` +
+        datosVsTesis(rec, fxU, data.candles, lecturaLiqRadar?.ladoFuerte) + `\n` + bloqueLiq(fxU) +
+        `Entrada <code>$${fmtPrecio(result.metrics.price)}</code>\n` +
+        `Stop <code>$${fmtPrecio(theoSetup.stop)}</code> (${sgn(pctR(theoSetup.stop))})\n` +
+        `TP1 <code>$${fmtPrecio(theoSetup.t1)}</code> (${sgn(pctR(theoSetup.t1))})\n` +
+        `TP2 <code>$${fmtPrecio(theoSetup.t2)}</code> (${sgn(pctR(theoSetup.t2))})\n` +
+        `R:R 1:${rrR.toFixed(1)}\n\n` +
+        `<i>Aún no es entrada. Se avisa al confirmarse.</i>`
       ));
     }catch(e){ console.error('Error escaneando', symbol, e.message); }
     await new Promise(res=>setTimeout(res, 300));
@@ -2953,20 +3012,23 @@ async function confirmTheses(state, capitalFlow){
         const _det = (_largo.split('\u0001')[1] || '').trim();
         const _lado = thesis.dir==='LONG';
         const _cadena = (chainLine||'').replace(/^⛓ On-chain BTC \(ayer\): /,'').trim();
+        const _fxC = _fxUlt[thesis.symbol] || {};
+        const _conf = (result15.committee||[]).filter(g=>g.vote===thesis.dir).slice(0,4).map(g=>sinEmoji(g.name).replace(/^Dios\s+(de\s+)?/,'')).join(', ');
         const _card =
-          `${_lado?'🟢':'🔴'} <b>${thesis.dir} · $${thesis.symbol}${thesis.tag||''}</b>  <b>${_sc.toFixed(1)}</b>/10\n` +
-          `<b>${calidad.txt}</b>\n\n` +
-          `📌 Entrada <code>$${fmtPrecio(entryPrice)}</code>\n` +
-          `🛑 Stop <code>$${fmtPrecio(setup.stop)}</code> (${pct(setup.stop).toFixed(2)}%)\n` +
-          `🎯 TP1 <code>$${fmtPrecio(setup.t1)}</code> (${pct(setup.t1)>=0?'+':''}${pct(setup.t1).toFixed(2)}%) · R:R ${rrTp1}\n` +
-          `🎯 TP2 <code>$${fmtPrecio(setup.t2)}</code> (${pct(setup.t2)>=0?'+':''}${pct(setup.t2).toFixed(2)}%) · R:R ${rrTp2}\n` +
-          `Riesgo ${(riskPct*100).toFixed(1)}% · ${setup.leverage}\n\n` +
-          `<b>Por qué:</b> ${estr.corto || '⚪ sin patrón'}\n` +
-          (confluenciaLineas ? confluenciaLineas.split('\n').slice(0,3).join(' · ') + '\n' : '') +
-          (_cadena ? `⛓ ${_cadena.replace(/\n/g,' ')}\n` : '') +
-          (estr.plan ? `🧭 Plan estrategia: $${fmtPrecio(estr.plan.e)} → $${fmtPrecio(estr.plan.tp)} · stop $${fmtPrecio(estr.plan.sl)} · R:R 1:${estr.plan.rr.toFixed(1)}${estr.plan.rr<2?' ⚠️':''}\n` : '') +
-          `\n❌ Invalida: ${invalidacion}\n` +
-          `💰 ${acc.capital.toFixed(2)} USDT · cuenta #${acc.id}\n` +
+          `<b>${thesis.dir} · $${thesis.symbol}${thesis.tag||''}</b>  ·  ${_sc.toFixed(1)}/10\n` +
+          `<i>Señal confirmada · ${sinEmoji(calidad.txt)}</i>\n\n` +
+          `Entrada <code>$${fmtPrecio(entryPrice)}</code>\n` +
+          `Stop <code>$${fmtPrecio(setup.stop)}</code> (${SGN(pct(setup.stop))})\n` +
+          `TP1 <code>$${fmtPrecio(setup.t1)}</code> (${SGN(pct(setup.t1))}) · R:R ${rrTp1}\n` +
+          `TP2 <code>$${fmtPrecio(setup.t2)}</code> (${SGN(pct(setup.t2))}) · R:R ${rrTp2}\n` +
+          `Riesgo ${(riskPct*100).toFixed(1)}% del capital · ${setup.leverage}\n\n` +
+          `<b>Estructura:</b> ${sinEmoji(estr.corto) || 'sin patrón'}\n` +
+          (_conf ? `<b>Respaldo:</b> ${_conf}\n` : '') +
+          (_cadena ? `<b>On-chain:</b> ${sinEmoji(_cadena.replace(/\n/g,' '))}\n` : '') +
+          `\n` + datosVsTesis(thesis.dir, _fxC, data15.candles, lecturaLiq?.ladoFuerte) + `\n` + bloqueLiq(_fxC) +
+          (estr.plan ? `<b>Plan de estrategia:</b> $${fmtPrecio(estr.plan.e)} → $${fmtPrecio(estr.plan.tp)} · stop $${fmtPrecio(estr.plan.sl)} · R:R 1:${estr.plan.rr.toFixed(1)}${estr.plan.rr<2?' (bajo)':''}\n\n` : '') +
+          `Invalida: ${invalidacion}\n` +
+          `Capital ${acc.capital.toFixed(2)} USDT · cuenta #${acc.id}\n` +
           `<i>Solo educativo. DYOR.</i>`;
         sendPromises.push(sendTelegram(_card, { permitirRepetido: true }));
         if(_det){
@@ -3480,6 +3542,7 @@ async function main(){
 
   console.log('--- Fase 0.5: chequeando si es apertura/cierre de Wall Street (análisis informativo de BTC) ---');
   await runMarketPulse(state, capitalFlow);
+  await runAnalisisDiario(state, capitalFlow);
 
   console.log('--- Fase 1: gestionando tesis ACTIVAS (TP/SL/breakeven) ---');
   await manageActiveTheses(state);
@@ -3649,20 +3712,19 @@ async function main(){
         if(inf){
           const bloque = (m) => !m ? '' :
             `<b>${m.marco.toUpperCase()}</b> · ${m.estructura}\n` +
-            `Cierre $${fmtPrecio(m.cierre)} (${m.cambioPct >= 0 ? '+' : ''}${m.cambioPct}%) · ${m.caracterVela}\n` +
-            (m.evento ? `🔔 <b>${m.evento.tipo}</b> — ${m.evento.texto}\n` : '') +
-            `<i>${m.queRompe}</i>\n\n`;
-
-          const icono = inf.veredicto.includes('CAMBIO') ? '🔄'
-                      : inf.veredicto.includes('ALCISTA') ? '🟢'
-                      : inf.veredicto.includes('BAJISTA') ? '🔴' : '⚪';
+            `Cierre $${fmtPrecio(m.cierre)} (${SGN(m.cambioPct)}) · ${sinEmoji(m.caracterVela)}\n` +
+            (m.evento ? `Evento: <b>${sinEmoji(m.evento.tipo)}</b> — ${sinEmoji(m.evento.texto)}\n` : '') +
+            `<i>${sinEmoji(m.queRompe)}</i>\n\n`;
+          let _lvS = ''; try{ const h1 = await fetchTokenData('BTC','1h').catch(()=>null); const lv = h1?.candles ? await nivelesLiquidacion('BTC', h1.candles) : null; _lvS = bloqueLiq({ liqLv: lv }); }catch(e){}
 
           await sendTelegram(
-            `${icono} <b>BTC · CIERRE SEMANAL</b>\n` +
-            `${inf.veredicto}\n\n` +
+            `<b>BTC · CIERRE SEMANAL</b>\n` +
+            `Veredicto: <b>${sinEmoji(inf.veredicto)}</b>${sm?.price?` · Precio $${fmtPrecio(sm.price)}`:''}\n` +
+            `${DIV_}\n` +
             bloque(eMen) + bloque(eSem) + bloque(e4h) +
-            `<b>Lectura</b>\n${inf.texto}\n\n` +
-            `<i>Próximo informe el domingo que viene, después del cierre de la vela semanal.</i>`,
+            `${DIV_}\n<b>Lectura</b>\n${sinEmoji(inf.texto)}\n\n` +
+            _lvS +
+            `<i>Próximo informe: domingo, tras el cierre de la vela semanal.</i>`,
             { permitirRepetido: true }
           );
           state.ultimoInformeBTC = semanaActual;

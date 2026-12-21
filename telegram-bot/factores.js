@@ -131,3 +131,47 @@ export async function evaluarShadowFx(state, fetchTokenData){
   const ev = (state.shadowFx || []).filter(s => s.evaluada && ['habría ganado', 'habría perdido'].includes(s.resultado));
   if(ev.length >= 5){ const g = ev.filter(s => s.resultado === 'habría ganado').length; console.log(`  → Ping-pong (observación): ${ev.length} evaluadas, ${(g / ev.length * 100).toFixed(0)}% habrían ganado.`); }
 }
+
+// ── Niveles de liquidación estimados (mismo método que la capa "Niveles de liquidación en el tiempo" de la app) ──
+// Cada suba de Open Interest en una vela se reparte entre longs/shorts según dónde cerró la vela y entre
+// apalancamientos 10/25/50/100x; el nivel "vive" hasta que el precio lo toca. Es una ESTIMACIÓN, no datos del exchange.
+const LV_LEV = [[10, .30], [25, .30], [50, .25], [100, .15]], LV_MM = 0.005;
+export async function nivelesLiquidacion(symbol, c1h){
+  try{
+    if(!c1h || c1h.length < 60) return null;
+    const pair = String(symbol).toUpperCase().replace(/USDT$/, '') + 'USDT';
+    const r = await fetch(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${pair}&period=1h&limit=500`);
+    if(!r.ok) return null; const rows = await r.json(); if(!Array.isArray(rows) || rows.length < 20) return null;
+    const H = 3600000, oi = new Map(rows.map(x => [Math.floor(+x.timestamp / H), +x.sumOpenInterest]));
+    const oiAt = t => oi.get(Math.floor(t / H));
+    const n = c1h.length, from = Math.max(1, n - 480), all = [];
+    for(let i = from; i < n; i++){
+      const a = oiAt(c1h[i-1].t), b = oiAt(c1h[i].t); if(a == null || b == null) continue; const d = b - a; if(!(d > 0)) continue;
+      const k = c1h[i], px = (k.h + k.l + k.c) / 3, usd = d * px, rg = (k.h - k.l) || 1, pL = Math.min(1, Math.max(0, (k.c - k.l) / rg));
+      for(const [lev, w] of LV_LEV) for(const side of ['L', 'S']){
+        const u = usd * w * (side === 'L' ? pL : 1 - pL); if(!(u > 0)) continue;
+        const p = side === 'L' ? k.c * (1 - 1 / lev + LV_MM) : k.c * (1 + 1 / lev - LV_MM); let tocado = false;
+        for(let q = i + 1; q < n; q++){ if(side === 'L' ? c1h[q].l <= p : c1h[q].h >= p){ tocado = true; break; } }
+        if(!tocado) all.push({ p, usd: u, side });
+      }
+    }
+    if(!all.length) return null;
+    const px = c1h[n-1].c, L = all.filter(x => x.side === 'L'), S = all.filter(x => x.side === 'S');
+    // se agrupan niveles cercanos (bandas de 0.5% de precio) para medir cuánto se acumula en una misma zona
+    const zonas = arr => { const m = new Map(); for(const x of arr){ const k = Math.round(Math.log(x.p) / 0.005), z = m.get(k) || { pu: 0, usd: 0 }; z.pu += x.p * x.usd; z.usd += x.usd; m.set(k, z); } return [...m.values()].map(z => ({ p: z.pu / z.usd, usd: z.usd })); };
+    const top = (arr, arriba) => zonas(arr.filter(x => arriba ? x.p > px : x.p < px)).sort((x, y) => y.usd - x.usd)[0] || null;
+    const sum = a => a.reduce((s, x) => s + x.usd, 0);
+    const f = x => x ? { p: x.p, usd: x.usd, dist: (x.p - px) / px * 100 } : null;
+    return { px, longsAbajo: f(top(L, false)), shortsArriba: f(top(S, true)), usdL: sum(L), usdS: sum(S), nL: L.length, nS: S.length };
+  }catch(e){ return null; }
+}
+export function lineaLiquidaciones(lv){
+  if(!lv) return '';
+  const M = v => v >= 1e9 ? (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? (v/1e6).toFixed(1) + 'M' : (v/1e3).toFixed(0) + 'K';
+  const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
+  const p = [];
+  if(lv.shortsArriba) p.push(`Shorts arriba ≈ $${M(lv.shortsArriba.usd)} en ${lv.shortsArriba.p.toPrecision(6)} (${sg(lv.shortsArriba.dist)})`);
+  if(lv.longsAbajo) p.push(`Longs abajo ≈ $${M(lv.longsAbajo.usd)} en ${lv.longsAbajo.p.toPrecision(6)} (${sg(lv.longsAbajo.dist)})`);
+  const dom = lv.usdL > lv.usdS * 1.15 ? 'más longs que shorts por liquidar' : lv.usdS > lv.usdL * 1.15 ? 'más shorts que longs por liquidar' : 'longs y shorts parejos';
+  return p.join('\n') + `\nBalance: ${dom} (estimado)`;
+}
