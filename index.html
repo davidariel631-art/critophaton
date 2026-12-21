@@ -2593,12 +2593,12 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     // lightweight-charts exige un marcador por (tiempo,posición,texto) como mucho
     const seen=new Set(); const mk=m.filter(x=>{const k=x.time+x.position+x.text; if(seen.has(k)) return false; seen.add(k); return true;});
     cs.setMarkers(mk);
-    const sub=(ser,tipo)=>{ ser.setMarkers(S.ind.div? divList().filter(d=>d.tipo===tipo).map(d=>({time:c[d.b].time,position:d.lado==='SHORT'?'aboveBar':'belowBar',color:d.pos?GOLD:(d.lado==='SHORT'?DN:UP),shape:d.h?'square':'circle'})).sort((x,y)=>x.time-y.time).filter((x,i,a)=>!i||x.time!==a[i-1].time) : []); };
+    const sub=(ser,tipo)=>{ ser.setMarkers(S.ind.div? divList().filter(d=>d.tipo===tipo).map(d=>({time:c[d.b].time,position:d.lado==='SHORT'?'aboveBar':'belowBar',color:d.pos?GOLD:(d.lado==='SHORT'?DN:UP),shape:d.h?'square':'circle',size:.7})).sort((x,y)=>x.time-y.time).filter((x,i,a)=>!i||x.time!==a[i-1].time) : []); };
     sub(cvdS,'CVD'); sub(oiS,'OI'); sub(rsiS,'RSI'); sub(mLine,'MACD'); try{ dvChips(); }catch(e){}
     (S.dvLines||[]).forEach(o=>{ try{ o.ch.removeSeries(o.sr); }catch(e){} }); S.dvLines=[];
     if(S.ind.div){ const cv=cvdData().cv, rs=new Map(rsi(c,S.cfg.rsi).map(x=>[x.time,x.value])), mcm=new Map(macdCalc(c).map(x=>[x.t,x.m]));
       const lastOf={}; divList().forEach(d=>{ lastOf[d.tipo]=d; }); divList().slice(-12).forEach(d=>{ const ch=d.tipo==='CVD'?cvdChart:d.tipo==='OI'?oiChart:d.tipo==='MACD'?macdChart:rsiChart; const ta=c[d.a].time, tb=c[d.b].time; const va=d.tipo==='CVD'?cv[d.a]?.close:d.tipo==='OI'?oiAt(ta):d.tipo==='MACD'?mcm.get(ta):rs.get(ta), vb=d.tipo==='CVD'?cv[d.b]?.close:d.tipo==='OI'?oiAt(tb):d.tipo==='MACD'?mcm.get(tb):rs.get(tb); if(va==null||vb==null||ta===tb) return;
-        const colr=d.pos?GOLD:(d.lado==='SHORT'?DN:UP); try{ const sr=ch.addLineSeries({color:colr,lineWidth:1,lineStyle:d.pos?2:d.h?1:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null}); sr.setData([{time:ta,value:va},{time:tb,value:vb}]); sr.setMarkers([{time:ta,position:'inBar',color:colr,shape:d.h?'square':'circle',size:.5},Object.assign({time:tb,position:'inBar',color:colr,shape:d.h?'square':'circle',size:.5},lastOf[d.tipo]===d?{text:(d.pos?'¿':'')+d.tipo+(d.lado==='SHORT'?'↓':'↑')}:{})]); S.dvLines.push({ch,sr}); }catch(e){} }); }
+        const colr=d.pos?GOLD:(d.lado==='SHORT'?DN:UP); try{ const sr=ch.addLineSeries({color:colr,lineWidth:1,lineStyle:d.pos?1:d.h?2:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null}); sr.setData([{time:ta,value:va},{time:tb,value:vb}]); sr.setMarkers([{time:ta,position:'inBar',color:colr,shape:d.h?'square':'circle',size:.7},Object.assign({time:tb,position:'inBar',color:colr,shape:d.h?'square':'circle',size:.7},lastOf[d.tipo]===d?{text:(d.pos?'¿':'')+d.tipo+(d.lado==='SHORT'?'↓':'↑')}:{})]); S.dvLines.push({ch,sr}); }catch(e){} }); }
   }
 
   function calor(){
@@ -7940,7 +7940,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1798000000';
+/*KR_BUILD*/const KR_BUILD='1798020000';
 (function krRemoteUpdate(){ try{ if(location.hostname!=='localhost'||window.__G2||!window.caches) return; const sl=(window.KRAX_REPO&&!/__/.test(window.KRAX_REPO))?window.KRAX_REPO:'davidariel631-art/critophaton', [ow,rp]=sl.split('/'); let busy=false;
   // La APK trae una copia congelada de la página. Acá se baja la versión nueva desde GitHub Pages, se guarda
   // en el caché 'kr-remote' y el service worker la sirve en lugar de la copia vieja de la APK.
