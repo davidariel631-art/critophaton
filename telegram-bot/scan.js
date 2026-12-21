@@ -33,8 +33,9 @@ import {
   fetchTokenData, fetchMacroTrend, fetchRelevantNews,
   fetchOpenInterestTrend, fetchFundingTrend, divergenciasFlujo, fetchDerivadosLibres, lecturaDerivados, fetchCapitalFlowContext, fetchBTCReference, fetchUnlockRisk, fetchUsdStrength,
   confluenceScore15m, fetchFearGreedIndex, getFOMCWindow, getHighImpactMacroWindow, fetchTopTraderRatio, fetchSpotFuturesFlow, computeLiquidityProfile, rsi, stochasticOscillator, macd, adx,
-  computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem
+  computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem, divergenciaMMD, regimenMercado,
 } from '../thehaton-engine.js';
+import { fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -1267,6 +1268,41 @@ async function evaluarShadowSignals(state){
   }
 }
 
+// ═══ FACTORES NUEVOS (MODO OBSERVACIÓN) ═══
+// POC semanal/mensual, VWAP 7d, ping-pong, MMD BTC/ETH, CVD/OI/divergencias. Solo se REGISTRAN junto
+// a cada señal (state.shadowSignals[].fx, tesis.fx y state.shadowFx); no bloquean ni abren nada.
+// Para apagarlo sin tocar código: variable de entorno FX_OFF=1.
+const _fxUlt = {};
+let _fxCtx = { t: 0, mmd: null };
+async function fxContexto(){
+  if(Date.now() - _fxCtx.t < 10*60*1000) return _fxCtx;
+  try{
+    const [b, e] = await Promise.all([fetchTokenData('BTC','4h').catch(()=>null), fetchTokenData('ETH','4h').catch(()=>null)]);
+    _fxCtx = { t: Date.now(), mmd: (b?.candles && e?.candles) ? divergenciaMMD(b.candles, e.candles) : null };
+  }catch(e){ _fxCtx = { t: Date.now(), mmd: null }; }
+  return _fxCtx;
+}
+async function fxHook(state, symbol, tag, result){
+  try{
+    if(process.env.FX_OFF === '1') return;
+    const [d1, d4] = await Promise.all([fetchTokenData(symbol,'1h').catch(()=>null), fetchTokenData(symbol,'4h').catch(()=>null)]);
+    const c1h = d1?.candles, c4h = d4?.candles; if(!c1h?.length || !c4h?.length) return;
+    const ctx = await fxContexto(); let regimen = null; try{ regimen = regimenMercado(c4h); }catch(e){}
+    _fxUlt[symbol] = fotoFactores({ c1h, c4h, result, mmd: ctx.mmd, regimen });
+    const pp = pingPong(c1h, c4h);
+    if(pp?.senal?.valida){
+      state.shadowFx = state.shadowFx || [];
+      const rec = state.shadowFx.find(s => s.symbol === symbol && s.dir === pp.senal.dir && Date.now() - s.detectadaEn < 6*3600*1000);
+      if(!rec){
+        state.shadowFx.push({ tipo:'pingpong', symbol, tag: tag||'', dir: pp.senal.dir, precio: pp.senal.entrada, stop: pp.senal.stop, tp1: pp.senal.tp1, rr: pp.senal.rr,
+          poc7: pp.poc7, poc30: pp.poc30, toques: pp.toques, seq: pp.secuencia, fx: _fxUlt[symbol], detectadaEn: Date.now(), evaluada: false, resultado: null });
+        if(state.shadowFx.length > 800) state.shadowFx = state.shadowFx.slice(-800);
+        console.log(`  ${symbol}: ping-pong ${pp.senal.dir} registrado en observación (R:R ${pp.senal.rr}, POC7 ${pp.poc7.toPrecision(5)} ↔ POC30 ${pp.poc30.toPrecision(5)}).`);
+      }
+    }
+  }catch(e){ /* observación: nunca interrumpe el escaneo */ }
+}
+
 // ---------- Fase 1: escanear 4h/1D en busca de nuevas tesis (usa el motor completo) ----------
 async function scanForTheses(state, candidates, capitalFlow, btcReference4h){
   const acc = state.account;
@@ -1349,6 +1385,7 @@ async function scanForTheses(state, candidates, capitalFlow, btcReference4h){
       }
 
       updateSharedMemory(state, symbol, result.recommendation);
+      await fxHook(state, symbol, tag, result);
 
       // ═══ SEÑALES SOMBRA ═══
       // Las que quedaron cerca del umbral pero no llegaron. Se registran con lo que hubiera sido
@@ -1367,6 +1404,7 @@ async function scanForTheses(state, candidates, capitalFlow, btcReference4h){
             marketPhase: (()=>{ try{ return detectMarketPhase(data.candles)?.fase ?? null; }catch(e){ registrarFallo(`null#7`, e); return null; } })(),
             detectadaEn: Date.now(),
             // Se evalúa sola más adelante, comparando contra el precio de ese momento
+            fx: _fxUlt[symbol] || null,
             evaluada: false, resultado: null,
           });
           // Se guardan las últimas 200 para no inflar el archivo de estado
@@ -1415,6 +1453,7 @@ async function scanForTheses(state, candidates, capitalFlow, btcReference4h){
         detectedAt: Date.now(), expiresAt: Date.now()+THESIS_EXPIRY_HOURS*3600*1000,
         breakEvenMoved: false, journal: [],
         theoEntry: result.metrics.price, theoStop: theoSetup.stop, theoTp1: theoSetup.t1,
+        fx: _fxUlt[symbol] || null,
       };
       journal(thesis, `Tesis detectada en 4h: ${result.recommendation} (score ${best.toFixed(1)}/10, confianza ${result.confidence}%). ${analystSummary(result)} Bajando a 15m a buscar confirmación de entrada.`);
         hito(thesis, '🔭 Detectada', `score ${best.toFixed(1)}/10 en 4h`);
@@ -3447,6 +3486,7 @@ async function main(){
 
   // Se evalúan las señales sombra de hace 24hs antes de seguir
   await evaluarShadowSignals(state).catch(e=>console.error('Error evaluando sombras:', e.message));
+  await evaluarShadowFx(state, fetchTokenData).catch(e=>console.error('Error evaluando ping-pong:', e.message));
 
   console.log('--- Fase 2: confirmando tesis WATCHING en 15m (motor completo) ---');
   await confirmTheses(state, capitalFlow);
