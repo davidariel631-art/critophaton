@@ -1,6 +1,6 @@
 // Análisis diario de BTC (antes de la apertura de Wall Street y después del cierre, para el día siguiente).
 // Solo INFORMATIVO: no abre operaciones. Recibe datos ya calculados por scan.js y devuelve texto (HTML de Telegram) + gráfico SVG.
-import { pocVentana, vwapVentana } from './factores.js';
+import { pocVentana, vwapVentana, textoVolImplicita } from './factores.js';
 
 const f$ = v => v == null ? '—' : v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toPrecision(5);
 const pc = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
@@ -16,7 +16,7 @@ function nivelesDia(c1h){ // máximo/mínimo del día UTC anterior y del actual
 }
 
 export function analisisDiario(D){
-  const { tipo, c1h, c4h, m4h, flujo, divergencia, mmd, regimen, fundingPct, oiTrend, fundTrend, ratio, liqLv, lecturaLiq, agenda, rsi1d, votos } = D;
+  const { volImp, tipo, c1h, c4h, m4h, flujo, divergencia, mmd, regimen, fundingPct, oiTrend, fundTrend, ratio, liqLv, lecturaLiq, agenda, rsi1d, votos } = D;
   const px = c4h[c4h.length - 1].c, n = c4h.length;
   const closes = c4h.map(x => x.c), e20 = emaArr(closes, 20), e50 = emaArr(closes, 50), e200 = emaArr(closes, 200);
   const chg24 = (px / c4h[Math.max(0, n - 7)].c - 1) * 100;
@@ -81,6 +81,7 @@ export function analisisDiario(D){
   // 7) AGENDA
   const ag = (agenda || []).slice(0, 3).map(e => `${e.nombre} (${e.horas < 24 ? 'en ' + Math.max(0, e.horas).toFixed(0) + ' h' : 'en ' + (e.horas / 24).toFixed(0) + ' días'}, impacto ${e.impacto.toLowerCase()})`);
 
+  const ivT = volImp ? textoVolImplicita(volImp) : ''; try{ const sk = volImp && volImp.exp[0].skew; if(sk != null){ if(sk > 4) sum(-1, 'skew de opciones (cobertura)'); else if(sk < -2) sum(1, 'skew de opciones (demanda de calls)'); } }catch(e){}
   // SESGO por balance de puntos
   const up = pts.filter(x => x.dir > 0).length, dn = pts.filter(x => x.dir < 0).length, dif = up - dn;
   const sesgo = dif >= 2 ? 'ALCISTA' : dif <= -2 ? 'BAJISTA' : 'SIN SESGO CLARO';
@@ -108,7 +109,8 @@ export function analisisDiario(D){
     `<b>4. Derivados</b>\n${derT}\n\n` +
     `<b>5. Niveles clave</b>\n${niv.join('\n')}\n\n` +
     `<b>6. Liquidez</b>\n${liqT}\n\n` +
-    (ag.length ? `<b>7. Agenda macro</b>\n${ag.join('\n')}\n\n` : '') +
+    (ivT ? `<b>7. Opciones (Deribit)</b>\n${ivT}\n\n` : '') +
+    (ag.length ? `<b>8. Agenda macro</b>\n${ag.join('\n')}\n\n` : '') +
     `<b>Plan ${tipo === 'cierre' ? 'para mañana' : 'de hoy'}</b>\n${esc}\n\n` +
     `<i>Análisis informativo, no es señal de entrada ni asesoramiento financiero.</i>`;
 

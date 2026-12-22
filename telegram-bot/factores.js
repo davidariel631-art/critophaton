@@ -175,3 +175,39 @@ export function lineaLiquidaciones(lv){
   const dom = lv.usdL > lv.usdS * 1.15 ? 'más longs que shorts por liquidar' : lv.usdS > lv.usdL * 1.15 ? 'más shorts que longs por liquidar' : 'longs y shorts parejos';
   return p.join('\n') + `\nBalance: ${dom} (estimado)`;
 }
+
+// ── Volatilidad implícita (Deribit): curva por vencimiento + skew puts/calls ──
+const MESES = { JAN:0, FEB:1, MAR:2, APR:3, MAY:4, JUN:5, JUL:6, AUG:7, SEP:8, OCT:9, NOV:10, DEC:11 };
+export function resumenVolImplicita(res){
+  try{
+    if(!Array.isArray(res) || res.length < 20) return null;
+    const por = new Map(); let spot = null;
+    for(const x of res){
+      const m = /^[A-Z]+-(\d{1,2})([A-Z]{3})(\d{2})-(\d+)-([CP])$/.exec(x.instrument_name || ''); if(!m || !(x.mark_iv > 0)) continue;
+      const f = Date.UTC(2000 + +m[3], MESES[m[2]], +m[1], 8), k = +m[4]; if(x.underlying_price) spot = x.underlying_price;
+      const e = por.get(f) || []; e.push({ k, tipo: m[5], iv: x.mark_iv, oi: x.open_interest || 0 }); por.set(f, e);
+    }
+    if(!spot) return null; const ahora = Date.now(), out = [];
+    for(const [f, arr] of [...por.entries()].sort((a, b) => a[0] - b[0])){
+      const dias = (f - ahora) / 864e5; if(dias < 1.5) continue;
+      const cerca = (obj, tgt, t) => arr.filter(o => o.tipo === t).sort((a, b) => Math.abs(a.k - tgt) - Math.abs(b.k - tgt))[0];
+      const atmC = cerca(0, spot, 'C'), atmP = cerca(0, spot, 'P'); if(!atmC || !atmP) continue;
+      const p95 = cerca(0, spot * 0.95, 'P'), c105 = cerca(0, spot * 1.05, 'C');
+      out.push({ f, dias, atm: (atmC.iv + atmP.iv) / 2, skew: p95 && c105 ? p95.iv - c105.iv : null, oi: arr.reduce((s, o) => s + o.oi, 0) });
+      if(out.length >= 5) break;
+    }
+    if(out.length < 2) return null; return { spot, exp: out };
+  }catch(e){ return null; }
+}
+export async function volImplicita(cur = 'BTC'){
+  try{ const r = await fetch(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${cur}&kind=option`); if(!r.ok) return null; return resumenVolImplicita((await r.json()).result); }catch(e){ return null; }
+}
+export function textoVolImplicita(v){
+  if(!v) return '';
+  const e = v.exp, a = e[0], z = e[e.length - 1], fmt = d => new Date(d.f).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+  const curva = e.map(d => `${fmt(d)} ${d.atm.toFixed(0)}%`).join(' · ');
+  const estr = a.atm > z.atm * 1.03 ? 'invertida (el mercado paga más por protegerse a corto plazo: señal de tensión)' : z.atm > a.atm * 1.03 ? 'normal (más incertidumbre a largo plazo: mercado tranquilo)' : 'plana';
+  const sk = a.skew; let skT = '';
+  if(sk != null) skT = sk > 4 ? `Skew ${sk.toFixed(1)} pts: los puts cuestan más que los calls, el mercado se está cubriendo contra una caída.` : sk < -2 ? `Skew ${sk.toFixed(1)} pts: los calls cuestan más que los puts, hay demanda por subas.` : `Skew ${sk.toFixed(1)} pts: sin sesgo claro entre puts y calls.`;
+  return `Volatilidad implícita (ATM): ${curva}\nCurva ${estr}.${skT ? '\n' + skT : ''}`;
+}

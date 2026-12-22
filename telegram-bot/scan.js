@@ -36,7 +36,7 @@ import {
   computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem, divergenciaMMD, regimenMercado,
 } from '../thehaton-engine.js';
 import { analisisDiario, svgAPng } from './diario.js';
-import { nivelesLiquidacion, lineaLiquidaciones, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
+import { nivelesLiquidacion, lineaLiquidaciones, volImplicita, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -106,11 +106,12 @@ async function runAnalisisDiario(state, capitalFlow){
     let regimen = null; try{ regimen = regimenMercado(d4h.candles); }catch(e){}
     let divergencia = null; try{ divergencia = detectDivergencia(d4h.candles); }catch(e){}
     const flujo = calcularPresionFlujo(d4h.candles, 30);
+    const volImp = await volImplicita('BTC');
     const liqLv = await nivelesLiquidacion('BTC', d1h.candles);
     const lecturaLiq = lecturaDeLiquidez(d4h.candles, res4h.structure, res4h.recommendation);
     let agenda = []; try{ agenda = calendarioMacro().proximos.filter(e => e.horas < 72); }catch(e){}
     const fundingPct = (typeof m4h.funding === 'number') ? m4h.funding * 100 : null;
-    const R = analisisDiario({ tipo, c1h: d1h.candles, c4h: d4h.candles, m4h, flujo, divergencia, mmd, regimen, fundingPct, oiTrend: oiT?.trend, ratio, liqLv, lecturaLiq, agenda, rsi1d });
+    const R = analisisDiario({ volImp, tipo, c1h: d1h.candles, c4h: d4h.candles, m4h, flujo, divergencia, mmd, regimen, fundingPct, oiTrend: oiT?.trend, ratio, liqLv, lecturaLiq, agenda, rsi1d });
     const png = await svgAPng(R.svg);
     const cap = `<b>BTC · ${tipo === 'cierre' ? 'plan para mañana' : 'antes de la apertura'}</b>\nSesgo ${R.sesgo} · ${R.up} señales alcistas / ${R.dn} bajistas`;
     if(png) await sendTelegramImagen(png, cap);
