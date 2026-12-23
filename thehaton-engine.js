@@ -2800,6 +2800,9 @@ function computeScore(data, macro, newsItems, sharedMemory, marketContext, btcRe
     nota: 'El volumen y la volatilidad multiplican la señal, no la suman: si el volumen no acompaña o la volatilidad es extrema, toda la señal se achica.',
   };
 
+  // La confluencia de abajo FUERZA bullishness a ±0.9; si la confianza se calculara después, esas señales
+  // mostrarían siempre 90% sin importar cuánto acompañen los demás componentes. Se mide antes de forzarla.
+  const _bullSinConfluencia = bullishness;
   // ---- Confluencia avanzada: cruce Estocástico + estructura SMC + funding (short/long squeeze setup) ----
   let confluenceNote = null;
   if(lastStochK!=null && lastStochK<=20 && structBias==='bull' && data.funding!=null && data.funding<0){
@@ -2812,7 +2815,7 @@ function computeScore(data, macro, newsItems, sharedMemory, marketContext, btcRe
 
   const longScore = Math.max(0, Math.min(10, +(5+5*bullishness).toFixed(1)));
   const shortScore = Math.max(0, Math.min(10, +(10-longScore).toFixed(1)));
-  const confidence = Math.round(Math.abs(bullishness)*100);
+  const confidence = Math.round(Math.abs(confluenceNote ? _bullSinConfluencia : bullishness)*100);
   const bestScore = Math.max(longScore, shortScore);
   let stars = bestScore>=9.5?5 : bestScore>=8?4 : bestScore>=6.5?3 : bestScore>=5?2 : 1;
   // Perfil de trader: conservador exige más confianza para operar, agresivo se conforma con menos
