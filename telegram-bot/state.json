@@ -57945,7 +57945,7 @@
     ],
     "tradesToday": {
       "date": "2026-12-22",
-      "count": 0
+      "count": 1
     },
     "peakCapital": 100,
     "theses": [
@@ -58335,10 +58335,6 @@
           "maxDesdeEntrada": 0.00929,
           "eventos": [
             {
-              "ts": 1797982283244,
-              "precio": 0.00788
-            },
-            {
               "ts": 1797984096698,
               "precio": 0.00786
             },
@@ -58413,21 +58409,25 @@
             {
               "ts": 1798014691049,
               "precio": 0.007866
+            },
+            {
+              "ts": 1798016503956,
+              "precio": 0.007874
             }
           ],
           "ultimaMedicion": {
-            "ts": 1798014691049,
-            "desde": 1797991891049,
+            "ts": 1798016503956,
+            "desde": 1797993703956,
             "velas": 26,
             "low": 0.00762,
-            "high": 0.007866,
-            "precio": 0.007866
+            "high": 0.007903,
+            "precio": 0.007874
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1798014691049,
+        "lastCheckedAt": 1798016503956,
         "lastNarrationAt": 1798012897259
       },
       {
@@ -58722,10 +58722,6 @@
           "maxDesdeEntrada": 0.1325,
           "eventos": [
             {
-              "ts": 1797982283899,
-              "precio": 0.1292
-            },
-            {
               "ts": 1797984097414,
               "precio": 0.1287
             },
@@ -58800,21 +58796,25 @@
             {
               "ts": 1798014691712,
               "precio": 0.1259
+            },
+            {
+              "ts": 1798016504677,
+              "precio": 0.1261
             }
           ],
           "ultimaMedicion": {
-            "ts": 1798014691712,
-            "desde": 1797991891712,
+            "ts": 1798016504677,
+            "desde": 1797993704677,
             "velas": 25,
             "low": 0.1253,
             "high": 0.1283,
-            "precio": 0.1259
+            "precio": 0.1261
           },
           "slTocadoDesdeEntrada": false,
           "tp1TocadoDesdeEntrada": false
         },
         "priceFailCount": 0,
-        "lastCheckedAt": 1798014691712,
+        "lastCheckedAt": 1798016504677,
         "lastNarrationAt": 1797969690063
       },
       {
@@ -58822,7 +58822,7 @@
         "symbol": "LTC",
         "dir": "LONG",
         "tag": "",
-        "status": "WATCHING",
+        "status": "ACTIVE",
         "conviction": 78,
         "detectedAt": 1797953515446,
         "expiresAt": 1798018315446,
@@ -59051,6 +59051,10 @@
           {
             "ts": 1798014700439,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1798016514000,
+            "note": "Entrada CONFIRMADA en 15m (BOS a favor detectado). Entrada: $41.94, Stop: $40.96415, TP1: $43.403775, TP2: $45.154887. riesgo base (2.0%) · patrón de alta calidad (BOS/Bear-Trap): tamaño ligeramente mayor."
           }
         ],
         "theoEntry": 42.02,
@@ -59089,11 +59093,179 @@
             "ts": 1797953515447,
             "etapa": "🔭 Detectada",
             "detalle": "score 7.8/10 en 4h"
+          },
+          {
+            "ts": 1798016514000,
+            "etapa": "🟢 Confirmada",
+            "detalle": "por BOS"
+          },
+          {
+            "ts": 1798016514000,
+            "etapa": "🚀 Entrada",
+            "detalle": "$41.94"
           }
         ],
         "abiertaEnDrawdownAlto": false,
         "drawdownAlDetectar": 1.53,
-        "score4h": 7.8
+        "score4h": 7.8,
+        "score15m": 7.1,
+        "score": 7.8,
+        "confianza": 42,
+        "dataQuality": 76,
+        "marketPhase": "ACUMULACIÓN",
+        "registro": {
+          "componentes": [
+            {
+              "n": "Macro (4h)",
+              "aporte": 1.1,
+              "senal": 1
+            },
+            {
+              "n": "Estructura",
+              "aporte": 0.9,
+              "senal": 1
+            },
+            {
+              "n": "Tendencia",
+              "aporte": 0.63,
+              "senal": 0.6
+            },
+            {
+              "n": "Momentum",
+              "aporte": -0.29,
+              "senal": -0.36
+            },
+            {
+              "n": "Derivados",
+              "aporte": 0.2,
+              "senal": 0.3
+            },
+            {
+              "n": "Dominancias",
+              "aporte": 0,
+              "senal": 0
+            }
+          ],
+          "ajusteCalidad": -0.42,
+          "estocastico": 94.23963655909795,
+          "rsi": 56.396709181508186,
+          "adx": 20.855074456410136,
+          "divergencia": null,
+          "triangulo": "descendente",
+          "liquidezAFavor": null,
+          "fuerzaVolumen": 37,
+          "caminos": "BOS",
+          "horasHastaConfirmar": 17.5,
+          "porValvulaEscape": true,
+          "gestion": {
+            "stopPct": 2.33,
+            "rTp1": 1.5,
+            "rTp2": 3.29,
+            "rTp3": 5,
+            "atrPct": 0.37,
+            "stopEstructural": null
+          },
+          "mfe": 0,
+          "mae": 0,
+          "ifvg": "resistencia",
+          "imbalance": null,
+          "rupturaTriangulo": "descendente/abajo",
+          "onChain": null,
+          "apalancamiento": null,
+          "libro": null,
+          "flujoOrdenes": null,
+          "wallets": null,
+          "actividadAnomala": null,
+          "diosesAFavor": [
+            "Dios de Tendencia",
+            "Dios Smart Money",
+            "Dios Derivados",
+            "Dios Macro (4h)",
+            "Dios Radar del Mercado",
+            "Dios Memoria"
+          ],
+          "parecidasAlEntrar": {
+            "cantidad": 67,
+            "winRate": 46.3
+          }
+        },
+        "entry": 41.94,
+        "stop": 40.964150000000004,
+        "tp1": 43.40377499999999,
+        "tp2": 45.154887071245376,
+        "tp3": 46.81924999999997,
+        "units": 2.4217139929292557,
+        "originalUnits": 2.4217139929292557,
+        "riskPct": 0.024,
+        "confirmedAt": 1798016514000,
+        "partialTaken": false,
+        "originalStop": 40.964150000000004,
+        "originalRisk": 0.9758499999999941,
+        "entryAt": 1798016514000,
+        "stopHistory": [
+          {
+            "tipo": "ORIGINAL",
+            "precio": 40.964150000000004,
+            "desde": 1798016514000,
+            "hasta": null
+          }
+        ],
+        "tipoSetup": "BOS",
+        "horaConfirmacion": 9,
+        "committeeSnapshot": [
+          {
+            "name": "📈 Dios de Tendencia",
+            "vote": "LONG"
+          },
+          {
+            "name": "⚡ Dios Momentum",
+            "vote": "SHORT"
+          },
+          {
+            "name": "🧠 Dios Smart Money",
+            "vote": "LONG"
+          },
+          {
+            "name": "💰 Dios Derivados",
+            "vote": "LONG"
+          },
+          {
+            "name": "🌐 Dios Macro (4h)",
+            "vote": "LONG"
+          },
+          {
+            "name": "💧 Dios Capital Flow",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "⚠️ Dios Gestión de Riesgo",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📡 Dios Radar del Mercado",
+            "vote": "LONG"
+          },
+          {
+            "name": "🧠 Dios Memoria",
+            "vote": "LONG"
+          },
+          {
+            "name": "💪 Dios de Fuerza Relativa (vs BTC)",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📊 Dios VWAP",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📉 Dios CVD",
+            "vote": "NEUTRAL"
+          },
+          {
+            "name": "📊 Dios Market Context Matrix",
+            "vote": "NEUTRAL"
+          }
+        ]
       },
       {
         "id": "1797957125883_TRX",
@@ -59248,6 +59420,10 @@
           },
           {
             "ts": 1798014702029,
+            "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
+          },
+          {
+            "ts": 1798016517508,
             "note": "Todavía esperando confirmación en 15m (no hay BOS a favor ni suba de confianza). Sigue observando."
           }
         ],
@@ -519207,7 +519383,7 @@
     },
     "XRP": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1798014706674
+      "ts": 1798016521848
     },
     "GME": {
       "lastRecommendation": "SHORT",
@@ -520371,11 +520547,11 @@
     },
     "BTC": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1798014702749
+      "ts": 1798016518221
     },
     "ETH": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1798014703868
+      "ts": 1798016519157
     },
     "MIRA": {
       "lastRecommendation": "LONG",
@@ -520387,7 +520563,7 @@
     },
     "SOL": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1798014705942
+      "ts": 1798016521178
     },
     "EUR": {
       "lastRecommendation": "SHORT",
@@ -520395,7 +520571,7 @@
     },
     "BNB": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1798014705260
+      "ts": 1798016520503
     },
     "ZEC": {
       "lastRecommendation": "SHORT",
@@ -520403,7 +520579,7 @@
     },
     "ADA": {
       "lastRecommendation": "SHORT",
-      "ts": 1798014707244
+      "ts": 1798016522535
     },
     "XAUT": {
       "lastRecommendation": "NO OPERAR",
@@ -520415,7 +520591,7 @@
     },
     "DOGE": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1798014707921
+      "ts": 1798016523214
     },
     "TRX": {
       "lastRecommendation": "SHORT",
@@ -520459,7 +520635,7 @@
     },
     "AVAX": {
       "lastRecommendation": "SHORT",
-      "ts": 1798014709289
+      "ts": 1798016524592
     },
     "DEXE": {
       "lastRecommendation": "SHORT",
@@ -520487,7 +520663,7 @@
     },
     "PAXG": {
       "lastRecommendation": "SHORT",
-      "ts": 1798014704555
+      "ts": 1798016519824
     },
     "ZAMA": {
       "lastRecommendation": "SHORT",
@@ -520495,7 +520671,7 @@
     },
     "LINK": {
       "lastRecommendation": "NO OPERAR",
-      "ts": 1798014708615
+      "ts": 1798016523893
     },
     "SUI": {
       "lastRecommendation": "SHORT",
@@ -716248,8 +716424,9 @@
       "tp2": 0.21434999999999998,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1797204712362,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1798016504946
     },
     {
       "symbol": "PYTH",
@@ -716264,8 +716441,9 @@
       "tp2": 0.03533530000000003,
       "marketPhase": "RANGO",
       "detectadaEn": 1797204713280,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "sin definir",
+      "evaluadaEn": 1798016505457
     },
     {
       "symbol": "WIF",
@@ -716280,8 +716458,9 @@
       "tp2": 0.10386230000000003,
       "marketPhase": "ACUMULACIÓN",
       "detectadaEn": 1797204713698,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría ganado",
+      "evaluadaEn": 1798016505983
     },
     {
       "symbol": "ORDI",
@@ -716296,8 +716475,9 @@
       "tp2": 1.8426500000000008,
       "marketPhase": "ACUMULACIÓN",
       "detectadaEn": 1797204714237,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1798016506503
     },
     {
       "symbol": "NIL",
@@ -716312,8 +716492,9 @@
       "tp2": 0.033092524083344135,
       "marketPhase": "ACUMULACIÓN",
       "detectadaEn": 1797204716690,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría ganado",
+      "evaluadaEn": 1798016507038
     },
     {
       "symbol": "USUAL",
@@ -716328,8 +716509,9 @@
       "tp2": 0.008296879080824458,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1797204719276,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1798016507550
     },
     {
       "symbol": "BIRB",
@@ -716344,8 +716526,9 @@
       "tp2": 0.08163107000000001,
       "marketPhase": "CLÍMAX",
       "detectadaEn": 1797204719715,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría ganado",
+      "evaluadaEn": 1798016508058
     },
     {
       "symbol": "FRAX",
@@ -716360,8 +716543,9 @@
       "tp2": 0.14404460000000008,
       "marketPhase": "RANGO",
       "detectadaEn": 1797204720208,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1798016508571
     },
     {
       "symbol": "IOST",
@@ -716376,8 +716560,9 @@
       "tp2": 0.00047881377195168484,
       "marketPhase": "RANGO",
       "detectadaEn": 1797204721657,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría perdido",
+      "evaluadaEn": 1798016509109
     },
     {
       "symbol": "BNT",
@@ -716392,8 +716577,9 @@
       "tp2": 0.1788217022193197,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1797204724258,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría ganado",
+      "evaluadaEn": 1798016509637
     },
     {
       "symbol": "USTC",
@@ -716408,8 +716594,9 @@
       "tp2": 0.0029471050000000006,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1797204725348,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría ganado",
+      "evaluadaEn": 1798016510163
     },
     {
       "symbol": "LAB",
@@ -716424,8 +716611,9 @@
       "tp2": 0.019807898449345114,
       "marketPhase": "MARKDOWN",
       "detectadaEn": 1797204726765,
-      "evaluada": false,
-      "resultado": null
+      "evaluada": true,
+      "resultado": "habría ganado",
+      "evaluadaEn": 1798016510686
     },
     {
       "symbol": "COTI",
@@ -788101,6 +788289,90 @@
       },
       "evaluada": false,
       "resultado": null
+    },
+    {
+      "symbol": "ADA",
+      "tag": "",
+      "dir": "SHORT",
+      "score": 7,
+      "faltaba": 0.6,
+      "confianza": 40,
+      "precio": 0.1275,
+      "stop": 0.1318945,
+      "tp1": 0.1224,
+      "tp2": 0.11676480785675819,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1798016522808,
+      "fx": {
+        "px": 0.1275,
+        "poc7": 0.128723,
+        "poc30": 0.125051,
+        "vah30": 0.14386,
+        "val30": 0.116852,
+        "vwap7": 0.128047,
+        "vsPoc7": "abajo",
+        "vsPoc30": "arriba",
+        "vsVwap7": "abajo",
+        "pp": {
+          "estado": "no",
+          "anchoPct": 2.8799,
+          "senal": null
+        },
+        "rsi": 49.8722,
+        "macdH": -0.0000635485,
+        "funding": -0.000154,
+        "div": null,
+        "cvd": "{\"cvd\":104134397.17911234,\"series\":[-364414.3999999593,10205822.933333432,4551923.885714413,5282271.330158841,-6820469.410581876,-3582498.410581845,-3907033.477",
+        "fase": "SHORT",
+        "mmd": null,
+        "regimen": "RANGO:LONG",
+        "liqLv": null
+      },
+      "evaluada": false,
+      "resultado": null
+    },
+    {
+      "symbol": "AVAX",
+      "tag": "",
+      "dir": "SHORT",
+      "score": 7.5,
+      "faltaba": 0.1,
+      "confianza": 49,
+      "precio": 5.706,
+      "stop": 5.8521149999999995,
+      "tp1": 5.5375,
+      "tp2": 5.213427988292147,
+      "marketPhase": "MARKDOWN",
+      "detectadaEn": 1798016524854,
+      "fx": {
+        "px": 5.706,
+        "poc7": 5.86745,
+        "poc30": 5.71372,
+        "vah30": 6.482,
+        "val30": 5.41106,
+        "vwap7": 5.88958,
+        "vsPoc7": "abajo",
+        "vsPoc30": "abajo",
+        "vsVwap7": "abajo",
+        "pp": {
+          "estado": "roto",
+          "toques": 4,
+          "seq": "hi>lo>hi>lo",
+          "anchoPct": 2.69417,
+          "senal": null
+        },
+        "rsi": 43.9836,
+        "macdH": -0.00978206,
+        "funding": -0.000023,
+        "div": null,
+        "cvd": "{\"cvd\":13423074.22698621,\"series\":[-333425.3658536373,1442405.8841463618,-337344.041779591,2022453.2830935356,964613.2003867603,1451305.270154205,2875461.635538",
+        "fase": "SHORT",
+        "mmd": null,
+        "regimen": "RANGO:LONG",
+        "liqLv": null
+      },
+      "evaluada": false,
+      "resultado": null
     }
   ],
   "killSwitchNotifiedDate": "2026-12-21",
@@ -804777,7 +805049,8 @@
   "mesesArchivados": [],
   "huellasMensajes": {
     "-1598445335": 1798012897895,
-    "-1188621983": 1798014690690
+    "-1188621983": 1798014690690,
+    "-1344144273": 1798016503598
   },
   "ultimoScalpBTC": "2026-12-23",
   "ultimoInformeBTC": "2026-12-20",
@@ -804864,9 +805137,9 @@
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 75879406.330604,
-        "entry": 46100.6,
-        "pnl": -1864871.928426,
+        "usd": 76726583.18736,
+        "entry": 46113.6,
+        "pnl": -1883300.438402,
         "lev": 30
       },
       "0x7fdafde5cfb5465924316eced2d3715494c517d1|ETH": {
@@ -804874,39 +805147,19 @@
         "coin": "ETH",
         "a": "ETH",
         "lado": "SHORT",
-        "usd": 10175455.17352,
+        "usd": 10176240.30388,
         "entry": 1467.96,
-        "pnl": -353512.487446,
+        "pnl": -354173.028577,
         "lev": 25
-      },
-      "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00|BTC": {
-        "w": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00",
-        "coin": "BTC",
-        "a": "BTC",
-        "lado": "SHORT",
-        "usd": 8262458.14974,
-        "entry": 47306.1,
-        "pnl": 7675.936425,
-        "lev": 20
-      },
-      "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00|ETH": {
-        "w": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00",
-        "coin": "ETH",
-        "a": "ETH",
-        "lado": "SHORT",
-        "usd": 7888006.51048,
-        "entry": 1525.54,
-        "pnl": 24592.816004,
-        "lev": 15
       },
       "0x7fdafde5cfb5465924316eced2d3715494c517d1|xyz:XYZ100": {
         "w": "0x7fdafde5cfb5465924316eced2d3715494c517d1",
         "coin": "xyz:XYZ100",
         "a": "US100",
         "lado": "LONG",
-        "usd": 27051216.4552,
+        "usd": 27080731.1662,
         "entry": 26903.82,
-        "pnl": 582593.430456,
+        "pnl": 612108.141456,
         "lev": 20
       },
       "0x7fdafde5cfb5465924316eced2d3715494c517d1|xyz:GOLD": {
@@ -804914,9 +805167,9 @@
         "coin": "xyz:GOLD",
         "a": "ORO",
         "lado": "LONG",
-        "usd": 4127152.7538,
-        "entry": 3619.7,
-        "pnl": -16493.897163,
+        "usd": 4158697.38255,
+        "entry": 3619.62,
+        "pnl": -9127.35954,
         "lev": 20
       },
       "0x7fdafde5cfb5465924316eced2d3715494c517d1|xyz:SILVER": {
@@ -804924,9 +805177,9 @@
         "coin": "xyz:SILVER",
         "a": "PLATA",
         "lado": "LONG",
-        "usd": 4622107.52886,
+        "usd": 4634638.1135,
         "entry": 43.3389,
-        "pnl": -226668.79775,
+        "pnl": -214138.21311,
         "lev": 20
       },
       "0x7fdafde5cfb5465924316eced2d3715494c517d1|xyz:SP500": {
@@ -804934,9 +805187,9 @@
         "coin": "xyz:SP500",
         "a": "US500",
         "lado": "LONG",
-        "usd": 5334478.6038,
+        "usd": 5340385.626,
         "entry": 7546.266,
-        "pnl": -168726.565834,
+        "pnl": -162819.543634,
         "lev": 10
       },
       "0xdf954bbe619273a56e0cfa90dad8382195dc7d72|BTC": {
@@ -804944,9 +805197,9 @@
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 45822612.765502,
-        "entry": 54779.9,
-        "pnl": 7288804.454554,
+        "usd": 45836063.90556,
+        "entry": 54778.7,
+        "pnl": 7276472.225937,
         "lev": 40
       },
       "0xdf954bbe619273a56e0cfa90dad8382195dc7d72|ETH": {
@@ -804954,39 +805207,39 @@
         "coin": "ETH",
         "a": "ETH",
         "lado": "SHORT",
-        "usd": 57460750.17536,
+        "usd": 57464528.49928,
         "entry": 1740.07,
-        "pnl": 8284770.850038,
+        "pnl": 8280992.526118,
         "lev": 25
       },
-      "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00|xyz:SP500": {
+      "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00|BTC": {
         "w": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00",
-        "coin": "xyz:SP500",
-        "a": "US500",
-        "lado": "SHORT",
-        "usd": 11666446.2312,
-        "entry": 7300.878,
-        "pnl": -22363.135358,
-        "lev": 5
-      },
-      "0x218a65e21eddeece7a9df38c6bbdd89f692b7da2|BTC": {
-        "w": "0x218a65e21eddeece7a9df38c6bbdd89f692b7da2",
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 52358487.37236,
-        "entry": 71628.9,
-        "pnl": 26994601.245383,
-        "lev": 8
+        "usd": 9303802.1166,
+        "entry": 47303.8,
+        "pnl": 5880.051316,
+        "lev": 20
+      },
+      "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00|ETH": {
+        "w": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00",
+        "coin": "ETH",
+        "a": "ETH",
+        "lado": "SHORT",
+        "usd": 8168137.47923,
+        "entry": 1525.33,
+        "pnl": 23840.449434,
+        "lev": 15
       },
       "0x45d26f28196d226497130c4bac709d808fed4029|BTC": {
         "w": "0x45d26f28196d226497130c4bac709d808fed4029",
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 18904800,
+        "usd": 18909600,
         "entry": 77001.5,
-        "pnl": 11895838.69988,
+        "pnl": 11891038.69988,
         "lev": 20
       },
       "0x45d26f28196d226497130c4bac709d808fed4029|ETH": {
@@ -804999,14 +805252,34 @@
         "pnl": 12871727.464533,
         "lev": 20
       },
+      "0x218a65e21eddeece7a9df38c6bbdd89f692b7da2|BTC": {
+        "w": "0x218a65e21eddeece7a9df38c6bbdd89f692b7da2",
+        "coin": "BTC",
+        "a": "BTC",
+        "lado": "SHORT",
+        "usd": 52371781.38972,
+        "entry": 71628.9,
+        "pnl": 26981307.228023,
+        "lev": 8
+      },
+      "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00|xyz:SP500": {
+        "w": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00",
+        "coin": "xyz:SP500",
+        "a": "US500",
+        "lado": "SHORT",
+        "usd": 11705485.965,
+        "entry": 7300.919,
+        "pnl": -35294.620597,
+        "lev": 5
+      },
       "0x45d26f28196d226497130c4bac709d808fed4029|xyz:XYZ100": {
         "w": "0x45d26f28196d226497130c4bac709d808fed4029",
         "coin": "xyz:XYZ100",
         "a": "US100",
         "lado": "LONG",
-        "usd": 4674320,
+        "usd": 4679420,
         "entry": 24524,
-        "pnl": 505238.7034,
+        "pnl": 510338.7034,
         "lev": 4
       },
       "0x45d26f28196d226497130c4bac709d808fed4029|xyz:SP500": {
@@ -805014,29 +805287,29 @@
         "coin": "xyz:SP500",
         "a": "US500",
         "lado": "LONG",
-        "usd": 7314900,
+        "usd": 7323000,
         "entry": 6864.421,
-        "pnl": 450478.8106,
+        "pnl": 458578.8106,
         "lev": 4
-      },
-      "0xb695651daa495f59dd2725c6fe98322d8b51a92d|BTC": {
-        "w": "0xb695651daa495f59dd2725c6fe98322d8b51a92d",
-        "coin": "BTC",
-        "a": "BTC",
-        "lado": "SHORT",
-        "usd": 1405235.84718,
-        "entry": 70691.2,
-        "pnl": 696618.837498,
-        "lev": 20
       },
       "0x519c721de735f7c9e6146d167852e60d60496a47|BTC": {
         "w": "0x519c721de735f7c9e6146d167852e60d60496a47",
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 11815500,
+        "usd": 11819250,
         "entry": 45551.4,
-        "pnl": -427627.976566,
+        "pnl": -431377.976566,
+        "lev": 20
+      },
+      "0xb695651daa495f59dd2725c6fe98322d8b51a92d|BTC": {
+        "w": "0xb695651daa495f59dd2725c6fe98322d8b51a92d",
+        "coin": "BTC",
+        "a": "BTC",
+        "lado": "SHORT",
+        "usd": 1405681.84053,
+        "entry": 70691.2,
+        "pnl": 696172.844148,
         "lev": 20
       },
       "0x519c721de735f7c9e6146d167852e60d60496a47|xyz:XYZ100": {
@@ -805044,9 +805317,9 @@
         "coin": "xyz:XYZ100",
         "a": "US100",
         "lado": "LONG",
-        "usd": 3671815.84,
+        "usd": 3675822.04,
         "entry": 25932.69,
-        "pnl": 208764.205,
+        "pnl": 212770.405,
         "lev": 10
       },
       "0xca4903c207a0df58bf37d4bc8bbc5210726f53c8|BTC": {
@@ -805054,9 +805327,9 @@
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 46825363.39632,
+        "usd": 46840224.81672,
         "entry": 52897.2,
-        "pnl": 5583139.168786,
+        "pnl": 5568277.748386,
         "lev": 40
       },
       "0xca4903c207a0df58bf37d4bc8bbc5210726f53c8|ETH": {
@@ -805064,9 +805337,9 @@
         "coin": "ETH",
         "a": "ETH",
         "lado": "SHORT",
-        "usd": 13974435.16888,
+        "usd": 13976272.9431,
         "entry": 2129.44,
-        "pnl": 5592782.829656,
+        "pnl": 5590945.055436,
         "lev": 25
       },
       "0x5d2822d7cf7f3aeefa3b92826645b5838b75caca|BTC": {
@@ -805074,29 +805347,19 @@
         "coin": "BTC",
         "a": "BTC",
         "lado": "LONG",
-        "usd": 69928607.54712,
+        "usd": 69953760.65804,
         "entry": 42926.3,
-        "pnl": 6414972.47597,
+        "pnl": 6440125.58689,
         "lev": 20
-      },
-      "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300|BTC": {
-        "w": "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300",
-        "coin": "BTC",
-        "a": "BTC",
-        "lado": "LONG",
-        "usd": 6616680,
-        "entry": 47508.5,
-        "pnl": -34513.903781,
-        "lev": 6
       },
       "0xf517639a8872e756ac98d3c65507d2ebc25cc032|BTC": {
         "w": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 8058894.1086,
+        "usd": 8061792.8687,
         "entry": 47914.9,
-        "pnl": 111338.203044,
+        "pnl": 108439.442944,
         "lev": 40
       },
       "0xf517639a8872e756ac98d3c65507d2ebc25cc032|ETH": {
@@ -805104,29 +805367,29 @@
         "coin": "ETH",
         "a": "ETH",
         "lado": "SHORT",
-        "usd": 18223286.51008,
+        "usd": 18225683.0496,
         "entry": 1541.16,
-        "pnl": 244017.632101,
+        "pnl": 241621.092581,
         "lev": 25
       },
-      "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300|xyz:GOLD": {
+      "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300|BTC": {
         "w": "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300",
-        "coin": "xyz:GOLD",
-        "a": "ORO",
+        "coin": "BTC",
+        "a": "BTC",
         "lado": "LONG",
-        "usd": 2740028,
-        "entry": 3709.9,
-        "pnl": -79496,
-        "lev": 8
+        "usd": 6619060,
+        "entry": 47508.5,
+        "pnl": -32133.903781,
+        "lev": 6
       },
       "0xf517639a8872e756ac98d3c65507d2ebc25cc032|xyz:XYZ100": {
         "w": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
         "coin": "xyz:XYZ100",
         "a": "US100",
         "lado": "LONG",
-        "usd": 4260958.884,
+        "usd": 4265607.879,
         "entry": 27439.31,
-        "pnl": 8784.781904,
+        "pnl": 13433.776904,
         "lev": 30
       },
       "0xf517639a8872e756ac98d3c65507d2ebc25cc032|xyz:GOLD": {
@@ -805134,9 +805397,9 @@
         "coin": "xyz:GOLD",
         "a": "ORO",
         "lado": "LONG",
-        "usd": 4938767.0739,
+        "usd": 4947808.1697,
         "entry": 3649.85,
-        "pnl": -61036.17586,
+        "pnl": -51995.08006,
         "lev": 25
       },
       "0xf517639a8872e756ac98d3c65507d2ebc25cc032|xyz:SILVER": {
@@ -805144,19 +805407,39 @@
         "coin": "xyz:SILVER",
         "a": "PLATA",
         "lado": "LONG",
-        "usd": 6423837.42373,
+        "usd": 6441876.23225,
         "entry": 45.3425,
-        "pnl": -627244.187893,
+        "pnl": -609205.379373,
         "lev": 20
+      },
+      "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300|xyz:GOLD": {
+        "w": "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300",
+        "coin": "xyz:GOLD",
+        "a": "ORO",
+        "lado": "LONG",
+        "usd": 2745044,
+        "entry": 3709.9,
+        "pnl": -74480,
+        "lev": 8
+      },
+      "0xcf90cfecf74e631feea816d02e757c0c8e895c0e|BTC": {
+        "w": "0xcf90cfecf74e631feea816d02e757c0c8e895c0e",
+        "coin": "BTC",
+        "a": "BTC",
+        "lado": "SHORT",
+        "usd": 27052751.61578,
+        "entry": 43770,
+        "pnl": -2007803.15386,
+        "lev": 15
       },
       "0xfc27136e42af1732ddc9ce2605ea9bff1b959d9d|BTC": {
         "w": "0xfc27136e42af1732ddc9ce2605ea9bff1b959d9d",
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 37594709.1384,
+        "usd": 37608258.79183,
         "entry": 44933.2,
-        "pnl": -1852446.191859,
+        "pnl": -1865968.889119,
         "lev": 25
       },
       "0xfc27136e42af1732ddc9ce2605ea9bff1b959d9d|ETH": {
@@ -805164,29 +805447,29 @@
         "coin": "ETH",
         "a": "ETH",
         "lado": "SHORT",
-        "usd": 2149164.29608,
+        "usd": 2149446.9321,
         "entry": 1490.27,
-        "pnl": -43143.51537,
+        "pnl": -43426.15139,
         "lev": 25
       },
-      "0xcf90cfecf74e631feea816d02e757c0c8e895c0e|BTC": {
-        "w": "0xcf90cfecf74e631feea816d02e757c0c8e895c0e",
-        "coin": "BTC",
-        "a": "BTC",
+      "0x3dc908374e11623d8eb9f07dfc7a2e5e803a54b0|ETH": {
+        "w": "0x3dc908374e11623d8eb9f07dfc7a2e5e803a54b0",
+        "coin": "ETH",
+        "a": "ETH",
         "lado": "SHORT",
-        "usd": 27043024.32084,
-        "entry": 43770,
-        "pnl": -1998075.85892,
-        "lev": 15
+        "usd": 6083528.7942,
+        "entry": 2480.32,
+        "pnl": 3837007.75793,
+        "lev": 20
       },
       "0xfc27136e42af1732ddc9ce2605ea9bff1b959d9d|xyz:XYZ100": {
         "w": "0xfc27136e42af1732ddc9ce2605ea9bff1b959d9d",
         "coin": "xyz:XYZ100",
         "a": "US100",
         "lado": "LONG",
-        "usd": 1041429.6271,
+        "usd": 1042527.9818,
         "entry": 26810.15,
-        "pnl": 26013.874691,
+        "pnl": 27112.229391,
         "lev": 25
       },
       "0xfc27136e42af1732ddc9ce2605ea9bff1b959d9d|xyz:SP500": {
@@ -805194,29 +805477,19 @@
         "coin": "xyz:SP500",
         "a": "US500",
         "lado": "SHORT",
-        "usd": 1473712.8768,
+        "usd": 1475344.6947,
         "entry": 7014.835,
-        "pnl": -60511.088065,
+        "pnl": -62142.905965,
         "lev": 30
-      },
-      "0x3dc908374e11623d8eb9f07dfc7a2e5e803a54b0|ETH": {
-        "w": "0x3dc908374e11623d8eb9f07dfc7a2e5e803a54b0",
-        "coin": "ETH",
-        "a": "ETH",
-        "lado": "SHORT",
-        "usd": 6082728.85616,
-        "entry": 2480.32,
-        "pnl": 3837807.69597,
-        "lev": 20
       },
       "0xe867fbdad3291530e41530301ecb77693850c78e|BTC": {
         "w": "0xe867fbdad3291530e41530301ecb77693850c78e",
         "coin": "BTC",
         "a": "BTC",
         "lado": "LONG",
-        "usd": 2363100,
+        "usd": 2364000,
         "entry": 47310.8,
-        "pnl": -2442.7555,
+        "pnl": -1542.7555,
         "lev": 15
       },
       "0xfe7ce058edc7cfcde9ef8262ba51f8d4796ab7ae|BTC": {
@@ -805224,42 +805497,12 @@
         "coin": "BTC",
         "a": "BTC",
         "lado": "SHORT",
-        "usd": 8208661.4715,
+        "usd": 8211614.04,
         "entry": 43955.6,
-        "pnl": -574422.383816,
+        "pnl": -577374.952316,
         "lev": 40
-      },
-      "0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5|BTC": {
-        "w": "0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5",
-        "coin": "BTC",
-        "a": "BTC",
-        "lado": "SHORT",
-        "usd": 11815750.47263,
-        "entry": 49377,
-        "pnl": 528515.740483,
-        "lev": 25
-      },
-      "0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5|ETH": {
-        "w": "0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5",
-        "coin": "ETH",
-        "a": "ETH",
-        "lado": "SHORT",
-        "usd": 3806934.996,
-        "entry": 1475.82,
-        "pnl": -112575.66238,
-        "lev": 25
-      },
-      "0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5|xyz:SP500": {
-        "w": "0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5",
-        "coin": "xyz:SP500",
-        "a": "US500",
-        "lado": "SHORT",
-        "usd": 15012509.472,
-        "entry": 6988.954,
-        "pnl": -669531.4436,
-        "lev": 25
       }
     },
-    "ts": 1798014690689
+    "ts": 1798016503597
   }
 }
