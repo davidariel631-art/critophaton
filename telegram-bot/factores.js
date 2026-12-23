@@ -211,3 +211,56 @@ export function textoVolImplicita(v){
   if(sk != null) skT = sk > 4 ? `Skew ${sk.toFixed(1)} pts: los puts cuestan más que los calls, el mercado se está cubriendo contra una caída.` : sk < -2 ? `Skew ${sk.toFixed(1)} pts: los calls cuestan más que los puts, hay demanda por subas.` : `Skew ${sk.toFixed(1)} pts: sin sesgo claro entre puts y calls.`;
   return `Volatilidad implícita (ATM): ${curva}\nCurva ${estr}.${skT ? '\n' + skT : ''}`;
 }
+
+// ═══ LIQUIDEZ TOCADA ═══
+// Confirma en tiempo real que el precio llegó a una zona de liquidez (stops de la multitud) y la barrió:
+//  1) venía acumulándose Open Interest durante el tramo (posiciones del lado contrario apiladas),
+//  2) el precio supera el extremo previo con una mecha (barrido) y cierra de vuelta,
+//  3) el OI cae fuerte de golpe (cierres/liquidaciones forzadas) con volumen anormal.
+// TECHO: se barrieron stops de shorts (compra forzada) → momento de tomar ganancias en largos.
+// SUELO: se barrieron stops de longs (venta forzada) → momento de tomar ganancias en cortos.
+export async function liquidezTocada(symbol){
+  try{
+    const pair = String(symbol).toUpperCase().replace(/USDT$/, '') + 'USDT';
+    const [rk, ro] = await Promise.all([
+      fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${pair}&interval=5m&limit=80`),
+      fetch(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${pair}&period=5m&limit=80`)
+    ]);
+    if(!rk.ok || !ro.ok) return null;
+    const k = (await rk.json()).map(x => ({ t:+x[0], o:+x[1], h:+x[2], l:+x[3], c:+x[4], v:+x[7] }));
+    const oiRows = await ro.json(); if(k.length < 60 || !Array.isArray(oiRows) || oiRows.length < 40) return null;
+    const P = 300000, oiMap = new Map(oiRows.map(x => [Math.floor(+x.timestamp / P), +x.sumOpenInterest]));
+    const oi = k.map(b => oiMap.get(Math.floor(b.t / P)) ?? null);
+    const n = k.length, W = 6, prior = k.slice(n - W - 40, n - W), win = k.slice(n - W);
+    const avgV = prior.reduce((s, b) => s + b.v, 0) / prior.length || 1;
+    const oiPrior = oi.slice(n - W - 40, n - W).filter(x => x != null), oiNow = oi[n - 1];
+    if(oiPrior.length < 20 || oiNow == null) return null;
+    const oiPeak = Math.max(...oiPrior, ...oi.slice(n - W).filter(x => x != null)), oiStart = oiPrior[0];
+    const acumulo = (oiPeak / oiStart - 1) * 100, caida = (oiNow / oiPeak - 1) * 100;
+    const hiPrev = Math.max(...prior.map(b => b.h)), loPrev = Math.min(...prior.map(b => b.l));
+    const hiW = Math.max(...win.map(b => b.h)), loW = Math.min(...win.map(b => b.l));
+    const volX = Math.max(...win.map(b => b.v)) / avgV;
+    const wickUp = Math.max(...win.map(b => (b.h - Math.max(b.o, b.c)) / ((b.h - b.l) || 1)));
+    const wickDn = Math.max(...win.map(b => (Math.min(b.o, b.c) - b.l) / ((b.h - b.l) || 1)));
+    const px = k[n - 1].c;
+    const techo = hiW > hiPrev && px < hiW && wickUp >= 0.4;
+    const suelo = loW < loPrev && px > loW && wickDn >= 0.4;
+    const tipo = techo && !suelo ? 'TECHO' : suelo && !techo ? 'SUELO' : null;
+    if(!tipo) return null;
+    // Barrido + (caída de OI fuerte o volumen anormal); el acumulo previo sube la confianza
+    const okOI = caida <= -1.0, okVol = volX >= 2.0, okAcum = acumulo >= 1.0;
+    if(!((okOI && okVol) || (okOI && okAcum) || (okVol && okAcum && caida <= -0.5))) return null;
+    const puntos = [okOI, okVol, okAcum].filter(Boolean).length;
+    return { tipo, precio: px, nivel: tipo === 'TECHO' ? hiW : loW, oiCaida: caida, oiAcumulo: acumulo, volX,
+             mecha: tipo === 'TECHO' ? wickUp : wickDn, confianza: puntos === 3 ? 'ALTA' : 'MEDIA' };
+  }catch(e){ return null; }
+}
+
+export function textoLiquidezTocada(lt, simbolo, f = x => x){
+  if(!lt) return '';
+  const techo = lt.tipo === 'TECHO';
+  return `<b>${simbolo} · Liquidez tocada (${techo ? 'techo' : 'suelo'})</b>\n` +
+    `Barrió ${techo ? 'los máximos' : 'los mínimos'} hasta ${f(lt.nivel)} y volvió a ${f(lt.precio)}.\n` +
+    `OI venía ${lt.oiAcumulo >= 0 ? '+' : ''}${lt.oiAcumulo.toFixed(1)}% y cayó ${Math.abs(lt.oiCaida).toFixed(1)}% · volumen ×${lt.volX.toFixed(1)} · mecha ${(lt.mecha * 100).toFixed(0)}%\n` +
+    `Los stops de los ${techo ? 'cortos' : 'largos'} fueron la compra/venta forzada del movimiento: ${techo ? 'zona para tomar ganancias en largos' : 'zona para tomar ganancias en cortos'}. Confianza ${lt.confianza}.`;
+}
