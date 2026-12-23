@@ -846,8 +846,9 @@ addEventListener('keydown',function(e){if(!e.ctrlKey||!e.shiftKey)return;var c=p
     <div class="analyze-subgroup" data-subgroup="resumen">
     <!-- El veredicto va PRIMERO: qué hacer, no dos números que hay que interpretar -->
     <div id="veredictoBox" style="display:none;"></div>
-    <div class="card">
-      <h2>Long Score / Short Score</h2>
+    <details class="card" id="detPuntaje">
+      <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.12em;color:#9aa6b6;font-weight:600;text-transform:uppercase;">Detalle del puntaje y paneles<span style="font-size:11px;letter-spacing:0;text-transform:none;color:var(--sub);">Long / Short · confianza · libro · derivados</span></summary>
+      <div style="height:12px"></div>
       <div class="dual-hero">
         <div style="text-align:center;">
           <div class="mini-ring">
@@ -893,7 +894,7 @@ addEventListener('keydown',function(e){if(!e.ctrlKey||!e.shiftKey)return;var c=p
         <div class="bg-labels"><span>🔴 SHORT</span><span id="bipolarPct" class="subrow" style="margin:0;">—</span><span>🟢 LONG</span></div>
       </div>
       <div class="breakdown" id="breakdown" style="margin-top:18px;"></div>
-    </div>
+    </details>
 
     <div class="grid" style="margin-top:18px;">
       <div class="card">
@@ -983,20 +984,20 @@ addEventListener('keydown',function(e){if(!e.ctrlKey||!e.shiftKey)return;var c=p
 
     <div class="analyze-subgroup" data-subgroup="indicadores" style="display:none;">
     <div class="card" style="margin-top:18px;">
-      <h2>📊 Estado de indicadores (ampliado)</h2>
+      <h2>Estado de indicadores</h2>
       <div class="indi-grid" id="indicatorStatusGrid" style="grid-template-columns:repeat(3,1fr);"></div>
     </div>
 
     <div class="card" style="margin-top:18px;">
-      <h2>🏷️ Calidad de datos de este análisis</h2>
-      <div class="hint" style="margin-top:0;">Para no confundir "score bajo" con "análisis incompleto" — te decimos si al motor le faltó algún dato para esta moneda puntual.</div>
+      <h2>Calidad de datos</h2>
+      
       <div id="dataQualityBox" class="subrow" style="margin-top:8px;">Cargando…</div>
     </div>
 
     <div class="grid" style="margin-top:18px;">
       <div class="card">
-        <h2>On-chain / smart money (revisión manual)</h2>
-        <div class="subrow" style="margin-bottom:8px;">No hay API gratuita confiable para whale-tracking en tiempo real. Estos links ya buscan tu token.</div>
+        <h2>On-chain y wallets</h2>
+        <div class="subrow" style="margin-bottom:8px;">Links ya filtrados para tu token.</div>
         <div class="links" id="onchainLinks"></div>
         <div class="checklist" id="riskChecklist"></div>
       </div>
@@ -4755,9 +4756,9 @@ ${result.structure.notes.map(n=>'- '+n).join('\n')}
   const dqBox = document.getElementById('dataQualityBox');
   const dq = result.dataQuality;
   if(dq.complete){
-    dqBox.innerHTML = `<span style="color:var(--teal);font-weight:700;">✅ Análisis completo</span> — el motor tuvo todos los datos disponibles para esta moneda.`;
+    dqBox.innerHTML = `<span style="color:var(--teal);font-weight:700;">Análisis completo</span> · el motor tuvo todos los datos.`;
   } else {
-    dqBox.innerHTML = `<span style="color:var(--amber);font-weight:700;">⚠️ Análisis parcial</span> — faltó: ${dq.missing.join(', ')}. El resto del motor funcionó igual, pero tenelo en cuenta.`;
+    dqBox.innerHTML = `<span style="color:var(--amber);font-weight:700;">Análisis parcial</span> · faltó: ${dq.missing.join(', ')}. El resto del motor funcionó igual, pero tenelo en cuenta.`;
   }
 
   const query = encodeURIComponent(data.contract || data.displayName);
@@ -8041,7 +8042,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1798450000';
+/*KR_BUILD*/const KR_BUILD='1798540000';
 (function krRemoteUpdate(){ try{ if(location.hostname!=='localhost'||window.__G2||!window.caches) return; const sl=(window.KRAX_REPO&&!/__/.test(window.KRAX_REPO))?window.KRAX_REPO:'davidariel631-art/critophaton', [ow,rp]=sl.split('/'); let busy=false;
   // La APK trae una copia congelada de la página. Acá se baja la versión nueva desde GitHub Pages, se guarda
   // en el caché 'kr-remote' y el service worker la sirve en lugar de la copia vieja de la APK.
