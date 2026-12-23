@@ -36,7 +36,7 @@ import {
   computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem, divergenciaMMD, regimenMercado,
 } from '../thehaton-engine.js';
 import { analisisDiario, svgAPng } from './diario.js';
-import { liquidezTocada, textoLiquidezTocada, nivelesLiquidacion, lineaLiquidaciones, volImplicita, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
+import { posicionesBallenas, cambiosBallenas, resumenBallenas, liquidezTocada, textoLiquidezTocada, nivelesLiquidacion, lineaLiquidaciones, volImplicita, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -89,6 +89,18 @@ function tipoAnalisisDiario(now){
   if(h === (dst ? 13 : 14)) return 'pre';       // 1 h antes de la apertura (9:30 ET)
   if(h === (dst ? 21 : 22)) return 'cierre';    // 1 h después del cierre (4:00 pm ET)
   return null;
+}
+async function runBallenas(state){
+  if(process.env.BALLENAS_OFF==='1') return;
+  try{
+    const cur = await posicionesBallenas(); if(!cur) return;
+    const prev = state.ballenas && state.ballenas.pos;
+    const resumen = resumenBallenas(cur);
+    if(!prev){ state.ballenas = { pos: cur, ts: Date.now() };
+      if(resumen.length) sendPromises.push(sendTelegram('<b>Ballenas en Hyperliquid · seguimiento activado</b>\n'+resumen.join('\n')+'\n\nDe ahora en adelante aviso cuando una abre, cierra, aumenta o gira.')); return; }
+    const ev = cambiosBallenas(prev, cur); state.ballenas = { pos: cur, ts: Date.now() };
+    if(ev.length) sendPromises.push(sendTelegram('<b>Ballenas en Hyperliquid</b>\n'+ev.slice(0,10).join('\n')+(ev.length>10?'\n… y '+(ev.length-10)+' más':'')+'\n\n'+resumen.join('\n')));
+  }catch(e){ console.log('ballenas: '+(e.message||e)); }
 }
 async function runLiquidezTocada(state){
   if(process.env.LIQTAP_OFF==='1') return;
@@ -3581,6 +3593,7 @@ async function main(){
   await runMarketPulse(state, capitalFlow);
   await runAnalisisDiario(state, capitalFlow);
   await runLiquidezTocada(state);
+  await runBallenas(state);
 
   console.log('--- Fase 1: gestionando tesis ACTIVAS (TP/SL/breakeven) ---');
   await manageActiveTheses(state);

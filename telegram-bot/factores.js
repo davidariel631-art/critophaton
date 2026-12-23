@@ -264,3 +264,47 @@ export function textoLiquidezTocada(lt, simbolo, f = x => x){
     `OI venía ${lt.oiAcumulo >= 0 ? '+' : ''}${lt.oiAcumulo.toFixed(1)}% y cayó ${Math.abs(lt.oiCaida).toFixed(1)}% · volumen ×${lt.volX.toFixed(1)} · mecha ${(lt.mecha * 100).toFixed(0)}%\n` +
     `Los stops de los ${techo ? 'cortos' : 'largos'} fueron la compra/venta forzada del movimiento: ${techo ? 'zona para tomar ganancias en largos' : 'zona para tomar ganancias en cortos'}. Confianza ${lt.confianza}.`;
 }
+
+// ═══ BALLENAS EN HYPERLIQUID ═══
+// Sigue las posiciones abiertas de las billeteras más grandes del leaderboard público en BTC, ETH,
+// oro e índices (mercados builder-deployed). Compara con la foto anterior y avisa cambios.
+const HL = 'https://api.hyperliquid.xyz/info';
+const HL_RE = /^(?:[a-z0-9]+:)?(BTC|ETH|SP500|US500|SPX|GOLD|XAU|PAXG|NDX|US100|NAS100|XYZ100|SILVER|XAG)$/i;
+const hlPost = async body => { const r = await fetch(HL, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(body) }); if(!r.ok) throw new Error('HL '+r.status); return r.json(); };
+const hlNombre = c => { const k = String(c).replace(/^[a-z0-9]+:/i, '').toUpperCase(); return ({ SP500:'US500', SPX:'US500', XAU:'ORO', GOLD:'ORO', PAXG:'ORO', NDX:'US100', NAS100:'US100', XYZ100:'US100', XAG:'PLATA', SILVER:'PLATA' })[k] || k; };
+
+export async function posicionesBallenas({ top = 40, minUsd = 1e6 } = {}){
+  try{
+    const lbR = await fetch('https://stats-data.hyperliquid.xyz/Mainnet/leaderboard'); if(!lbR.ok) return null;
+    const lb = (await lbR.json()).leaderboardRows || [];
+    const pnl = r => +((r.windowPerformances.find(w => w[0] === 'month') || [0, {}])[1].pnl || 0);
+    const wallets = lb.filter(r => +r.accountValue >= 5e6).sort((a, b) => pnl(b) - pnl(a)).slice(0, top).map(r => r.ethAddress);
+    let dexs = ['']; try{ dexs = dexs.concat((await hlPost({ type:'perpDexs' })).filter(Boolean).map(d => d.name)); }catch(e){}
+    const out = {}; let i = 0, ok = 0;
+    const worker = async () => { while(i < wallets.length){ const w = wallets[i++];
+      for(const dex of dexs){ try{
+        const st = await hlPost({ type:'clearinghouseState', user:w, ...(dex ? { dex } : {}) }); ok++;
+        for(const ap of st.assetPositions || []){ const p = ap.position, szi = +p.szi, v = +p.positionValue;
+          if(!szi || !HL_RE.test(p.coin) || v < minUsd) continue;
+          const k = w + '|' + p.coin; out[k] = { w, coin:p.coin, a:hlNombre(p.coin), lado: szi > 0 ? 'LONG' : 'SHORT', usd:v, entry:+p.entryPx, pnl:+p.unrealizedPnl, lev:+(p.leverage?.value || 0) };
+        } }catch(e){} } } };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    return ok ? out : null;
+  }catch(e){ return null; }
+}
+
+export function cambiosBallenas(prev, cur){
+  const ev = [], M = x => '$' + (x >= 1e6 ? (x / 1e6).toFixed(1) + 'M' : (x / 1e3).toFixed(0) + 'K'), s = w => w.slice(0, 6) + '…' + w.slice(-4);
+  for(const [k, c] of Object.entries(cur)){ const p = prev[k];
+    if(!p) ev.push(`Abrió ${c.lado} ${c.a} ${M(c.usd)} a ${c.entry}${c.lev ? ' · ' + c.lev + 'x' : ''} · ${s(c.w)}`);
+    else if(p.lado !== c.lado) ev.push(`Giró ${p.lado} → ${c.lado} en ${c.a} (${M(c.usd)}) · ${s(c.w)}`);
+    else if(c.usd >= p.usd * 1.4) ev.push(`Aumentó ${c.lado} ${c.a}: ${M(p.usd)} → ${M(c.usd)} · ${s(c.w)}`); }
+  for(const [k, p] of Object.entries(prev)) if(!cur[k]) ev.push(`Cerró ${p.lado} ${p.a} (${M(p.usd)}, P&L no realizado último ${p.pnl >= 0 ? '+' : '-'}${M(Math.abs(p.pnl))}) · ${s(p.w)}`);
+  return ev;
+}
+
+export function resumenBallenas(cur){
+  const g = {}, M = x => '$' + (x >= 1e6 ? (x / 1e6).toFixed(1) + 'M' : (x / 1e3).toFixed(0) + 'K');
+  Object.values(cur).forEach(c => { const o = g[c.a] || (g[c.a] = { L:0, S:0, nl:0, ns:0 }); if(c.lado === 'LONG'){ o.L += c.usd; o.nl++; } else { o.S += c.usd; o.ns++; } });
+  return Object.entries(g).map(([a, o]) => `${a}: ${o.nl} largos ${M(o.L)} · ${o.ns} cortos ${M(o.S)} → ${o.L > o.S * 1.3 ? 'predominan largos' : o.S > o.L * 1.3 ? 'predominan cortos' : 'parejo'}`);
+}
