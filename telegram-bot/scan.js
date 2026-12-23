@@ -36,7 +36,7 @@ import {
   computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem, divergenciaMMD, regimenMercado,
 } from '../thehaton-engine.js';
 import { analisisDiario, svgAPng } from './diario.js';
-import { nivelesLiquidacion, lineaLiquidaciones, volImplicita, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
+import { liquidezTocada, textoLiquidezTocada, nivelesLiquidacion, lineaLiquidaciones, volImplicita, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -89,6 +89,20 @@ function tipoAnalisisDiario(now){
   if(h === (dst ? 13 : 14)) return 'pre';       // 1 h antes de la apertura (9:30 ET)
   if(h === (dst ? 21 : 22)) return 'cierre';    // 1 h después del cierre (4:00 pm ET)
   return null;
+}
+async function runLiquidezTocada(state){
+  if(process.env.LIQTAP_OFF==='1') return;
+  state.lastLiqTap = state.lastLiqTap || {};
+  for(const sym of ['BTC','ETH']){
+    try{
+      const lt = await liquidezTocada(sym); if(!lt) continue;
+      const prev = state.lastLiqTap[sym];
+      if(prev && prev.tipo===lt.tipo && Date.now()-prev.ts < 3*3600*1000) continue;
+      state.lastLiqTap[sym] = { tipo: lt.tipo, ts: Date.now() };
+      const act = lt.tipo==='TECHO' ? 'Si tenés largos: tomá ganancias o subí el stop. Un corto recién con confirmación.' : 'Si tenés cortos: tomá ganancias o bajá el stop. Un largo recién con confirmación.';
+      sendPromises.push(sendTelegram(textoLiquidezTocada(lt, sym, fmtPrecio)+'\n\n'+act));
+    }catch(e){ console.log('liqTap '+sym+': '+(e.message||e)); }
+  }
 }
 async function runAnalisisDiario(state, capitalFlow){
   if(process.env.DIARIO_OFF === '1') return;
@@ -3218,6 +3232,19 @@ async function manageActiveTheses(state){
     thesis.lastCheckedAt = Date.now();
 
 
+    // Liquidez tocada contra la tesis: barrieron los stops del lado contrario → tomar ganancias
+    try{
+      if(!thesis.lastLiqTapAt || Date.now()-thesis.lastLiqTapAt > 3*3600*1000){
+        const lt = await liquidezTocada(thesis.symbol);
+        if(lt && ((thesis.dir==='LONG' && lt.tipo==='TECHO') || (thesis.dir==='SHORT' && lt.tipo==='SUELO'))){
+          thesis.lastLiqTapAt = Date.now();
+          const pnlF = thesis.units * (price-thesis.entry) * (thesis.dir==='LONG'?1:-1);
+          journal(thesis, `Liquidez tocada (${lt.tipo}) en ${lt.nivel}: aviso para tomar ganancias.`);
+          sendPromises.push(sendTelegram(textoLiquidezTocada(lt, thesis.symbol+(thesis.tag||''), fmtPrecio)+`\n\nTu ${thesis.dir}: P&L flotante ${pnlF>=0?'+':''}${pnlF.toFixed(2)} USDT. Considerá cerrar parcial o subir el stop a break-even.`));
+        }
+      }
+    }catch(e){}
+
     // Narración diaria: una vez cada 24h, vuelve a correr el motor completo sobre la tesis activa
     // y cuenta cómo va evolucionando (sigue en pie / se debilita / conviene cerrar el resto ya).
     const lastNarration = thesis.lastNarrationAt || thesis.confirmedAt || thesis.detectedAt;
@@ -3553,6 +3580,7 @@ async function main(){
   console.log('--- Fase 0.5: chequeando si es apertura/cierre de Wall Street (análisis informativo de BTC) ---');
   await runMarketPulse(state, capitalFlow);
   await runAnalisisDiario(state, capitalFlow);
+  await runLiquidezTocada(state);
 
   console.log('--- Fase 1: gestionando tesis ACTIVAS (TP/SL/breakeven) ---');
   await manageActiveTheses(state);
