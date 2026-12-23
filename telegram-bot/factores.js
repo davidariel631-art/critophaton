@@ -219,6 +219,39 @@ export function textoVolImplicita(v){
 //  3) el OI cae fuerte de golpe (cierres/liquidaciones forzadas) con volumen anormal.
 // TECHO: se barrieron stops de shorts (compra forzada) → momento de tomar ganancias en largos.
 // SUELO: se barrieron stops de longs (venta forzada) → momento de tomar ganancias en cortos.
+export const LIQTAP_P = { W: 6, prior: 40, oiDrop: 1.0, vol: 2.0, wick: 0.4, acum: 1.0 };
+
+// Medidas crudas en la vela `end` (inclusive). Se separan de la decisión para poder calibrar rápido.
+export function metricasLiqTap(k, oi, end, P = LIQTAP_P){
+  const n = end + 1, W = P.W; if(n < W + P.prior + 1) return null;
+  const prior = k.slice(n - W - P.prior, n - W), win = k.slice(n - W);
+  const avgV = prior.reduce((s, b) => s + b.v, 0) / prior.length || 1;
+  const oiPrior = oi.slice(n - W - P.prior, n - W).filter(x => x != null), oiNow = oi[end];
+  if(oiPrior.length < P.prior / 2 || oiNow == null) return null;
+  const oiPeak = Math.max(...oiPrior, ...oi.slice(n - W, n).filter(x => x != null)), oiStart = oiPrior[0];
+  const hiPrev = Math.max(...prior.map(b => b.h)), loPrev = Math.min(...prior.map(b => b.l));
+  const hiW = Math.max(...win.map(b => b.h)), loW = Math.min(...win.map(b => b.l));
+  const px = k[end].c;
+  return { px, hiW, loW, barreTecho: hiW > hiPrev && px < hiW, barreSuelo: loW < loPrev && px > loW,
+    acumulo: (oiPeak / oiStart - 1) * 100, caida: (oiNow / oiPeak - 1) * 100,
+    volX: Math.max(...win.map(b => b.v)) / avgV,
+    wickUp: Math.max(...win.map(b => (b.h - Math.max(b.o, b.c)) / ((b.h - b.l) || 1))),
+    wickDn: Math.max(...win.map(b => (Math.min(b.o, b.c) - b.l) / ((b.h - b.l) || 1))) };
+}
+
+export function decidirLiqTap(m, P = LIQTAP_P){
+  if(!m) return null;
+  const techo = m.barreTecho && m.wickUp >= P.wick, suelo = m.barreSuelo && m.wickDn >= P.wick;
+  const tipo = techo && !suelo ? 'TECHO' : suelo && !techo ? 'SUELO' : null; if(!tipo) return null;
+  const okOI = m.caida <= -P.oiDrop, okVol = m.volX >= P.vol, okAcum = m.acumulo >= P.acum;
+  if(!((okOI && okVol) || (okOI && okAcum) || (okVol && okAcum && m.caida <= -P.oiDrop / 2))) return null;
+  const puntos = [okOI, okVol, okAcum].filter(Boolean).length;
+  return { tipo, precio: m.px, nivel: tipo === 'TECHO' ? m.hiW : m.loW, oiCaida: m.caida, oiAcumulo: m.acumulo, volX: m.volX,
+           mecha: tipo === 'TECHO' ? m.wickUp : m.wickDn, confianza: puntos === 3 ? 'ALTA' : 'MEDIA' };
+}
+
+export function evaluarLiqTap(k, oi, end, P = LIQTAP_P){ return decidirLiqTap(metricasLiqTap(k, oi, end, P), P); }
+
 export async function liquidezTocada(symbol){
   try{
     const pair = String(symbol).toUpperCase().replace(/USDT$/, '') + 'USDT';
@@ -229,30 +262,8 @@ export async function liquidezTocada(symbol){
     if(!rk.ok || !ro.ok) return null;
     const k = (await rk.json()).map(x => ({ t:+x[0], o:+x[1], h:+x[2], l:+x[3], c:+x[4], v:+x[7] }));
     const oiRows = await ro.json(); if(k.length < 60 || !Array.isArray(oiRows) || oiRows.length < 40) return null;
-    const P = 300000, oiMap = new Map(oiRows.map(x => [Math.floor(+x.timestamp / P), +x.sumOpenInterest]));
-    const oi = k.map(b => oiMap.get(Math.floor(b.t / P)) ?? null);
-    const n = k.length, W = 6, prior = k.slice(n - W - 40, n - W), win = k.slice(n - W);
-    const avgV = prior.reduce((s, b) => s + b.v, 0) / prior.length || 1;
-    const oiPrior = oi.slice(n - W - 40, n - W).filter(x => x != null), oiNow = oi[n - 1];
-    if(oiPrior.length < 20 || oiNow == null) return null;
-    const oiPeak = Math.max(...oiPrior, ...oi.slice(n - W).filter(x => x != null)), oiStart = oiPrior[0];
-    const acumulo = (oiPeak / oiStart - 1) * 100, caida = (oiNow / oiPeak - 1) * 100;
-    const hiPrev = Math.max(...prior.map(b => b.h)), loPrev = Math.min(...prior.map(b => b.l));
-    const hiW = Math.max(...win.map(b => b.h)), loW = Math.min(...win.map(b => b.l));
-    const volX = Math.max(...win.map(b => b.v)) / avgV;
-    const wickUp = Math.max(...win.map(b => (b.h - Math.max(b.o, b.c)) / ((b.h - b.l) || 1)));
-    const wickDn = Math.max(...win.map(b => (Math.min(b.o, b.c) - b.l) / ((b.h - b.l) || 1)));
-    const px = k[n - 1].c;
-    const techo = hiW > hiPrev && px < hiW && wickUp >= 0.4;
-    const suelo = loW < loPrev && px > loW && wickDn >= 0.4;
-    const tipo = techo && !suelo ? 'TECHO' : suelo && !techo ? 'SUELO' : null;
-    if(!tipo) return null;
-    // Barrido + (caída de OI fuerte o volumen anormal); el acumulo previo sube la confianza
-    const okOI = caida <= -1.0, okVol = volX >= 2.0, okAcum = acumulo >= 1.0;
-    if(!((okOI && okVol) || (okOI && okAcum) || (okVol && okAcum && caida <= -0.5))) return null;
-    const puntos = [okOI, okVol, okAcum].filter(Boolean).length;
-    return { tipo, precio: px, nivel: tipo === 'TECHO' ? hiW : loW, oiCaida: caida, oiAcumulo: acumulo, volX,
-             mecha: tipo === 'TECHO' ? wickUp : wickDn, confianza: puntos === 3 ? 'ALTA' : 'MEDIA' };
+    const P5 = 300000, oiMap = new Map(oiRows.map(x => [Math.floor(+x.timestamp / P5), +x.sumOpenInterest]));
+    return evaluarLiqTap(k, k.map(b => oiMap.get(Math.floor(b.t / P5)) ?? null), k.length - 1);
   }catch(e){ return null; }
 }
 
