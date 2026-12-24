@@ -324,7 +324,7 @@ export function resumenBallenas(cur){
 // Mismo principio que "liquidez tocada", en velas diarias: el precio barre una liquidez de swing (mecha y cierre de vuelta),
 // el OI se limpia, el flujo agresivo (CVD) acompaña, y queda una liquidez grande SIN tocar a 15%+ como imán.
 // No es el método de nadie en particular: es una lectura propia con las piezas que ya usa este sistema.
-export const SWING_P = { piv: 4, ventana: 3, mecha: 0.35, oiCaida: 3.0, minPot: 15, minRR: 3 };
+export const SWING_P = { piv: 4, ventana: 3, mecha: 0.35, oiCaida: 3.0, minPot: 15, minRR: 3, minApoyos: 2 };
 
 export function evaluarSwingHTF(k, oi4h, funding, P = SWING_P){
   const n = k.length; if(n < 80) return null;
@@ -348,7 +348,7 @@ export function evaluarSwingHTF(k, oi4h, funding, P = SWING_P){
   const d3 = k.slice(-3).reduce((s, b) => s + b.delta, 0), okCVD = lado === 'LONG' ? d3 > 0 : d3 < 0;
   // funding no extremo contra el lado
   const okFund = funding == null ? null : lado === 'LONG' ? funding <= 0.03 : funding >= -0.03;
-  const apoyos = [okOI, okCVD, okFund === true].filter(Boolean).length; if(apoyos < 2) return null;
+  const apoyos = [okOI, okCVD, okFund === true].filter(Boolean).length; if(apoyos < (P.minApoyos ?? 2)) return null;
   // objetivo: liquidez de swing sin tocar a 15%+ en la dirección
   const cand = (lado === 'LONG' ? hi.filter(i => noBarrido(i, 'h') && k[i].h > px) : lo.filter(i => noBarrido(i, 'l') && k[i].l < px))
     .map(i => ({ i, p: lado === 'LONG' ? k[i].h : k[i].l })).map(o => ({ ...o, pot: Math.abs(o.p / px - 1) * 100 })).filter(o => o.pot >= P.minPot).sort((a, b) => a.pot - b.pot);
