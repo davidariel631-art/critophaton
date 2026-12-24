@@ -319,3 +319,67 @@ export function resumenBallenas(cur){
   Object.values(cur).forEach(c => { const o = g[c.a] || (g[c.a] = { L:0, S:0, nl:0, ns:0 }); if(c.lado === 'LONG'){ o.L += c.usd; o.nl++; } else { o.S += c.usd; o.ns++; } });
   return Object.entries(g).map(([a, o]) => `${a}: ${o.nl} largos ${M(o.L)} · ${o.ns} cortos ${M(o.S)} → ${o.L > o.S * 1.3 ? 'predominan largos' : o.S > o.L * 1.3 ? 'predominan cortos' : 'parejo'}`);
 }
+
+// ═══ SWING HTF (movimientos de 15–20%+) ═══
+// Mismo principio que "liquidez tocada", en velas diarias: el precio barre una liquidez de swing (mecha y cierre de vuelta),
+// el OI se limpia, el flujo agresivo (CVD) acompaña, y queda una liquidez grande SIN tocar a 15%+ como imán.
+// No es el método de nadie en particular: es una lectura propia con las piezas que ya usa este sistema.
+export const SWING_P = { piv: 4, ventana: 3, mecha: 0.35, oiCaida: 3.0, minPot: 15, minRR: 3 };
+
+export function evaluarSwingHTF(k, oi4h, funding, P = SWING_P){
+  const n = k.length; if(n < 80) return null;
+  const px = k[n - 1].c, W = P.ventana;
+  // pivotes
+  const hi = [], lo = [];
+  for(let i = P.piv; i < n - P.piv; i++){ let H = true, L = true;
+    for(let j = 1; j <= P.piv; j++){ if(k[i].h <= k[i-j].h || k[i].h <= k[i+j].h) H = false; if(k[i].l >= k[i-j].l || k[i].l >= k[i+j].l) L = false; }
+    if(H) hi.push(i); if(L) lo.push(i); }
+  const noBarrido = (i, tipo) => { for(let j = i + 1; j < n; j++){ if(tipo === 'h' ? k[j].h >= k[i].h : k[j].l <= k[i].l) return false; } return true; };
+  const win = k.slice(n - W), prior = k.slice(n - W - 30, n - W);
+  const loPrev = Math.min(...prior.map(b => b.l)), hiPrev = Math.max(...prior.map(b => b.h));
+  const bw = b => (b.h - b.l) || 1;
+  const sueloB = win.some(b => b.l < loPrev && b.c > loPrev && (Math.min(b.o, b.c) - b.l) / bw(b) >= P.mecha);
+  const techoB = win.some(b => b.h > hiPrev && b.c < hiPrev && (b.h - Math.max(b.o, b.c)) / bw(b) >= P.mecha);
+  const lado = sueloB && !techoB ? 'LONG' : techoB && !sueloB ? 'SHORT' : null; if(!lado) return null;
+  // OI limpiado (4h)
+  let oiCaida = null; if(oi4h && oi4h.length >= 24){ const u = oi4h.slice(-18), pk = Math.max(...u), now = u[u.length - 1]; oiCaida = (now / pk - 1) * 100; }
+  const okOI = oiCaida != null && oiCaida <= -P.oiCaida;
+  // CVD de los últimos 3 días a favor
+  const d3 = k.slice(-3).reduce((s, b) => s + b.delta, 0), okCVD = lado === 'LONG' ? d3 > 0 : d3 < 0;
+  // funding no extremo contra el lado
+  const okFund = funding == null ? null : lado === 'LONG' ? funding <= 0.03 : funding >= -0.03;
+  const apoyos = [okOI, okCVD, okFund === true].filter(Boolean).length; if(apoyos < 2) return null;
+  // objetivo: liquidez de swing sin tocar a 15%+ en la dirección
+  const cand = (lado === 'LONG' ? hi.filter(i => noBarrido(i, 'h') && k[i].h > px) : lo.filter(i => noBarrido(i, 'l') && k[i].l < px))
+    .map(i => ({ i, p: lado === 'LONG' ? k[i].h : k[i].l })).map(o => ({ ...o, pot: Math.abs(o.p / px - 1) * 100 })).filter(o => o.pot >= P.minPot).sort((a, b) => a.pot - b.pot);
+  if(!cand.length) return null;
+  const obj = cand[0];
+  const nivel = lado === 'LONG' ? Math.min(...win.map(b => b.l)) : Math.max(...win.map(b => b.h));
+  const stop = lado === 'LONG' ? nivel * 0.995 : nivel * 1.005, riesgo = Math.abs(px - stop) / px * 100, rr = obj.pot / riesgo;
+  if(rr < P.minRR) return null;
+  return { lado, precio: px, stop, objetivo: obj.p, potencial: obj.pot, riesgo, rr, nivelBarrido: nivel, oiCaida, okOI, okCVD, okFund, apoyos, diasObjetivo: n - 1 - obj.i };
+}
+
+export async function swingHTF(symbol){
+  try{
+    const pair = String(symbol).toUpperCase().replace(/USDT$/, '') + 'USDT', B = 'https://fapi.binance.com';
+    const [rk, ro, rf] = await Promise.all([ fetch(`${B}/fapi/v1/klines?symbol=${pair}&interval=1d&limit=200`), fetch(`${B}/futures/data/openInterestHist?symbol=${pair}&period=4h&limit=60`), fetch(`${B}/fapi/v1/fundingRate?symbol=${pair}&limit=1`) ]);
+    if(!rk.ok) return null;
+    const k = (await rk.json()).map(x => ({ t:+x[0], o:+x[1], h:+x[2], l:+x[3], c:+x[4], v:+x[7], delta: 2 * (+x[10]) - (+x[7]) }));
+    const oi = ro.ok ? (await ro.json()).map(x => +x.sumOpenInterest) : null;
+    const f = rf.ok ? (await rf.json())[0] : null;
+    return evaluarSwingHTF(k, oi, f ? +f.fundingRate * 100 : null);
+  }catch(e){ return null; }
+}
+
+export function textoSwingHTF(s, simbolo, f = x => x){
+  const L = s.lado === 'LONG';
+  const razones = [`barrió ${L ? 'los mínimos' : 'los máximos'} de swing (${f(s.nivelBarrido)}) y cerró de vuelta`];
+  if(s.okOI) razones.push(`OI limpiado ${s.oiCaida.toFixed(1)}% (posiciones forzadas fuera)`);
+  if(s.okCVD) razones.push(`flujo agresivo de 3 días a favor ${L ? '(compradores absorbiendo)' : '(vendedores empujando)'}`);
+  if(s.okFund) razones.push('funding sin exceso en contra');
+  return `<b>${simbolo} · Swing ${s.lado} · potencial +${s.potencial.toFixed(0)}%</b>\n` +
+    `Entrada ${f(s.precio)} · Stop ${f(s.stop)} (−${s.riesgo.toFixed(1)}%) · Objetivo ${f(s.objetivo)}\n` +
+    `R:R ${s.rr.toFixed(1)} · el objetivo es liquidez sin tocar de hace ${s.diasObjetivo} días\n\n` +
+    razones.map(r => '• ' + r).join('\n') + `\n\nOperación de plazo largo (días a semanas): menos tamaño, stop por cierre diario, sin apalancamiento alto.`;
+}

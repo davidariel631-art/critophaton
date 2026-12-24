@@ -36,7 +36,7 @@ import {
   computeScore, buildSetup, fmtPrecio, buildAnalystMode, computeGodPerformance, detectSFP, ema, detectVolumeSpike, detectDivergencia, detectTrianguloCompresion, analizarRupturaCompresion, detectIFVG, detectActividadAnomala, fetchOnChainPressure, fetchTransferenciasToken, fetchTransferenciasTokenCached, fetchOnChainPressureCached, fetchLibroOrdenes, calcularPresionFlujo, calendarioMacro, buscarContratoToken, estadoWalletIntelligence, calidadTendenciaCinta, entradaRetrocesoCinta, nivelesCintaATR, horizontesSegunTamano, sintetizarTesis, detallesQueImportan, decidirQueHacer, analizarPorPasos, consultarMemoria, generarReporteResearch, mapaObstaculos, mapaCalorTemporal, scalpDiario, estructuraMarcoGrande, informeEstructuraBTC, precioVsPosicionamiento, fetchRatiosApalancamiento, verificarDatosSanos, analizarCorrelacion, detectZonasOfertaDemanda, detectNivelesEstructurales, computeVolumeProbability, detectLiquidezPorHorizonte, detectMarketPhase, explicarAnalisis, buscarTesisParecidas, postMortem, divergenciaMMD, regimenMercado,
 } from '../thehaton-engine.js';
 import { analisisDiario, svgAPng } from './diario.js';
-import { posicionesBallenas, cambiosBallenas, resumenBallenas, liquidezTocada, textoLiquidezTocada, nivelesLiquidacion, lineaLiquidaciones, volImplicita, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
+import { swingHTF, textoSwingHTF, posicionesBallenas, cambiosBallenas, resumenBallenas, liquidezTocada, textoLiquidezTocada, nivelesLiquidacion, lineaLiquidaciones, volImplicita, fotoFactores, pingPong, evaluarShadowFx } from './factores.js';
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -89,6 +89,22 @@ function tipoAnalisisDiario(now){
   if(h === (dst ? 13 : 14)) return 'pre';       // 1 h antes de la apertura (9:30 ET)
   if(h === (dst ? 21 : 22)) return 'cierre';    // 1 h después del cierre (4:00 pm ET)
   return null;
+}
+async function runSwingHTF(state){
+  if(process.env.SWING_OFF==='1') return;
+  const h = new Date().getUTCHours(), m = new Date().getUTCMinutes();
+  if(!(h % 4 === 0 && m < 30) && process.env.SWING_FORCE!=='1') return; // se evalúa 1 vez por vela de 4h
+  state.lastSwing = state.lastSwing || {};
+  try{
+    const tk = await (await fetch('https://fapi.binance.com/fapi/v1/ticker/24hr')).json();
+    const top = tk.filter(x => /USDT$/.test(x.symbol) && !/^(USDC|FDUSD|TUSD|BUSD)/.test(x.symbol)).sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, 30).map(x => x.symbol.replace(/USDT$/, ''));
+    for(const sym of top){
+      const prev = state.lastSwing[sym]; if(prev && Date.now() - prev.ts < 72*3600*1000) continue;
+      const r = await swingHTF(sym); if(!r) continue;
+      state.lastSwing[sym] = { ts: Date.now(), lado: r.lado };
+      sendPromises.push(sendTelegram(textoSwingHTF(r, sym, fmtPrecio)));
+    }
+  }catch(e){ console.log('swing: '+(e.message||e)); }
 }
 async function runBallenas(state){
   if(process.env.BALLENAS_OFF==='1') return;
@@ -3594,6 +3610,7 @@ async function main(){
   await runAnalisisDiario(state, capitalFlow);
   await runLiquidezTocada(state);
   await runBallenas(state);
+  await runSwingHTF(state);
 
   console.log('--- Fase 1: gestionando tesis ACTIVAS (TP/SL/breakeven) ---');
   await manageActiveTheses(state);
