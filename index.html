@@ -1905,6 +1905,9 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     if(D.fAvg!=null) sig.push(['Funding',D.fAvg>=.05?-.7:D.fAvg<=-.03?.7:0,1,`${D.fAvg.toFixed(3)}%`]);
     if(D.prem!=null) sig.push(['Premium Coinbase',cl(D.prem/.1),.7,`${D.prem>=0?'+':''}${D.prem.toFixed(3)}%`]);
     const dv=S.divs.filter(d=>d.b>=n-25); if(dv.length){ const v=cl(dv.reduce((a,d)=>a+(d.lado==='LONG'?1:-1),0)/2); sig.push(['Divergencias recientes',v,1.2,`${dv.length} en 25 velas`]); }
+    try{ const K=S.mmdK; if(K&&K.sym===S.sym&&K.tf===S.tf&&K.m.size){ const m=mmdList(c).filter(q=>q.i>=n-30).pop(); if(m) sig.push(['MMD vs '+(K.other||'').replace('USDT',''),m.d==='bull'?1:-1,1.2,(m.d==='bull'?'alcista':'bajista')+' hace '+(n-1-m.i)+' velas']); } }catch(e){}
+    try{ const q=lqtList(c).filter(x=>x.i>=n-10).pop(); if(q) sig.push(['Liquidez tocada',q.tipo==='SUELO'?1:-1,1.5,(q.tipo==='SUELO'?'suelo':'techo')+' · OI '+q.cai.toFixed(1)+'%']); }catch(e){}
+    try{ const R=BAL.res; if(S.ind.bal&&R&&(R.L+R.S)>0){ const t=R.L+R.S; sig.push(['Ballenas Hyperliquid',cl((R.L-R.S)/t*1.5),1,Math.round(R.L/t*100)+'% largos']); } }catch(e){}
     const e1=ema(c,20), e2=ema(c,50); const a1=e1[n-1]?.value, a2=e2[n-1]?.value; if(a1&&a2) sig.push(['Tendencia EMA',cl((a1-a2)/last*150),1,a1>a2?'EMA20 sobre EMA50':'EMA20 bajo EMA50']);
     const E=S.est; if(E){ const up=E.short.filter(q=>q.price>last&&q.price<=last+R*1.5).reduce((a,q)=>a+q.usd,0), dn=E.long.filter(q=>q.price<last&&q.price>=last-R*1.5).reduce((a,q)=>a+q.usd,0); if(up+dn>0) sig.push(['Imán de liquidaciones',cl((up-dn)/(up+dn)),1.2,`short arriba $${fm(up)} · long abajo $${fm(dn)}`]); }
     const W=sig.reduce((a,x)=>a+x[2],0)||1, score=sig.reduce((a,x)=>a+x[1]*x[2],0)/W, dir=score>.12?1:score<-.12?-1:0;
@@ -2632,12 +2635,12 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     // lightweight-charts exige un marcador por (tiempo,posición,texto) como mucho
     const seen=new Set(); const mk=m.filter(x=>{const k=x.time+x.position+x.text; if(seen.has(k)) return false; seen.add(k); return true;});
     cs.setMarkers(mk);
-    const sub=(ser,tipo)=>{ ser.setMarkers(S.ind.div? divList().filter(d=>d.tipo===tipo).map(d=>({time:c[d.b].time,position:d.lado==='SHORT'?'aboveBar':'belowBar',color:d.pos?GOLD:(d.lado==='SHORT'?DN:UP),shape:d.h?'square':'circle',size:.7})).sort((x,y)=>x.time-y.time).filter((x,i,a)=>!i||x.time!==a[i-1].time) : []); };
+    const sub=(ser,tipo)=>{ ser.setMarkers(false? divList().filter(d=>d.tipo===tipo).map(d=>({time:c[d.b].time,position:d.lado==='SHORT'?'aboveBar':'belowBar',color:d.pos?GOLD:(d.lado==='SHORT'?DN:UP),shape:d.h?'square':'circle',size:.7})).sort((x,y)=>x.time-y.time).filter((x,i,a)=>!i||x.time!==a[i-1].time) : []); };
     sub(cvdS,'CVD'); sub(oiS,'OI'); sub(rsiS,'RSI'); sub(mLine,'MACD'); try{ dvChips(); }catch(e){}
     (S.dvLines||[]).forEach(o=>{ try{ o.ch.removeSeries(o.sr); }catch(e){} }); S.dvLines=[];
     if(S.ind.div){ const cv=cvdData().cv, rs=new Map(rsi(c,S.cfg.rsi).map(x=>[x.time,x.value])), mcm=new Map(macdCalc(c).map(x=>[x.t,x.m]));
       const lastOf={}; divList().forEach(d=>{ lastOf[d.tipo]=d; }); divList().slice(-12).forEach(d=>{ const ch=d.tipo==='CVD'?cvdChart:d.tipo==='OI'?oiChart:d.tipo==='MACD'?macdChart:rsiChart; const ta=c[d.a].time, tb=c[d.b].time; const va=d.tipo==='CVD'?cv[d.a]?.close:d.tipo==='OI'?oiAt(ta):d.tipo==='MACD'?mcm.get(ta):rs.get(ta), vb=d.tipo==='CVD'?cv[d.b]?.close:d.tipo==='OI'?oiAt(tb):d.tipo==='MACD'?mcm.get(tb):rs.get(tb); if(va==null||vb==null||ta===tb) return;
-        const colr=d.pos?GOLD:(d.lado==='SHORT'?DN:UP); try{ const sr=ch.addLineSeries({color:colr,lineWidth:2,lineStyle:d.pos?1:d.h?2:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null}); sr.setData([{time:ta,value:va},{time:tb,value:vb}]); sr.setMarkers([Object.assign({time:ta,position:'inBar',color:colr,shape:d.h?'square':'circle',size:1},lastOf[d.tipo]===d?{text:(d.pos?'¿':'')+d.tipo+(d.lado==='SHORT'?'↓':'↑')}:{}),{time:tb,position:'inBar',color:colr,shape:d.h?'square':'circle',size:1}].map((m,i)=>i===0&&m.text?Object.assign(m,{position:d.lado==='SHORT'?'belowBar':'aboveBar'}):m)); S.dvLines.push({ch,sr}); }catch(e){} }); }
+        const base=d.pos?GOLD:(d.lado==='SHORT'?DN:UP), rec=divList().slice(-3).includes(d), rg=(h,al)=>{ const q=parseInt(h.slice(1),16); return 'rgba('+(q>>16&255)+','+(q>>8&255)+','+(q&255)+','+al+')'; }, LS=d.pos?1:d.h?2:0, base0={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null}, pts=(col)=>({pointMarkersVisible:true,pointMarkersRadius:1.8,color:col}); const colr=base; try{ ch.priceScale('dvb').applyOptions({scaleMargins:{top:0,bottom:0},visible:false}); const bd=ch.addAreaSeries({priceScaleId:'dvb',topColor:rg(colr,rec?.12:.06),bottomColor:rg(colr,rec?.12:.06),lineVisible:false,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:1}})}); bd.setData(c.filter(k=>k.time>=ta&&k.time<=tb).map(k=>({time:k.time,value:1}))); S.dvLines.push({ch,sr:bd}); const sr=ch.addLineSeries(Object.assign({},base0,pts(rec?colr:rg(colr,.5)),{lineWidth:1,lineStyle:LS})); sr.setData([{time:ta,value:va},{time:tb,value:vb}]); S.dvLines.push({ch,sr}); }catch(e){} }); }
   }
 
   function calor(){
@@ -8042,7 +8045,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1798540000';
+/*KR_BUILD*/const KR_BUILD='1798720000';
 (function krRemoteUpdate(){ try{ if(location.hostname!=='localhost'||window.__G2||!window.caches) return; const sl=(window.KRAX_REPO&&!/__/.test(window.KRAX_REPO))?window.KRAX_REPO:'davidariel631-art/critophaton', [ow,rp]=sl.split('/'); let busy=false;
   // La APK trae una copia congelada de la página. Acá se baja la versión nueva desde GitHub Pages, se guarda
   // en el caché 'kr-remote' y el service worker la sirve en lugar de la copia vieja de la APK.
