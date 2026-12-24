@@ -383,3 +383,81 @@ export function textoSwingHTF(s, simbolo, f = x => x){
     `R:R ${s.rr.toFixed(1)} · el objetivo es liquidez sin tocar de hace ${s.diasObjetivo} días\n\n` +
     razones.map(r => '• ' + r).join('\n') + `\n\nOperación de plazo largo (días a semanas): menos tamaño, stop por cierre diario, sin apalancamiento alto.`;
 }
+
+// ═══ SQUEEZE Y FLUJO DE ÓRDENES (OI + CVD perp + CVD spot + funding) ═══
+// Lee lo mismo que un gráfico de flujo agregado: dónde se acumuló OI, quién lo hizo, si el spot acompaña,
+// y si la vela final barrió a los apalancados (OI cae de golpe con volumen).
+export const SQZ_P = { acumOI: 1.5, caidaOI: 0.8, movSqueeze: 1.2, planoPx: 1.0 };
+
+export function evaluarSqueeze(perp, spot, oi, funding, P = SQZ_P){
+  const n = perp.length; if(n < 80 || !spot || spot.length < n || !oi) return null;
+  const px = perp[n - 1].c, chg = (a, b) => (perp[b].c / perp[a].c - 1) * 100;
+  const chg6 = chg(n - 7, n - 1), chg24 = chg(n - 25, n - 1), chgAcum = chg(n - 49, n - 7);
+  const oiAt = i => oi[i];
+  if(oiAt(n - 1) == null || oiAt(n - 49) == null || oiAt(n - 7) == null) return null;
+  const oiAcum = (oiAt(n - 7) / oiAt(n - 49) - 1) * 100;                      // acumulación previa
+  const oiAcum24 = (oiAt(n - 1) / oiAt(n - 25) - 1) * 100;                    // acumulación reciente
+  const pico = Math.max(...oi.slice(n - 10).filter(x => x != null)), oiCaida = (oiAt(n - 1) / pico - 1) * 100;
+  const sumD = (arr, a, b) => arr.slice(a, b).reduce((s, x) => s + x.delta, 0), avgV = perp.slice(n - 60, n - 6).reduce((s, x) => s + x.v, 0) / 54 || 1;
+  const cvdP6 = sumD(perp, n - 6, n) / avgV, cvdS24 = sumD(spot, n - 24, n) / avgV, cvdP24 = sumD(perp, n - 24, n) / avgV;
+  const volX = Math.max(...perp.slice(n - 6).map(x => x.v)) / avgV;
+  const minReciente = Math.min(...perp.slice(n - 12).map(x => x.l)), maxReciente = Math.max(...perp.slice(n - 12).map(x => x.h));
+  const desdeMin = (px / minReciente - 1) * 100, desdeMax = (px / maxReciente - 1) * 100;
+  const out = { precio: px, chg6, chg24, oiAcum, oiAcum24, oiCaida, cvdP6, cvdP24, cvdS24, volX, funding, estados: [], spot: null };
+
+  if(desdeMin >= P.movSqueeze && oiCaida <= -P.caidaOI && oiAcum >= P.acumOI && chgAcum <= P.planoPx)
+    out.estados.push({ id:'SQUEEZE_CORTOS', lado:'LONG' });
+  if(desdeMax <= -P.movSqueeze && oiCaida <= -P.caidaOI && oiAcum >= P.acumOI && chgAcum >= -P.planoPx)
+    out.estados.push({ id:'SQUEEZE_LARGOS', lado:'SHORT' });
+  if(!out.estados.length){
+    if(oiAcum24 >= P.acumOI && chg24 <= 0.3 && (funding == null || funding <= 0.01)) out.estados.push({ id:'CORTOS_TARDIOS', lado:'LONG' });
+    else if(oiAcum24 >= P.acumOI && chg24 >= -0.3 && (funding == null || funding >= 0.01)) out.estados.push({ id:'LARGOS_TARDIOS', lado:'SHORT' });
+  }
+  if(chg24 > 0.5 && cvdS24 < 0 && cvdP24 > 0) out.spot = 'SUBE_SPOT_VENDE';
+  else if(chg24 < -0.5 && cvdS24 > 0 && cvdP24 < 0) out.spot = 'CAE_SPOT_COMPRA';
+  return out;
+}
+
+export async function lecturaSqueeze(symbol){
+  try{
+    const pair = String(symbol).toUpperCase().replace(/USDT$/, '') + 'USDT', F = 'https://fapi.binance.com', S = 'https://api.binance.com';
+    const [rp, rs, ro, rf] = await Promise.all([ fetch(`${F}/fapi/v1/klines?symbol=${pair}&interval=30m&limit=120`), fetch(`${S}/api/v3/klines?symbol=${pair}&interval=30m&limit=120`),
+      fetch(`${F}/futures/data/openInterestHist?symbol=${pair}&period=30m&limit=120`), fetch(`${F}/fapi/v1/premiumIndex?symbol=${pair}`) ]);
+    if(!rp.ok || !rs.ok || !ro.ok) return null;
+    const mk = r => r.map(x => ({ t:+x[0], o:+x[1], h:+x[2], l:+x[3], c:+x[4], v:+x[7], delta: 2 * (+x[10]) - (+x[7]) }));
+    const perp = mk(await rp.json()), spotAll = mk(await rs.json()), mapS = new Map(spotAll.map(b => [b.t, b]));
+    const spot = perp.map(b => mapS.get(b.t)).filter(Boolean); if(spot.length < perp.length) return null;
+    const P30 = 1800000, mo = new Map((await ro.json()).map(x => [Math.floor(+x.timestamp / P30), +x.sumOpenInterest]));
+    const oi = perp.map(b => mo.get(Math.floor(b.t / P30)) ?? null);
+    const fj = rf.ok ? await rf.json() : null;
+    return evaluarSqueeze(perp, spot, oi, fj ? +fj.lastFundingRate * 100 : null);
+  }catch(e){ return null; }
+}
+
+export function textoSqueeze(r, simbolo, f = x => x){
+  if(!r || (!r.estados.length && !r.spot)) return '';
+  const sg = x => (x >= 0 ? '+' : '') + x.toFixed(1) + '%';
+  const e = r.estados[0] ? r.estados[0].id : null, T = [];
+  if(e === 'SQUEEZE_CORTOS'){
+    T.push(`<b>${simbolo} · Short squeeze en curso</b>`);
+    T.push(`Qué pasó: el OI subió ${sg(r.oiAcum)} mientras el precio no avanzaba (cortos acumulándose). Ahora el precio sube ${Math.abs(r.chg6).toFixed(1)}% en 3 horas y el OI cae ${Math.abs(r.oiCaida).toFixed(1)}% desde su pico con volumen ×${r.volX.toFixed(1)}: los cortos están siendo liquidados y sus stops son compra forzada.`);
+    T.push(`Qué significa: el impulso es de liquidaciones, no de demanda nueva. Suele agotarse cuando el OI termina de caer.`);
+    T.push(`Qué vigilar: si el OI sigue cayendo y el precio sostiene, el squeeze no terminó. Si aparecen cortos nuevos (OI vuelve a subir con precio alto), puede haber otro tramo o un techo. Los largos que entraron antes pueden tomar ganancias en esta zona.`);
+  } else if(e === 'SQUEEZE_LARGOS'){
+    T.push(`<b>${simbolo} · Long squeeze en curso</b>`);
+    T.push(`Qué pasó: el OI subió ${sg(r.oiAcum)} con el precio sin caer (largos acumulándose). Ahora el precio cae ${Math.abs(r.chg6).toFixed(1)}% y el OI baja ${Math.abs(r.oiCaida).toFixed(1)}% desde su pico con volumen ×${r.volX.toFixed(1)}: están liquidando largos.`);
+    T.push(`Qué significa: la caída es forzada. Cuando el OI se limpia suele aparecer un rebote.`);
+    T.push(`Qué vigilar: que el OI deje de caer y el precio recupere el nivel barrido. Los cortos pueden tomar ganancias en esta zona.`);
+  } else if(e === 'CORTOS_TARDIOS'){
+    T.push(`<b>${simbolo} · Cortos entrando tarde</b>`);
+    T.push(`El OI sube ${sg(r.oiAcum24)} en 12 horas con el precio ${sg(r.chg24)}${r.funding != null ? ` y funding ${r.funding.toFixed(3)}%` : ''}: se están abriendo cortos después de la caída.`);
+    T.push(`Qué significa: es combustible para un squeeze alcista. No es señal de compra por sí sola: hace falta que el precio suba y el OI empiece a caer.`);
+  } else if(e === 'LARGOS_TARDIOS'){
+    T.push(`<b>${simbolo} · Largos entrando tarde</b>`);
+    T.push(`El OI sube ${sg(r.oiAcum24)} en 12 horas con el precio ${sg(r.chg24)}${r.funding != null ? ` y funding ${r.funding.toFixed(3)}%` : ''}: se están abriendo largos tras la subida.`);
+    T.push(`Qué significa: riesgo de barrida hacia abajo. Hace falta que el precio caiga y el OI se limpie para confirmarlo.`);
+  } else T.push(`<b>${simbolo} · Flujo de órdenes</b>`);
+  if(r.spot === 'SUBE_SPOT_VENDE') T.push(`Spot: el precio sube ${Math.abs(r.chg24).toFixed(1)}% pero el CVD spot cae mientras el de futuros sube: la suba la empuja el apalancamiento, no la demanda spot.`);
+  if(r.spot === 'CAE_SPOT_COMPRA') T.push(`Spot: el precio cae ${Math.abs(r.chg24).toFixed(1)}% pero el CVD spot sube mientras el de futuros cae: el spot está comprando la caída.`);
+  return T.join('\n\n');
+}

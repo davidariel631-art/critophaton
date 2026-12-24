@@ -56,6 +56,10 @@ export function analisisDiario(D){
   const der = [];
   if(fundingPct != null){ der.push(`Funding ${fundingPct >= 0 ? '+' : '−'}${Math.abs(fundingPct).toFixed(4)}% (${fundingPct > 0.03 ? 'longs apalancados, riesgo de barrida' : fundingPct < -0.01 ? 'shorts pagan: combustible para squeeze' : 'neutral'})`); if(fundingPct > 0.03) sum(-1, 'funding alto'); else if(fundingPct < -0.01) sum(1, 'funding negativo'); }
   if(oiTrend){ const sube = oiTrend === 'RISING'; der.push(`Open Interest ${sube ? 'subiendo' : oiTrend === 'FALLING' ? 'bajando' : 'estable'} (${sube ? 'entra apalancamiento nuevo' : oiTrend === 'FALLING' ? 'se cierran posiciones' : 'sin cambio relevante'})`); }
+  if(D.sqz){ const q = D.sqz, id = q.estados && q.estados[0] ? q.estados[0].id : null;
+    const M = { SQUEEZE_CORTOS:'Squeeze de cortos reciente: el OI se acumuló sin que el precio cayera y ahora cae con la suba (impulso por liquidaciones)', SQUEEZE_LARGOS:'Squeeze de largos reciente: el OI se acumuló y ahora cae con la baja (caída forzada)', CORTOS_TARDIOS:'Cortos entrando tarde: el OI sube con el precio sin avanzar (combustible para un squeeze alcista)', LARGOS_TARDIOS:'Largos entrando tarde: el OI sube con el precio sin caer (riesgo de barrida bajista)' };
+    if(id) der.push(M[id]);
+    if(q.spot === 'SUBE_SPOT_VENDE') der.push('El spot vende mientras el precio sube: la suba es apalancada'); else if(q.spot === 'CAE_SPOT_COMPRA') der.push('El spot compra la caída'); }
   if(ratio) der.push(`Top traders ${ratio.longPct.toFixed(0)}% long / ${ratio.shortPct.toFixed(0)}% short`);
   const derT = der.length ? der.join('. ') + '.' : 'Sin datos de derivados.';
 
