@@ -2886,10 +2886,18 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const k=Math.round(px/S.fpF); let r=m.get(k); if(!r){ r=[0,0]; m.set(k,r); } r[t.m?1:0]+=q; S.fpVer=(S.fpVer|0)+1; }
   async function fpBack(){ const sym=S.sym, tf=S.tf, l=S.candles[S.candles.length-1]; if(!l||!(S.ind.footprint||S.fpCollect)) return; if(!S.fpF) S.fpF=fpNice(l.close*0.00004);
     try{ let a=await jget(`${base()}/aggTrades?symbol=${sym}&limit=1000`), pages=0; while(Array.isArray(a)&&a.length&&sym===S.sym&&tf===S.tf){ a.forEach(x=>fpAdd({a:x.a,p:x.p,q:x.q,T:x.T,m:x.m})); if(++pages>=8||a[0].T<=l.time*1000) break; const from=a[0].a-1000; if(from<0) break; a=await jget(`${base()}/aggTrades?symbol=${sym}&fromId=${from}&limit=1000`); } }catch(e){} }
+  /* flujo agregado: CVD futuros vs spot, OI, liquidaciones y funding de las últimas 48 velas (lectura de ✦ IA) */
+  function fluX(c){ const n=c.length, W=48, a=c.slice(-W); if(a.length<W) return null; let df=0,vt=0; a.forEach(k=>{ df+=(2*(k.vc||k.vol/2)-k.vol); vt+=k.vol; }); const fut=vt?df/vt:0;
+    let sp=null; if(S.spotK==null&&S.fut&&!S._spLd){ S._spLd=1; loadSpotK().then(()=>{ S._spLd=0; }); } const SK=S.spotK; if(SK&&SK.length>W){ const t0=a[0].time, z=SK.filter(x=>x.time>=t0); if(z.length>W*.7){ let s=0,ab=0; z.forEach(x=>{ s+=x.d; ab+=Math.abs(x.d); }); sp=ab?s/ab:0; } }
+    const px=(a[W-1].close/a[0].close-1)*100; let oi=null,oiFlush=null; const O=S.oi||[]; if(O.length>W){ const o1=O[O.length-1].value, o0=oiAt(a[0].time); if(o0) oi=(o1/o0-1)*100; const w=O.slice(-10), pk=Math.max(...w.map(x=>x.value)); oiFlush=(o1/pk-1)*100; }
+    const nowS=c[n-1].time, lq=(S.liqs||[]).filter(q=>q.time>=nowS-10*tfSec(S.tf)).reduce((t,q)=>t+(q.usd||0),0);
+    return {fut,sp,px,oi,oiFlush,lq,fu:S.funding}; }
+  window._gfNew.fluX=()=>fluX(S.candles||[]);
   /* lo que el gráfico ya calcula (MMD vs ETH, liquidaciones estimadas) para la lectura de ✦ IA */
   (window._gfNew=window._gfNew||{}).lqt=()=>lqtList(S.candles||[]);
   window._gfNew.sqf=()=>sqfCalc(S.candles||[]);
-  (window._gfNew=window._gfNew||{}).aiX=()=>{ const o={mmd:null,lvt:null,lqt:null}, c=S.candles||[], n=c.length; if(n<50) return o;
+  (window._gfNew=window._gfNew||{}).aiX=()=>{ const o={mmd:null,lvt:null,lqt:null,flu:null}, c=S.candles||[], n=c.length; if(n<50) return o;
+   try{ o.flu=fluX(c); }catch(e){}
    try{ const e=lqtList(c).filter(q=>q.i>=n-10).pop(); if(e) o.lqt={tipo:e.tipo,age:n-1-e.i,cai:e.cai}; }catch(e){}
    try{ const K=S.mmdK; if((!K||K.sym!==S.sym||K.tf!==S.tf||Date.now()-K.at>90000)&&!S.mmdBusy) mmdLoad();
     const K2=S.mmdK; if(K2&&K2.sym===S.sym&&K2.tf===S.tf&&K2.m.size){ const m=mmdList(c).filter(q=>q.i>=n-30).pop(); o.mmd={d:m?m.d:null,age:m?n-1-m.i:null,other:(K2.other||'').replace('USDT','')}; } }catch(e){}
@@ -8092,7 +8100,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1798900100';
+/*KR_BUILD*/const KR_BUILD='1798900300';
 (function krRemoteUpdate(){ try{ if(location.hostname!=='localhost'||window.__G2||!window.caches) return; const sl=(window.KRAX_REPO&&!/__/.test(window.KRAX_REPO))?window.KRAX_REPO:'davidariel631-art/critophaton', [ow,rp]=sl.split('/'); let busy=false;
   // La APK trae una copia congelada de la página. Acá se baja la versión nueva desde GitHub Pages, se guarda
   // en el caché 'kr-remote' y el service worker la sirve en lugar de la copia vieja de la APK.
@@ -8599,7 +8607,7 @@ ready(function(){
     if(obs){ try{ o.obs=E.mapaObstaculos(cE,price); }catch(e){} } return o; }catch(e){ return null; } }
   const AIX=()=>{ try{ return window._gfNew.aiX(); }catch(e){ return {}; } };
   function liveX(B){ let oic=null;const oi=S.oi||[];if(oi.length>3){const t1=oi[oi.length-1].time-86400;let a=oi[0];for(const o of oi){if(o.time<=t1)a=o;else break}oic=(oi[oi.length-1].value/a.value-1)*100}
-    const D=S.deriv; return{oic,fu:S.funding,lsv:D&&D.ls&&D.ls.length?D.ls.at(-1).v:null,divs:S.divs,WN:wallsNow(),imb:S.imb,htf:HT&&HT.sym===S.sym?{h4:HT.h4,d1:HT.d1}:htfFrom(B),sess:sess(B),flow:flowNow(B),chain:(/^BTC/.test(S.sym)?AI.chain:null),eng:engX(B,true,B[B.length-1].close),play:(window._krPlay?window._krPlay(B,B.length-8):null),mmd:AIX().mmd,lvt:AIX().lvt,lqt:AIX().lqt}; }
+    const D=S.deriv; return{oic,fu:S.funding,lsv:D&&D.ls&&D.ls.length?D.ls.at(-1).v:null,divs:S.divs,WN:wallsNow(),imb:S.imb,htf:HT&&HT.sym===S.sym?{h4:HT.h4,d1:HT.d1}:htfFrom(B),sess:sess(B),flow:flowNow(B),chain:(/^BTC/.test(S.sym)?AI.chain:null),eng:engX(B,true,B[B.length-1].close),play:(window._krPlay?window._krPlay(B,B.length-8):null),mmd:AIX().mmd,lvt:AIX().lvt,lqt:AIX().lqt,flu:AIX().flu}; }
   const ckey=c=>(c[0]||c[3]||'').replace(/\([^)]*\)/g,'').replace(/[$+\-−]?\d[\d.,]*(?![\dHD])[KMB%]?/g,'').replace(/\s+/g,' ').replace(/\s[,:]/g,'').trim().slice(0,34);
   const wKey=()=>'kr_ai_w_'+S.tf;
   function loadW(){ try{ return JSON.parse(localStorage.getItem(wKey())||'null'); }catch(e){ return null; } }
@@ -8691,6 +8699,11 @@ ready(function(){
     if(g.wk&&g.wk.cerrado) cond.push(['Fin de semana: '+(lg?'mínimo tomado'+(g.wk.tomadoH?'':' y máximo pendiente arriba'):'máximo tomado'+(g.wk.tomadoL?'':' y mínimo pendiente abajo')),lg?(g.wk.tomadoL&&!g.wk.tomadoH):(g.wk.tomadoH&&!g.wk.tomadoL),1,'El máx/mín del fin de semana no acompaña ('+(g.wk.tomadoH?'máximo tomado':'máximo pendiente')+', '+(g.wk.tomadoL?'mínimo tomado':'mínimo pendiente')+')']);
     if(plan&&g.fib&&g.fib.dir===dirS){ const inP=[g.fib.golden,g.fib.silver].some(z=>plan.e>=z[0]*.9995&&plan.e<=z[1]*1.0005); cond.push(['Entrada dentro de un bolsillo Fibonacci',inP,1.5,'La entrada no cae en un bolsillo Fibonacci (.5–.65)']); }
     if(plan&&g.obs){ const ob=lg?g.obs.primeroArriba:g.obs.primeroAbajo, t1=plan.t[0], antes=ob&&(lg?ob.precio<t1&&ob.precio>plan.e:ob.precio>t1&&ob.precio<plan.e); a_obs=ob; cond.push([antes?'':'Camino despejado hasta el TP1'+(ob?' (primer obstáculo en '+fmt(ob.precio)+')':''),!antes,1.5,'Obstáculo serio ('+(ob?ob.calidad||'nivel':'')+') en '+(ob?fmt(ob.precio):'')+' antes del TP1: el precio puede frenar ahí']); } }
+   if(side&&X.flu){ const F=X.flu, pc=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
+    if(F.sp!=null){ if(F.fut>.04&&F.sp<-.03) cond.push(['Futuros compran pero el spot vende: suba apalancada, frágil',!lg,2,'Futuros compran y el spot vende (suba apalancada): cuidado con un largo']); else if(F.fut<-.04&&F.sp>.03) cond.push(['El spot compra mientras los futuros venden: absorción real',lg,2,'El spot compra y los futuros venden: cuidado con un corto']); else if(F.fut>.04&&F.sp>.03) cond.push(['CVD de futuros y de spot compran juntos',lg,1.5,'Futuros y spot compran juntos: va en contra de un corto']); else if(F.fut<-.04&&F.sp<-.03) cond.push(['CVD de futuros y de spot venden juntos',!lg,1.5,'Futuros y spot venden juntos: va en contra de un largo']); }
+    if(F.oiFlush!=null&&F.oiFlush<=-3&&F.lq>0) cond.push(['Limpieza de apalancamiento: OI '+pc(F.oiFlush)+' con liquidaciones recientes',true,1,'']);
+    if(F.oi!=null&&F.oi>=1.5&&Math.abs(F.px)<1.2) cond.push(['OI acumulándose '+pc(F.oi)+' sin que el precio avance: posiciones tardías',false,1.5,'OI acumulándose '+pc(F.oi)+' sin avance de precio: riesgo de squeeze en cualquier dirección']);
+   }
    if(side&&X.lqt){ const tp=X.lqt.tipo==='TECHO', tx='Liquidez tocada en '+(tp?'techo':'suelo')+' hace '+X.lqt.age+' velas (OI '+X.lqt.cai.toFixed(1)+'%)'; cond.push([tx+': giro a favor',tp!==lg,2,tx+': va en contra']); }
    if(side&&X.mmd&&X.mmd.d){ const bu=X.mmd.d==='bull', tx='MMD vs '+X.mmd.other+': divergencia '+(bu?'alcista':'bajista')+' hace '+X.mmd.age+' velas'; cond.push([tx,bu===lg,1.5,tx+', va en contra']); }
    { const dvC=(X.divs||[]).filter(d=>d.b>=n-20&&!d.pos&&d.lado==(lg?'SHORT':'LONG')).map(d=>d.tipo); if(side&&dvC.length) cond.push(['',false,1,'Divergencia '+[...new Set(dvC)].join('+')+' '+(lg?'bajista':'alcista')+' reciente: avisa del lado contrario']); }
@@ -8836,6 +8849,7 @@ ready(function(){
   function endPlay(){AI.playing=false;AI.A.items.forEach(i=>i.g=1);const pl=$p('krAiPill');if(pl)pl.style.display='none';paintCard()}
   /* ---------- tarjeta ---------- */
   function seenHTML(a){ const X=a.X||{}, rows=[], n=a.n, pc=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
+   if(X.flu){ const F=X.flu; if(F.sp!=null){ const tx=F.fut>.04&&F.sp<-.03?'futuros compran, spot vende (apalancado)':F.fut<-.04&&F.sp>.03?'spot compra, futuros venden (absorción)':F.fut>.04&&F.sp>.03?'ambos compran':F.fut<-.04&&F.sp<-.03?'ambos venden':'sin divergencia'; rows.push(['CVD futuros vs spot',tx,F.fut>.04&&F.sp<-.03?RED:F.fut<-.04&&F.sp>.03?GREEN:MUT]); } if(F.oi!=null) rows.push(['OI 48 velas',pc(F.oi),MUT]); }
    if(X.lqt) rows.push(['Liquidez tocada',(X.lqt.tipo==='TECHO'?'techo':'suelo')+' hace '+X.lqt.age+' velas',X.lqt.tipo==='TECHO'?RED:GREEN]);
    const g=X.eng&&X.eng.reg; if(g) rows.push(['Régimen',g.tipo==='TENDENCIA'?'tendencia '+(g.dir==='LONG'?'alcista':'bajista'):g.tipo.toLowerCase(),g.tipo==='TENDENCIA'?(g.dir==='LONG'?GREEN:RED):MUT]);
    if(X.mmd) rows.push(['MMD vs '+X.mmd.other,X.mmd.d?'divergencia '+(X.mmd.d==='bull'?'alcista':'bajista')+' hace '+X.mmd.age+' velas':'sin divergencia reciente',X.mmd.d?(X.mmd.d==='bull'?GREEN:RED):MUT]);
@@ -9438,6 +9452,71 @@ window._krPlay=function(B,from){
       krLq3.show(); try{ chips(); draw(); }catch(e){} }
     else{ d.classList.remove('on'); window._lq3D=false; if(card._home&&card.parentNode!==card._home){ card._home.insertBefore(card,card._nx&&card._nx.parentNode===card._home?card._nx:card._home.firstChild); } } };
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&window.krLq3&&document.getElementById('panel-liquidez')&&document.getElementById('panel-liquidez').classList.contains('active')) krLq3.show(); });
+})();
+</script>
+<script>
+/* ── FLUJO 3D: velas + volumen comprado/vendido por nivel como relieve + zonas de liquidación como paredes ── */
+(function(){ 'use strict';
+  var S=function(){ return window._gfEstado; }, ov=null, cv=null, g=null, st={yaw:-.55,pitch:.38,dist:2.9,N:120,raf:0,down:null,pin:0}, DATA=null;
+  var ico='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>';
+  function build(){ if(ov) return; ov=document.createElement('div'); ov.id='kr3d'; ov.style.cssText='position:fixed;inset:0;z-index:99990;background:#06070b;display:none;flex-direction:column;font-family:"JetBrains Mono",monospace;color:#cfd6e0;touch-action:none';
+    ov.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #1b2029"><b id="k3t" style="font-size:12px;letter-spacing:.06em;flex:1">FLUJO 3D</b>'+
+      ['Frente|0,0','Perfil|1.5708,.05','Arriba|-.55,1.35','Libre|-.55,.38'].map(function(s){var p=s.split('|');return '<button data-v="'+p[1]+'" style="background:#10141b;border:1px solid #232a36;color:#cfd6e0;border-radius:8px;padding:6px 9px;font:600 10.5px inherit">'+p[0]+'</button>';}).join('')+
+      '<button id="k3x" style="background:#10141b;border:1px solid #232a36;color:#cfd6e0;border-radius:8px;padding:6px 10px;font:600 13px inherit">✕</button></div>'+
+      '<canvas id="k3c" style="flex:1;width:100%;min-height:0"></canvas><div id="k3i" style="padding:8px 12px;font-size:10px;color:#7d8896;border-top:1px solid #1b2029;line-height:1.5"></div>';
+    document.body.appendChild(ov); cv=ov.querySelector('#k3c'); g=cv.getContext('2d');
+    ov.querySelector('#k3x').onclick=close; ov.querySelectorAll('[data-v]').forEach(function(b){ b.onclick=function(){ var v=b.dataset.v.split(',').map(Number); st.tw={y:v[0],p:v[1]}; }; });
+    cv.addEventListener('pointerdown',function(e){ cv.setPointerCapture(e.pointerId); st.pt=st.pt||{}; st.pt[e.pointerId]={x:e.clientX,y:e.clientY}; });
+    cv.addEventListener('pointermove',function(e){ var P=st.pt&&st.pt[e.pointerId]; if(!P) return; var ids=Object.keys(st.pt);
+      if(ids.length>=2){ var o=ids.filter(function(i){return +i!==e.pointerId;})[0], Q=st.pt[o], d0=Math.hypot(P.x-Q.x,P.y-Q.y); P.x=e.clientX; P.y=e.clientY; var d1=Math.hypot(P.x-Q.x,P.y-Q.y); if(d0>0) st.dist=Math.max(1.2,Math.min(5,st.dist*d0/d1)); }
+      else { st.yaw+=(e.clientX-P.x)*.008; st.pitch=Math.max(-.2,Math.min(1.45,st.pitch+(e.clientY-P.y)*.006)); P.x=e.clientX; P.y=e.clientY; st.tw=null; } });
+    var up=function(e){ if(st.pt) delete st.pt[e.pointerId]; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',function(e){ e.preventDefault(); st.dist=Math.max(1.2,Math.min(5,st.dist*(1+e.deltaY*.001))); },{passive:false}); }
+  function fmt(v){ return v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?Math.round(v/1e6)+'M':v>=1e3?Math.round(v/1e3)+'K':String(Math.round(v)); }
+  function prep(){ var s=S(); if(!s||!s.candles||s.candles.length<20) return null; var c=s.candles.slice(-st.N), n=c.length, lo=1/0, hi=-1/0, B=6;
+    c.forEach(function(k){ if(k.low<lo) lo=k.low; if(k.high>hi) hi=k.high; }); var Z=null; try{ Z=window._lqzCalc&&s.est?window._lqzCalc(s.candles):null; }catch(e){}
+    
+    var pad=(hi-lo)*.08; lo-=pad; hi+=pad; var rg=(hi-lo)||1, vmax=0, bins=[];
+    c.forEach(function(k,i){ var r=(k.high-k.low)||rg*.001, buy=Math.max(0,Math.min(k.vol,k.vc||k.vol*.5)), sell=Math.max(0,k.vol-buy), arr=[];
+      var mid=(k.open+k.close)/2; for(var b=0;b<B;b++){ var p=k.low+r*(b+.5)/B, w=Math.exp(-Math.pow((p-mid)/(r*.55),2)); arr.push({p:p,w:w}); } var sw=arr.reduce(function(a,x){return a+x.w;},0)||1;
+      arr.forEach(function(x){ x.buy=buy*x.w/sw; x.sell=sell*x.w/sw; if(x.buy>vmax) vmax=x.buy; if(x.sell>vmax) vmax=x.sell; }); bins.push(arr); });
+    return {c:c,n:n,lo:lo,hi:hi,rg:rg,vmax:vmax||1,bins:bins,Z:Z,last:c[n-1].close}; }
+  function proj(x,y,z,W,H){ var cy=Math.cos(st.yaw), sy=Math.sin(st.yaw), cp=Math.cos(st.pitch), sp=Math.sin(st.pitch);
+    var X=x*cy+z*sy, Z=-x*sy+z*cy, Y=y*cp-Z*sp, Z2=y*sp+Z*cp, d=st.dist+Z2, f=Math.min(W,H*1.15)*1.15/ d; return {x:W/2+X*f,y:H*.5-Y*f,d:d,f:f}; }
+  function draw(){ if(!ov||ov.style.display==='none') return; st.raf=requestAnimationFrame(draw);
+    if(st.tw){ st.yaw+=(st.tw.y-st.yaw)*.14; st.pitch+=(st.tw.p-st.pitch)*.14; if(Math.abs(st.tw.y-st.yaw)<.003&&Math.abs(st.tw.p-st.pitch)<.003) st.tw=null; }
+    var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight; if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H); var D=DATA; if(!D){ g.fillStyle='#7d8896'; g.font='12px monospace'; g.fillText('Sin datos del gráfico todavía',16,30); return; }
+    var AX=1.0, AY=.5, AZ=.6, X=function(i){ return (i/(D.n-1)*2-1)*AX; }, Y=function(p){ return ((p-D.lo)/D.rg-.5)*2*AY; }, items=[];
+    var P=function(x,y,z){ return proj(x,y,z,W,H); };
+    // piso y grilla
+    g.lineWidth=1; g.strokeStyle='rgba(120,135,155,.13)'; for(var k=0;k<=8;k++){ var xx=-AX+2*AX*k/8, a=P(xx,-AY,-AZ), b=P(xx,-AY,AZ); g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke(); }
+    for(var k2=0;k2<=4;k2++){ var zz=-AZ+2*AZ*k2/4, a2=P(-AX,-AY,zz), b2=P(AX,-AY,zz); g.beginPath(); g.moveTo(a2.x,a2.y); g.lineTo(b2.x,b2.y); g.stroke(); }
+    // niveles de precio (borde trasero-izquierdo)
+    g.font='9.5px "JetBrains Mono",monospace'; g.fillStyle='#7d8896'; for(var t=0;t<=4;t++){ var p=D.lo+D.rg*t/4, a3=P(-AX,Y(p),0), b3=P(AX,Y(p),0); g.strokeStyle='rgba(120,135,155,.08)'; g.beginPath(); g.moveTo(a3.x,a3.y); g.lineTo(b3.x,b3.y); g.stroke(); g.fillText(p>=100?p.toFixed(0):p.toFixed(2),Math.max(2,a3.x-44),a3.y+3); }
+    // paredes de liquidación
+    if(D.Z){ D.Z.up.concat(D.Z.dn).forEach(function(z,ix){ var up=z.price>D.last, y=Y(z.price); if(y>AY*1.02||y<-AY*1.02) return; var f=.25+.6*Math.min(1,z.usd/D.Z.mx), q=[P(-AX,y,-AZ),P(AX,y,-AZ),P(AX,y,AZ),P(-AX,y,AZ)];
+      g.fillStyle=(up?'rgba(239,83,80,':'rgba(38,166,154,')+(.05+.12*f)+')'; g.beginPath(); g.moveTo(q[0].x,q[0].y); for(var j=1;j<4;j++) g.lineTo(q[j].x,q[j].y); g.closePath(); g.fill();
+      g.strokeStyle=(up?'rgba(239,83,80,':'rgba(38,166,154,')+(.35+.4*f)+')'; g.lineWidth=1+f*1.5; g.beginPath(); g.moveTo(q[1].x,q[1].y); g.lineTo(q[2].x,q[2].y); g.lineTo(q[3].x,q[3].y); g.stroke();
+      g.fillStyle=up?'#ef5350':'#26a69a'; g.fillText((up?'Cortos ':'Largos ')+'$'+fmt(z.usd)+' · '+((z.price/D.last-1)*100>=0?'+':'')+((z.price/D.last-1)*100).toFixed(1)+'%',q[3].x+4,q[3].y-4); }); }
+    // barras de volumen (comprado hacia atrás/azul, vendido hacia adelante/rojo) + velas
+    D.c.forEach(function(k,i){ var x=X(i); D.bins[i].forEach(function(b){ var y=Y(b.p), lb=b.buy/D.vmax*AZ, ls=b.sell/D.vmax*AZ;
+      if(lb>.004) items.push({a:P(x,y,0),b:P(x,y,-lb),col:'rgba(70,140,255,',al:.12+.55*Math.pow(b.buy/D.vmax,1.2)});
+      if(ls>.004) items.push({a:P(x,y,0),b:P(x,y,ls),col:'rgba(255,92,86,',al:.12+.55*Math.pow(b.sell/D.vmax,1.2)}); });
+      var up=k.close>=k.open, col=up?'#26a69a':'#ef5350'; items.push({a:P(x,Y(k.low),0),b:P(x,Y(k.high),0),col:null,solid:col,w:1,d:0}); items.push({a:P(x,Y(k.open),0),b:P(x,Y(k.close),0),col:null,solid:col,w:3.2,d:0}); });
+    items.forEach(function(it){ it.k=(it.a.d+it.b.d)/2; }); items.sort(function(a,b){ return b.k-a.k; });
+    g.lineCap='round'; items.forEach(function(it){ var sc=it.a.f/260; g.lineWidth=Math.max(.8,(it.w||1.6)*sc*1.5); g.strokeStyle=it.solid||(it.col+it.al+')'); g.beginPath(); g.moveTo(it.a.x,it.a.y); g.lineTo(it.b.x,it.b.y); g.stroke(); });
+    // precio actual
+    var l1=P(-AX,Y(D.last),0), l2=P(AX,Y(D.last),0); g.setLineDash([4,4]); g.strokeStyle='rgba(245,185,66,.7)'; g.lineWidth=1; g.beginPath(); g.moveTo(l1.x,l1.y); g.lineTo(l2.x,l2.y); g.stroke(); g.setLineDash([]); g.fillStyle='#f5b942'; g.fillText(D.last>=100?D.last.toFixed(1):D.last.toFixed(3),l2.x+4,l2.y+3);
+    // tiempo
+    g.fillStyle='#5f6b7a'; [0,.5,1].forEach(function(f){ var i=Math.round(f*(D.n-1)), a=P(X(i),-AY,AZ), d=new Date(D.c[i].time*1000); g.fillText(('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+' '+('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2),a.x-14,a.y+13); }); }
+  function open(){ build(); var s=S(); DATA=prep(); ov.style.display='flex'; ov.querySelector('#k3t').textContent='FLUJO 3D · '+((s&&s.sym)||'')+' · '+((s&&s.tf)||'');
+    ov.querySelector('#k3i').innerHTML='<span style="color:#468cff">■</span> volumen comprado (hacia atrás) &nbsp;<span style="color:#ff5c56">■</span> vendido (hacia adelante) &nbsp;|&nbsp; paredes: liquidaciones estimadas. El reparto por nivel dentro de cada vela es aproximado (se calcula del volumen comprador de la vela). Arrastrá para girar, pellizcá para acercar.';
+    cancelAnimationFrame(st.raf); draw(); st.tick=setInterval(function(){ if(ov.style.display!=='none') DATA=prep()||DATA; },4000); }
+  function close(){ if(ov) ov.style.display='none'; cancelAnimationFrame(st.raf); clearInterval(st.tick); }
+  window.krFlujo3d={open:open,close:close,_st:st};
+  function mount(){ var b=document.getElementById('gfBarLayers'); if(!b||document.getElementById('gfBar3d')) return !!document.getElementById('gfBar3d'); var n=document.createElement('button'); n.className='ib'; n.id='gfBar3d'; n.setAttribute('aria-label','Flujo 3D'); n.innerHTML=ico; n.onclick=open; b.parentNode.insertBefore(n,b); return true; }
+  var tries=0, iv=setInterval(function(){ if(mount()||++tries>60) clearInterval(iv); },500);
 })();
 </script>
 </body>
