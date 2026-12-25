@@ -118,8 +118,35 @@ export function analisisDiario(D){
     `<b>Plan ${tipo === 'cierre' ? 'para mañana' : 'de hoy'}</b>\n${esc}\n\n` +
     `<i>Análisis informativo, no es señal de entrada ni asesoramiento financiero.</i>`;
 
+  // ═══ VERSIÓN CORTA: solo lo que importa ahora, ordenado por peso ═══
+  const rel = []; const R_ = (peso, t) => rel.push({ peso, t });
+  try{
+    if(D.sqz){ const q = D.sqz, id = q.estados && q.estados[0] ? q.estados[0].id : null;
+      const T = { SQUEEZE_CORTOS:'Squeeze de cortos: el precio sube por liquidaciones de cortos, no por compra nueva', SQUEEZE_LARGOS:'Squeeze de largos: la caída viene de liquidaciones de largos', CORTOS_TARDIOS:'Cortos tardíos acumulados: el OI sube sin que el precio caiga, riesgo de squeeze al alza', LARGOS_TARDIOS:'Largos tardíos acumulados: el OI sube sin que el precio suba, riesgo de barrida a la baja' };
+      if(id && T[id]) R_(9, T[id]);
+      if(q.spot === 'SUBE_SPOT_VENDE') R_(8, 'El spot vende mientras sube el precio: suba apalancada, frágil'); else if(q.spot === 'CAE_SPOT_COMPRA') R_(8, 'El spot compra la caída: absorción'); }
+    if(divergencia) R_(7, `Divergencia ${divergencia.tipo} RSI+MACD: ${divergencia.tipo === 'alcista' ? 'posible suelo' : 'posible techo'}`);
+    if(mmd) R_(7, `BTC vs ETH (MMD) ${mmd.lado === 'LONG' ? 'alcista' : 'bajista'}: ${mmd.lideraA ? 'BTC marcó el extremo y ETH no' : 'ETH marcó el extremo y BTC no'}`);
+    if(liqLv){ const a = liqLv.shortsArriba, b = liqLv.longsAbajo; const cerca = [a && { t:`Liquidaciones de cortos ≈ $${M(a.usd)} en $${f$(a.p)} (${pc(a.dist)})`, d:Math.abs(a.dist) }, b && { t:`Liquidaciones de largos ≈ $${M(b.usd)} en $${f$(b.p)} (${pc(b.dist)})`, d:Math.abs(b.dist) }].filter(Boolean).sort((x, y) => x.d - y.d)[0]; if(cerca) R_(cerca.d < 2 ? 8 : 4, cerca.t); }
+    if(fundingPct != null && (fundingPct > 0.03 || fundingPct < -0.01)) R_(6, fundingPct > 0 ? `Funding alto (${fundingPct.toFixed(3)}%): largos apalancados, riesgo de barrida` : `Funding negativo (${fundingPct.toFixed(3)}%): cortos pagan, combustible para una suba`);
+    if(D.bal) R_(6, D.bal);
+    const ev0 = (agenda || []).find(e => e.horas < 24 && /alto/i.test(e.impacto)); if(ev0) R_(9, `${ev0.nombre} en ${Math.max(0, ev0.horas).toFixed(0)} h (impacto alto): volatilidad esperable`);
+    if(ratio && (ratio.longPct >= 65 || ratio.shortPct >= 65)) R_(4, `Top traders ${ratio.longPct.toFixed(0)}% largos / ${ratio.shortPct.toFixed(0)}% cortos: posicionamiento cargado`);
+    if(tdir) R_(5, tdir > 0 ? `Tendencia 4h alcista (sobre EMA20 y EMA50)${s6 <= 0 ? ', pero pierde fuerza' : ''}` : `Tendencia 4h bajista (bajo EMA20 y EMA50)${s6 >= 0 ? ', pero los vendedores aflojan' : ''}`); else R_(3, 'Precio entre las medias: sin tendencia clara en 4h');
+    if(regimen && regimen.tipo === 'RANGO') R_(3, 'Régimen de rango: las rupturas fallan más, mejor operar los extremos');
+  }catch(e){}
+  rel.sort((x, y) => y.peso - x.peso);
+  const clave = rel.slice(0, 4).map(x => '• ' + x.t).join('\n');
+  const corto = `<b>BTC · ${tipo === 'cierre' ? 'PLAN PARA MAÑANA' : 'ANTES DE LA APERTURA'}</b>\n<i>${fecha}</i>\n\n` +
+    `<code>$${f$(px)}</code> (${pc(chg24)} en 24 h) · <b>${sesgo}</b> (${up} a favor / ${dn} en contra)\n\n` +
+    `<b>Lo importante ahora</b>\n${clave || 'Sin señales fuertes.'}\n\n` +
+    `<b>Niveles</b> · Soporte $${f$(m4h.support)} · Resistencia $${f$(m4h.resistance)}${nd ? ` · Ayer $${f$(nd.prevL)}–$${f$(nd.prevH)}` : ''}\n\n` +
+    `<b>Plan</b>\n↑ Sobre $${f$(m4h.resistance)} con volumen → objetivo $${f$(objUp)}. Se invalida bajo $${f$(m4h.support)}.\n↓ Bajo $${f$(m4h.support)} con volumen → objetivo $${f$(objDn)}. Se invalida sobre $${f$(m4h.resistance)}.\n` +
+    `Entre ambos: lateral con barridos en los extremos.` + (ag.length ? `\n\n<b>Agenda</b> · ${ag.slice(0, 2).join(' · ')}` : '') +
+    `\n\n<i>Informativo, no es señal de entrada.</i>`;
+
   const svg = graficoSVG({ c4h, e20, e50, e200, L, px, titulo: 'BTC/USDT · 4h', sub: `${sesgo} · ${up} alcistas / ${dn} bajistas`, fecha });
-  return { texto, svg, sesgo, up, dn };
+  return { texto: corto, textoCompleto: texto, svg, sesgo, up, dn };
 }
 
 function graficoSVG({ c4h, e20, e50, e200, L, px, titulo, sub, fecha }){

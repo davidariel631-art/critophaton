@@ -173,7 +173,8 @@ async function runAnalisisDiario(state, capitalFlow){
     const lecturaLiq = lecturaDeLiquidez(d4h.candles, res4h.structure, res4h.recommendation);
     let agenda = []; try{ agenda = calendarioMacro().proximos.filter(e => e.horas < 72); }catch(e){}
     const fundingPct = (typeof m4h.funding === 'number') ? m4h.funding * 100 : null;
-    const R = analisisDiario({ sqz, volImp, tipo, c1h: d1h.candles, c4h: d4h.candles, m4h, flujo, divergencia, mmd, regimen, fundingPct, oiTrend: oiT?.trend, ratio, liqLv, lecturaLiq, agenda, rsi1d });
+    const _bal = (()=>{ try{ const p=state.ballenas&&state.ballenas.pos; if(!p) return null; const l=resumenBallenas(p,['BTC'])[0]; return l?('Ballenas (Hyperliquid) — '+l):null; }catch(e){ return null; } })();
+    const R = analisisDiario({ bal:_bal, sqz, volImp, tipo, c1h: d1h.candles, c4h: d4h.candles, m4h, flujo, divergencia, mmd, regimen, fundingPct, oiTrend: oiT?.trend, ratio, liqLv, lecturaLiq, agenda, rsi1d });
     const png = await svgAPng(R.svg);
     const cap = `<b>BTC · ${tipo === 'cierre' ? 'plan para mañana' : 'antes de la apertura'}</b>\nSesgo ${R.sesgo} · ${R.up} señales alcistas / ${R.dn} bajistas`;
     if(png) await sendTelegramImagen(png, cap);
@@ -3803,20 +3804,17 @@ async function main(){
 
         if(inf){
           const bloque = (m) => !m ? '' :
-            `<b>${m.marco.toUpperCase()}</b> · ${m.estructura}\n` +
-            `Cierre $${fmtPrecio(m.cierre)} (${SGN(m.cambioPct)}) · ${sinEmoji(m.caracterVela)}\n` +
-            (m.evento ? `Evento: <b>${sinEmoji(m.evento.tipo)}</b> — ${sinEmoji(m.evento.texto)}\n` : '') +
-            `<i>${sinEmoji(m.queRompe)}</i>\n\n`;
-          let _lvS = ''; try{ const h1 = await fetchTokenData('BTC','1h').catch(()=>null); const lv = h1?.candles ? await nivelesLiquidacion('BTC', h1.candles) : null; _lvS = bloqueLiq({ liqLv: lv }); }catch(e){}
+            `<b>${m.marco.toUpperCase()}</b> · ${m.estructura} · cierre $${fmtPrecio(m.cierre)} (${SGN(m.cambioPct)})` +
+            (m.evento ? ` · <b>${sinEmoji(m.evento.tipo)}</b>` : '') + `\n<i>${sinEmoji(m.queRompe)}</i>\n\n`;
+          let _lvS = ''; try{ const h1 = await fetchTokenData('BTC','1h').catch(()=>null); const lv = h1?.candles ? await nivelesLiquidacion('BTC', h1.candles) : null; _lvS = bloqueLiq({ liqV: null, liqLv: lv }); }catch(e){}
+          let _balS = ''; try{ const p = state.ballenas && state.ballenas.pos; const l = p ? resumenBallenas(p, ['BTC'])[0] : null; if(l) _balS = `<b>Ballenas</b> · ${l}\n\n`; }catch(e){}
 
           await sendTelegram(
             `<b>BTC · CIERRE SEMANAL</b>\n` +
-            `Veredicto: <b>${sinEmoji(inf.veredicto)}</b>${sm?.price?` · Precio $${fmtPrecio(sm.price)}`:''}\n` +
-            `${DIV_}\n` +
-            bloque(eMen) + bloque(eSem) + bloque(e4h) +
-            `${DIV_}\n<b>Lectura</b>\n${sinEmoji(inf.texto)}\n\n` +
-            _lvS +
-            `<i>Próximo informe: domingo, tras el cierre de la vela semanal.</i>`,
+            `<b>${sinEmoji(inf.veredicto)}</b>${sm?.price?` · $${fmtPrecio(sm.price)}`:''}\n\n` +
+            `<b>Lo importante</b>\n${sinEmoji(inf.texto)}\n\n` +
+            bloque(eSem) + bloque(eMen) + bloque(e4h) + _balS + _lvS +
+            `<i>Próximo informe: domingo, tras el cierre semanal.</i>`,
             { permitirRepetido: true }
           );
           state.ultimoInformeBTC = semanaActual;
@@ -3824,6 +3822,22 @@ async function main(){
         }
       }
     }catch(e){ console.log('  ⚠️ Informe semanal BTC falló:', e.message); }
+
+    // ═══ INFORME MENSUAL DE BTC — EL DÍA 1 ═══
+    try{
+      const ah = new Date(), mesKey = ah.toISOString().slice(0,7);
+      if(ah.getUTCDate() === 1 && state.ultimoInformeMesBTC !== mesKey){
+        const [mn, sm] = await Promise.all([fetchTokenData('BTC','1mo').catch(()=>null), fetchTokenData('BTC','1w').catch(()=>null)]);
+        const eMen = mn?.candles?.length >= 20 ? estructuraMarcoGrande(mn.candles, 'mensual') : null;
+        const eSem = sm?.candles?.length >= 20 ? estructuraMarcoGrande(sm.candles, 'semanal') : null;
+        const inf = eMen ? informeEstructuraBTC({ mensual: eMen, semanal: eSem, cuatroH: null, precio: sm?.price || mn?.price }) : null;
+        if(inf){
+          const b = m => !m ? '' : `<b>${m.marco.toUpperCase()}</b> · ${m.estructura} · cierre $${fmtPrecio(m.cierre)} (${SGN(m.cambioPct)})${m.evento ? ' · <b>'+sinEmoji(m.evento.tipo)+'</b>' : ''}\n<i>${sinEmoji(m.queRompe)}</i>\n\n`;
+          await sendTelegram(`<b>BTC · CIERRE MENSUAL</b>\n<b>${sinEmoji(inf.veredicto)}</b>\n\n<b>Lo importante</b>\n${sinEmoji(inf.texto)}\n\n` + b(eMen) + b(eSem) + `<i>Próximo informe: el día 1 del mes que viene.</i>`, { permitirRepetido: true });
+          state.ultimoInformeMesBTC = mesKey; console.log('  📅 Informe mensual de BTC enviado');
+        }
+      }
+    }catch(e){ console.log('  ⚠️ Informe mensual BTC falló:', e.message); }
 
     // ═══ SCALP DIARIO — BTC Y ETH ═══
     // Las dos monedas con más profundidad de libro del mercado. Ahí el apalancamiento alto
