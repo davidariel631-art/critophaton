@@ -469,7 +469,7 @@ html:root #panel-liq2 .chip,html:root #panel-liq2 .sym,html:root #panel-liq2 .ib
 html:root #panel-liq2 .cv{background:#06080c;border-color:rgba(255,255,255,.1)}
 html:root .bn-btn.active,html:root .tab-btn.active{color:#ffb23e}
 </style>
-</head>
+<style id="kr4k">html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums}canvas{image-rendering:auto}#gfDraw,#gfHeat{image-rendering:-webkit-optimize-contrast}</style></head>
 <body class="gf-mode"><script>(function(){var si=window.setInterval;window.setInterval=function(f,t){var a=[].slice.call(arguments,2);if(typeof f!=='function'||!(t>=500&&t<20000))return si.apply(window,arguments);return si.apply(window,[function(){if(document.hidden)return;return f.apply(this,arguments)},t].concat(a))}})();</script>
 <script>(function(){try{var z=parseFloat(localStorage.getItem('krax_pcz')||'1.25');if(!(z>=.8&&z<=2))z=1.25;document.documentElement.style.setProperty('--pcz',z);document.documentElement.classList.add('pcz');
 window.kraxZoom=function(v){v=Math.max(.8,Math.min(2,v));try{localStorage.setItem('krax_pcz',v)}catch(e){}document.documentElement.style.setProperty('--pcz',v);setTimeout(function(){window.dispatchEvent(new Event('resize'))},50);return v};
@@ -1924,6 +1924,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
       +(P.dir?li('Objetivo 1',`${fp(P.t1)}${(P.dir>0?P.mU:P.mD)?' · imán $'+fm((P.dir>0?P.mU:P.mD).usd):''}`,col)+li('Objetivo 2',fp(P.t2),col)+li('Invalida si pierde',fp(P.inv),'#c4cdd6'):'<div style="color:#8b98a8">Señales mezcladas: mejor esperar confirmación.</div>')
       +`<div style="margin-top:6px;color:#8b98a8;font-size:9.5px">Qué empuja:</div>`+P.sig.map(x=>`<div style="display:flex;justify-content:space-between;gap:6px;font-size:10px"><span style="color:#9aa7b5">${x[0]} <small>${x[3]}</small></span><span style="color:${x[1]>.05?UP:x[1]<-.05?DN:'#8b98a8'}">${x[1]>.05?'▲':x[1]<-.05?'▼':'•'} ${(x[1]*100).toFixed(0)}</span></div>`).join('')+'</div>'; }
   const TH=[[120,40,190],[40,90,215],[40,205,205],[250,228,70]]; const PAL={short:TH,long:TH,hl:TH};
+  const thermalRGB=v=>{ const T=[[64,44,170],[150,48,170],[236,84,90],[252,160,60],[255,240,150]], q=Math.max(0,Math.min(.999,v))*4, j=Math.floor(q), u=q-j, a=T[j], b=T[j+1]; return [a[0]+(b[0]-a[0])*u|0,a[1]+(b[1]-a[1])*u|0,a[2]+(b[2]-a[2])*u|0]; };
   function drawLM(g,axisX,H,pill,c,mode){ const M=S.lm; if(!M.on||!c.length) return; if(mode==='heat'&&M.style!=='heat') return; const srcs=[]; if(S.est&&M.src!=='hl') srcs.push([S.est,'bn']); if(S.estHL&&M.src!=='bn') srcs.push([S.estHL,'hl']); if(!srcs.length) return;
     const th={alta:.03,media:.12,baja:.30}[M.sens]||.12, col={bn:{short:'198,120,221',long:'74,163,255'},hl:{short:'255,159,64',long:'255,214,102'}}; const ck=[S.estAt,M.sens,M.side,M.src,S.estHL?1:0].join('|');
     if(S.lmCk!==ck){ S.lmCk=ck; let mx=1; srcs.forEach(([e])=>e.long.concat(e.short).forEach(x=>{ if(x.usd>mx) mx=x.usd; })); const L=[]; srcs.forEach(([e,kk])=>['short','long'].forEach(sd=>{ if(M.side!=='both'&&M.side!==sd) return; e[sd].forEach(x=>{ const f=x.usd/mx; if(f>=th) L.push({f,usd:x.usd,price:x.price,rgb:col[kk][sd],sd,k:kk,i:x.i||0}); }); })); (e=>{})(0); srcs.forEach(([e,kk])=>(e.sw||[]).forEach(x=>{ if(M.side!=='both'&&M.side!==x.sd) return; const f=Math.min(1,x.usd/mx); if(f>=th) L.push({f,usd:x.usd,price:x.price,rgb:col[kk][x.sd],sd:x.sd,k:kk,i:x.i||0,e:x.e}); })); if(L.length>900){ L.sort((a,b)=>b.usd-a.usd); L.length=900; } S.lmL=L; }
@@ -1931,7 +1932,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     const lp=c.at(-1).close, bh=Math.max(2,Math.abs((pToY(lp)??0)-(pToY(lp*1.001)??0))), A=(f,b)=>Math.min(1,(b+.55*Math.sqrt(f))*M.int)*M.op, top=items.filter(q=>q.e==null).sort((a,b)=>b.usd-a.usd).slice(0,7);
     g.save(); g.beginPath(); g.rect(0,0,axisX,H); g.clip();
     items.forEach(it=>{ const {y,f,rgb}=it;
-      if(M.style==='heat'){ if(mode!=='heat') return; const fs=Math.pow(f,.6), r=S.liqv?(62+178*fs|0):(96+144*fs|0), gg=S.liqv?(64+176*fs|0):(106+138*fs|0), bb=S.liqv?(68+174*fs|0):(122+128*fs|0), al=(.25+.75*fs)*M.int*(S.liqv?Math.min(1,M.op*1.9):M.op);
+      if(M.style==='heat'){ if(mode!=='heat') return; const fs=Math.pow(f,.6), TH=thermalRGB(fs), r=TH[0], gg=TH[1], bb=TH[2], al=(.25+.75*fs)*M.int*(S.liqv?Math.min(1,M.op*1.9):M.op);
         const xs=Math.max(0,tToX(c[Math.min(it.i||0,c.length-1)].time)??0); const xe=it.e!=null?Math.min(axisX,tToX(c[Math.min(it.e,c.length-1)].time)??axisX):Math.min(axisX,(tToX(c[S.rp!=null?Math.min(S.rp,c.length-1):c.length-1].time)??axisX)+5); if(xe-xs<1) return;
         if(it.e!=null){ const age=Math.max(0,1-(c.length-1-it.e)/120); if(age<=.02) return; const a1=Math.min(1,al*age*.9), gr=g.createLinearGradient(xs,0,xe,0); gr.addColorStop(0,`rgba(${r},${gg},${bb},${a1})`); gr.addColorStop(1,`rgba(${r},${gg},${bb},0)`); g.fillStyle=gr; g.fillRect(xs,y-bh/2,xe-xs,Math.max(1.5,bh)); }
         else { const ag=1-.5*Math.min(1,((c.length-1-(it.i||0))*iv())/259200); g.fillStyle=`rgba(${r},${gg},${bb},${Math.min(1,al*.28*ag)})`; g.fillRect(xs,y-bh*1.5,xe-xs,bh*3); g.fillStyle=`rgba(${r},${gg},${bb},${Math.min(1,al*ag)})`; g.fillRect(xs,y-bh/2,xe-xs,Math.max(1.5,bh)); } }
@@ -2752,7 +2753,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     el.innerHTML=h;
   }
   function lvDraw(){
-    const cv=LVT.cv, box=$('gfMainBox'); if(!cv||!box) return; const W=box.clientWidth, H=box.clientHeight, dpr=Math.min(2,window.devicePixelRatio||1);
+    const cv=LVT.cv, box=$('gfMainBox'); if(!cv||!box) return; const W=box.clientWidth, H=box.clientHeight, dpr=Math.min(3.5,window.devicePixelRatio||1);
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px'; }
     const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H); if(!S.ind.lvt||!LVT.lv.length||!S.candles.length) return;
     const xr=Math.min(W,chart.timeScale().width()||W), px=S.candles.at(-1).close, mx=LVT.lv[0].usd||1;
@@ -2770,7 +2771,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
   }
   const LVH={cv:null};
   function lvhDraw(){
-    const cv=LVH.cv, box=$('gfMainBox'); if(!cv||!box) return; const W=box.clientWidth, H=box.clientHeight, dpr=Math.min(2,window.devicePixelRatio||1);
+    const cv=LVH.cv, box=$('gfMainBox'); if(!cv||!box) return; const W=box.clientWidth, H=box.clientHeight, dpr=Math.min(3.5,window.devicePixelRatio||1);
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px'; }
     const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H); if(!S.ind.lvh||!LVT.lv.length||!S.candles.length) return;
     const xr=Math.min(W,chart.timeScale().width()||W), px=S.candles.at(-1).close, mx=LVT.lv[0].usd||1, bh=Math.max(2.5,Math.abs((pToY(px)||0)-(pToY(px*1.002)||0)));
@@ -3354,7 +3355,7 @@ window.fmt = TheHatonEngine.fmt || TheHatonEngine.fmtPrecio;
     if((S.tickDirty||S.smBusy||S.midD)&&S.candles.length){ S.midD=false; const l=S.candles[S.candles.length-1]; let tg=l.close; if(S.mid>0&&performance.now()-(S.midT||0)<2500){ tg=Math.max(l.low,Math.min(l.high,S.mid)); } let d=(S.smV==null||S.smT!==l.time)?tg:S.smV; S.smT=l.time; d=tg; const eps=Math.max((l.high-l.low)*.01,tg*2e-6); if(Math.abs(tg-d)<=eps){ d=tg; S.smBusy=false; } else S.smBusy=true; S.smV=d;
       if(S.tickDirty){ S.tickDirty=false; head(); checkAlerts(tg); }
       const v={time:l.time,open:l.open,high:Math.max(l.high,d),low:Math.min(l.low,d),close:d}; try{ lnUp(v); csUp(v); }catch(e){} }
-    const cv=$('gfDraw'); if(!S._ro){ S._ro=1; S._cw=0; try{ new ResizeObserver(()=>{ S._cw=0; }).observe(cv); }catch(e){} } if(!S._cw){ S._cw=cv.clientWidth; S._ch=cv.clientHeight; } const W=S._cw,H=S._ch,dpr=Math.min(window.devicePixelRatio||1,S.lite?1.25:3);
+    const cv=$('gfDraw'); if(!S._ro){ S._ro=1; S._cw=0; try{ new ResizeObserver(()=>{ S._cw=0; }).observe(cv); }catch(e){} } if(!S._cw){ S._cw=cv.clientWidth; S._ch=cv.clientHeight; } const W=S._cw,H=S._ch,dpr=Math.min(window.devicePixelRatio||1,S.lite?1.5:4);
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
     { const cc=S.candles, la=cc[cc.length-1], lp=la?la.close:0, nowp=performance.now(); if(nowp-(S._jt||0)>200){ S._jt=nowp; S._indJ=JSON.stringify(S.ind); S._lmJ=JSON.stringify(S.lm); }
       const sgS=[W,H,dpr,cc.length,la?la.time:0,la?tToX(la.time):0,cc.length>60?tToX(cc[cc.length-60].time):0,pToY(cc[0].close),pToY(cc[cc.length>>1].close),S.ver|0,S.draws.length,S.alerts.length,S.estAt|0,S.bookVer,S.mcVer,S.liqs.length,S.trades.length,S.hideDraws,S.tool,S.sel,S.focus&&S.focus.until>Date.now()?S.focus.price:0,S.preview?JSON.stringify(S.preview):'',S.pathPts?S.pathPts.length:0,S.sel>=0&&S.draws[S.sel]?JSON.stringify(S.draws[S.sel]):'',S._indJ,S._lmJ,S.full,S.deriv?1:0].join('|');
@@ -3747,8 +3748,8 @@ Object.assign(INFO,{lqz:['level','Las 3 zonas más grandes de liquidaciones esti
   function init(){
     started=true; S._indDef=JSON.parse(JSON.stringify(S.ind)); S.ex=store.get('gf_ex')||''; S._pEx=''; const saved=store.get('gf_ind'); if(saved) Object.assign(S.ind,saved); else if(S.ex==='bitunix') Object.keys(S.ind).forEach(k=>{ if(typeof S.ind[k]==='boolean'&&!EXKEEP.includes(k)) S.ind[k]=false; }); if(!saved||saved.lblprio===undefined) S.ind.lblprio=true; S._modo=store.get('gf_modo')||null; const sc=store.get('gf_cfg'); if(sc) Object.assign(S.cfg,sc);
     build();
-    const opt=(extra={})=>({ layout:{background:{color:BG},textColor:MUT,fontFamily:'JetBrains Mono, monospace',fontSize:10},
-      grid:{vertLines:{color:'rgba(255,255,255,0)'},horzLines:{color:'rgba(255,255,255,.035)'}},
+    const opt=(extra={})=>({ layout:{background:{color:BG},textColor:MUT,fontFamily:'JetBrains Mono, monospace',fontSize:11},
+      grid:{vertLines:{color:'rgba(255,255,255,0)'},horzLines:{color:'rgba(255,255,255,.04)'}},
       rightPriceScale:{borderColor:'rgba(255,255,255,.04)',minimumWidth:58}, kineticScroll:{touch:true,mouse:false}, timeScale:{borderColor:'rgba(255,255,255,.04)',timeVisible:true,secondsVisible:false,rightOffset:3},
       crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{style:3,color:'rgba(245,165,36,.45)',labelBackgroundColor:'#f5a524'},horzLine:{style:3,color:'rgba(245,165,36,.45)',labelBackgroundColor:'#f5a524'}}, ...extra });
     const _cc=LightweightCharts.createChart.bind(LightweightCharts), mkCh=(...a)=>{ const c=_cc(...a), o=c.addLineSeries.bind(c); c.addLineSeries=op=>o(Object.assign({crosshairMarkerVisible:false},op)); return c; };
@@ -8100,7 +8101,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1798900400';
+/*KR_BUILD*/const KR_BUILD='1798900700';
 (function krRemoteUpdate(){ try{ if(location.hostname!=='localhost'||window.__G2||!window.caches) return; const sl=(window.KRAX_REPO&&!/__/.test(window.KRAX_REPO))?window.KRAX_REPO:'davidariel631-art/critophaton', [ow,rp]=sl.split('/'); let busy=false;
   // La APK trae una copia congelada de la página. Acá se baja la versión nueva desde GitHub Pages, se guarda
   // en el caché 'kr-remote' y el service worker la sirve en lugar de la copia vieja de la APK.
@@ -8476,7 +8477,7 @@ ready(function(){
   function fit(){ const D=P.data; if(!D||P.vlo!=null) return; const c=P.raw.c; let lo=Infinity,hi=-Infinity; c.forEach(x=>{ lo=Math.min(lo,x.l); hi=Math.max(hi,x.h); }); const pad=D.last*.05; P.vlo=Math.min(lo,D.last*.94)-pad*.2; P.vhi=Math.max(hi,D.last*1.06)+pad*.2; }
   const cv=$('q2C'), g=cv.getContext('2d');
   function draw(){
-    const D=P.data, R=P.raw; const box=$('q2Cv'); const W=box.clientWidth; if(!W||!D) return; const dpr=Math.min(2,window.devicePixelRatio||1), H=Math.max(300,Math.round(innerHeight-420)); cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px'; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const D=P.data, R=P.raw; const box=$('q2Cv'); const W=box.clientWidth; if(!W||!D) return; const dpr=Math.min(3.5,window.devicePixelRatio||1), H=Math.max(300,Math.round(innerHeight-420)); cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px'; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
     const AX=54, PW=P.prof?Math.round(W*.21):0, TX=20, hx=W-AX-(P.prof?PW+6:0), ph=H-TX, c=R.c, last=D.last;
     const yOf=p=>(P.vhi-p)/(P.vhi-P.vlo)*ph, pOf=y=>P.vhi-y/ph*(P.vhi-P.vlo);
     const sideOk=s=>P.side==='all'||P.side===s;
