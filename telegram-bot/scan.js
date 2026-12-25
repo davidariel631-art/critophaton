@@ -127,8 +127,14 @@ async function runBallenas(state){
     const resumen = resumenBallenas(cur);
     if(!prev){ state.ballenas = { pos: cur, ts: Date.now() };
       if(resumen.length) sendPromises.push(sendTelegram('<b>Ballenas en Hyperliquid · seguimiento activado</b>\n'+resumen.join('\n')+'\n\nDe ahora en adelante aviso cuando una abre, cierra, aumenta o gira.')); return; }
-    const ev = cambiosBallenas(prev, cur); state.ballenas = { pos: cur, ts: Date.now() };
-    if(ev.length) sendPromises.push(sendTelegram('<b>Ballenas en Hyperliquid</b>\n'+ev.slice(0,10).join('\n')+(ev.length>10?'\n… y '+(ev.length-10)+' más':'')+'\n\n'+resumen.join('\n')));
+    const ev = cambiosBallenas(prev, cur); state.ballenas = { pos: cur, ts: Date.now(), lastMsg: (state.ballenas && state.ballenas.lastMsg) || 0 };
+    if(!ev.length) return;
+    // Un solo mensaje, solo lo grande. Si ya avisé hace menos de 3 h, solo salta algo de $50M o más.
+    const grande = ev[0].usd >= 50e6, reciente = Date.now() - (state.ballenas.lastMsg || 0) < 3*3600*1000;
+    if(reciente && !grande) return;
+    state.ballenas.lastMsg = Date.now();
+    const top = ev.slice(0, 4), activos = [...new Set(top.map(e => e.a))];
+    sendPromises.push(sendTelegram('<b>Ballena grande en Hyperliquid</b>\n'+top.map(e => e.txt).join('\n')+(ev.length>4?'\n… y '+(ev.length-4)+' movimientos más':'')+'\n\n'+resumenBallenas(cur, activos).join('\n')));
   }catch(e){ console.log('ballenas: '+(e.message||e)); }
 }
 async function runLiquidezTocada(state){
@@ -366,6 +372,7 @@ const MAX_DAYS_OPEN_LIMIT = 30; // cierre forzado si una tesis queda abierta má
 const CUSTOM_COINS = ['TIA','SEI','JUP','PYTH','WIF','ORDI','STRK','ENA','W','TNSR'];
 
 let sendPromises = [];
+let _narrDigest = []; // tesis que siguen en pie: se avisan juntas en un solo mensaje
 
 // ═══════════════════════════════════════════════════════════════════════
 // LIQUIDEZ MULTI-TEMPORALIDAD
@@ -3313,7 +3320,8 @@ async function manageActiveTheses(state){
         else veredicto = `⚠️ El motor ya NO confirma ${thesis.dir} en esta moneda (ahora da ${resultN.recommendation}). La tesis original puede estar equivocada — revisar manualmente si conviene cerrar antes de que toque el stop.`;
 
         journal(thesis, `Actualización día ${daysOpen}: ${veredicto} P&L flotante: ${pnlFloat>=0?'+':''}${pnlFloat.toFixed(2)} USDT.`);
-        sendPromises.push(sendTelegram(
+        if(stillAligned && bestN>=6.5) _narrDigest.push(`✅ ${thesis.symbol}${thesis.tag||''} ${thesis.dir} · día ${daysOpen} · ${pnlFloat>=0?'+':''}${pnlFloat.toFixed(2)} USDT · sigue ${bestN.toFixed(1)}/10`);
+        else sendPromises.push(sendTelegram(
           `📅 <b>Actualización — ${thesis.symbol}${thesis.tag||''} ${thesis.dir} (día ${daysOpen})</b>\n\n` +
           `${veredicto}\n\nP&L flotante: ${pnlFloat>=0?'+':''}${pnlFloat.toFixed(2)} USDT\nPrecio actual: $${fmtPrecio(price)}`
         ));
@@ -3629,6 +3637,7 @@ async function main(){
 
   console.log('--- Fase 1: gestionando tesis ACTIVAS (TP/SL/breakeven) ---');
   await manageActiveTheses(state);
+  if(_narrDigest.length){ sendPromises.push(sendTelegram('<b>Posiciones abiertas · todo en orden</b>\n'+_narrDigest.join('\n')+'\n\nLa tesis de cada una sigue confirmada por el motor. Sin cambios que hacer.')); _narrDigest = []; }
 
   // Se evalúan las señales sombra de hace 24hs antes de seguir
   await evaluarShadowSignals(state).catch(e=>console.error('Error evaluando sombras:', e.message));

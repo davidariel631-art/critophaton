@@ -304,20 +304,21 @@ export async function posicionesBallenas({ top = 40, minUsd = 1e6 } = {}){
   }catch(e){ return null; }
 }
 
-export function cambiosBallenas(prev, cur){
+export function cambiosBallenas(prev, cur, { minEvento = 10e6, minAumento = 5e6 } = {}){
+  // Solo movimientos que importan: abrir/cerrar/girar desde $10M, o aumentar al menos $5M (y 1.4x). Devuelve {txt, usd, a, lado}.
   const ev = [], M = x => '$' + (x >= 1e6 ? (x / 1e6).toFixed(1) + 'M' : (x / 1e3).toFixed(0) + 'K'), s = w => w.slice(0, 6) + '…' + w.slice(-4);
   for(const [k, c] of Object.entries(cur)){ const p = prev[k];
-    if(!p) ev.push(`Abrió ${c.lado} ${c.a} ${M(c.usd)} a ${c.entry}${c.lev ? ' · ' + c.lev + 'x' : ''} · ${s(c.w)}`);
-    else if(p.lado !== c.lado) ev.push(`Giró ${p.lado} → ${c.lado} en ${c.a} (${M(c.usd)}) · ${s(c.w)}`);
-    else if(c.usd >= p.usd * 1.4) ev.push(`Aumentó ${c.lado} ${c.a}: ${M(p.usd)} → ${M(c.usd)} · ${s(c.w)}`); }
-  for(const [k, p] of Object.entries(prev)) if(!cur[k]) ev.push(`Cerró ${p.lado} ${p.a} (${M(p.usd)}, P&L no realizado último ${p.pnl >= 0 ? '+' : '-'}${M(Math.abs(p.pnl))}) · ${s(p.w)}`);
-  return ev;
+    if(!p){ if(c.usd >= minEvento) ev.push({ usd:c.usd, a:c.a, txt:`Abrió ${c.lado} ${c.a} ${M(c.usd)} a ${c.entry}${c.lev ? ' · ' + c.lev + 'x' : ''} · ${s(c.w)}` }); }
+    else if(p.lado !== c.lado){ if(c.usd >= minEvento) ev.push({ usd:c.usd, a:c.a, txt:`Giró ${p.lado} → ${c.lado} en ${c.a} (${M(c.usd)}) · ${s(c.w)}` }); }
+    else if(c.usd >= p.usd * 1.4 && c.usd - p.usd >= minAumento) ev.push({ usd:c.usd - p.usd, a:c.a, txt:`Aumentó ${c.lado} ${c.a}: ${M(p.usd)} → ${M(c.usd)} · ${s(c.w)}` }); }
+  for(const [k, p] of Object.entries(prev)) if(!cur[k] && p.usd >= minEvento) ev.push({ usd:p.usd, a:p.a, txt:`Cerró ${p.lado} ${p.a} (${M(p.usd)}, P&L no realizado último ${p.pnl >= 0 ? '+' : '-'}${M(Math.abs(p.pnl))}) · ${s(p.w)}` });
+  return ev.sort((x, y) => y.usd - x.usd);
 }
 
-export function resumenBallenas(cur){
+export function resumenBallenas(cur, soloActivos = null){
   const g = {}, M = x => '$' + (x >= 1e6 ? (x / 1e6).toFixed(1) + 'M' : (x / 1e3).toFixed(0) + 'K');
   Object.values(cur).forEach(c => { const o = g[c.a] || (g[c.a] = { L:0, S:0, nl:0, ns:0 }); if(c.lado === 'LONG'){ o.L += c.usd; o.nl++; } else { o.S += c.usd; o.ns++; } });
-  return Object.entries(g).map(([a, o]) => `${a}: ${o.nl} largos ${M(o.L)} · ${o.ns} cortos ${M(o.S)} → ${o.L > o.S * 1.3 ? 'predominan largos' : o.S > o.L * 1.3 ? 'predominan cortos' : 'parejo'}`);
+  return Object.entries(g).filter(([a]) => !soloActivos || soloActivos.includes(a)).map(([a, o]) => `${a}: ${o.nl} largos ${M(o.L)} · ${o.ns} cortos ${M(o.S)} → ${o.L > o.S * 1.3 ? 'predominan largos' : o.S > o.L * 1.3 ? 'predominan cortos' : 'parejo'}`);
 }
 
 // ═══ SWING HTF (movimientos de 15–20%+) ═══
