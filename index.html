@@ -8100,7 +8100,7 @@ document.getElementById('cmpBtn').addEventListener('click', async ()=>{
   // Registro del service worker: sin esto, la mayoría de los navegadores no ofrecen "Instalar app".
   // Además: detecta cuando hay una versión nueva subida al repo, y la aplica con un toque, sin
   // que haga falta desinstalar y volver a instalar la app.
-/*KR_BUILD*/const KR_BUILD='1798900300';
+/*KR_BUILD*/const KR_BUILD='1798900400';
 (function krRemoteUpdate(){ try{ if(location.hostname!=='localhost'||window.__G2||!window.caches) return; const sl=(window.KRAX_REPO&&!/__/.test(window.KRAX_REPO))?window.KRAX_REPO:'davidariel631-art/critophaton', [ow,rp]=sl.split('/'); let busy=false;
   // La APK trae una copia congelada de la página. Acá se baja la versión nueva desde GitHub Pages, se guarda
   // en el caché 'kr-remote' y el service worker la sirve en lugar de la copia vieja de la APK.
@@ -8848,6 +8848,9 @@ ready(function(){
    if(r>=1){AI.k++;AI.t0=now+90;if(AI.k>=A.items.length)endPlay()}}
   function endPlay(){AI.playing=false;AI.A.items.forEach(i=>i.g=1);const pl=$p('krAiPill');if(pl)pl.style.display='none';paintCard()}
   /* ---------- tarjeta ---------- */
+  /* lo que más pesa: las 2 condiciones más fuertes a favor y las 2 más fuertes en contra (por peso), para decidir sin abrir las listas */
+  function topHTML(f,e,a){ if(!f.length&&!e.length) return ''; const top=(arr,k)=>arr.slice().sort((x,y)=>(y[2]||0)-(x[2]||0)).slice(0,2).map(c=>'<li>'+(k?c[3]:c[0])+'</li>').join('');
+    const sx=a.side?'':' (si hubiera entrada)'; return '<div class="kc">Lo que más pesa'+sx+'</div>'+(f.length?'<div class="kt" style="margin:2px 0 0;color:'+GREEN+'">A favor</div><ul style="margin:2px 0 4px">'+top(f,0)+'</ul>':'')+(e.length?'<div class="kt" style="margin:2px 0 0;color:'+RED+'">En contra</div><ul style="margin:2px 0 4px">'+top(e,1)+'</ul>':''); }
   function seenHTML(a){ const X=a.X||{}, rows=[], n=a.n, pc=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
    if(X.flu){ const F=X.flu; if(F.sp!=null){ const tx=F.fut>.04&&F.sp<-.03?'futuros compran, spot vende (apalancado)':F.fut<-.04&&F.sp>.03?'spot compra, futuros venden (absorción)':F.fut>.04&&F.sp>.03?'ambos compran':F.fut<-.04&&F.sp<-.03?'ambos venden':'sin divergencia'; rows.push(['CVD futuros vs spot',tx,F.fut>.04&&F.sp<-.03?RED:F.fut<-.04&&F.sp>.03?GREEN:MUT]); } if(F.oi!=null) rows.push(['OI 48 velas',pc(F.oi),MUT]); }
    if(X.lqt) rows.push(['Liquidez tocada',(X.lqt.tipo==='TECHO'?'techo':'suelo')+' hace '+X.lqt.age+' velas',X.lqt.tipo==='TECHO'?RED:GREEN]);
@@ -8863,7 +8866,7 @@ ready(function(){
    let h=`<div class="kh"><span>✦ ${S.sym.replace('USDT','')} · ${S.tf} ${card.classList.contains('mini')?'▾ tocá para abrir':'▴ tocá para achicar'}</span><span style="color:#8d8da0">${t}</span></div>
    <div class="ks" style="color:${col}">${sd}<small>${a.side?`${a.conv}/10 · ${a.ok?'calificado':'no calificado'}`:'esperar'}</small></div>
    <div class="bar"><i style="width:${a.conv*10}%;background:${col}"></i></div>
-   <div class="kt">${AI.A.items[0].text}</div>${seenHTML(a)}`;
+   <div class="kt">${AI.A.items[0].text}</div>${seenHTML(a)}${topHTML(f,e,a)}`;
    if(p)h+=`<div class="kbox"><div class="kc" style="margin-top:0">Orden límite ${a.lg?'long':'short'}</div><div class="kbig">${fmt(p.e)}</div><div class="kt" style="margin:2px 0 0">${Math.abs(p.dist).toFixed(1)}% ${a.lg?'bajo':'sobre'} el precio · ${p.ek}. No entres a mercado: si no llega, no hay entrada.</div>
     <div class="kg"><em>Stop</em><span style="color:${RED};font-weight:700">${fmt(p.sl)}</span>${p.t.map((v,j)=>`<em>TP${j+1}</em><span style="color:${GREEN};font-weight:700">${fmt(v)} <small>${(Math.abs(v-p.e)/p.R).toFixed(1)}R</small></span>`).join('')}</div>
     <div class="kt" style="margin-top:6px">Se anula con cierre ${S.tf} ${a.lg?'por debajo':'por encima'} de ${fmt(p.sl)}.</div></div>`;
