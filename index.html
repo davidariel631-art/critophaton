@@ -1463,66 +1463,10 @@ addEventListener('keydown',function(e){if(!e.ctrlKey||!e.shiftKey)return;var c=p
 
   <div class="tabpanel" id="panel-thehaton">
     <div class="card">
-      <h2>🏛️ TheHaton Strategy Center</h2>
-      <div class="hint" style="margin-top:0;">Gestor de operaciones virtual (100 USDT, nunca dinero real), usando el mismo TheHaton Engine que la web. Opera en segundo plano vía GitHub Actions cada 15 min: detecta oportunidad en 4h → observa → confirma en 15m → gestiona la posición (breakeven, TP, SL) → registra todo para siempre.</div>
-      <div id="thehatonStatus" class="subrow">Cargando estado de TheHaton...</div>
-      <div id="thehatonBody" style="display:none;">
-        <div class="dual-hero" style="margin-top:14px;">
-          <div><div class="mini-ring-label">Capital actual</div><div style="font-family:var(--display);font-size:28px;font-weight:700;" id="thCapital">—</div></div>
-          <div><div class="mini-ring-label">Win Rate</div><div style="font-family:var(--display);font-size:28px;font-weight:700;" id="thWinRate">—</div></div>
-          <div><div class="mini-ring-label">Profit Factor</div><div style="font-family:var(--display);font-size:28px;font-weight:700;" id="thProfitFactor">—</div></div>
-          <div><div class="mini-ring-label">Drawdown</div><div style="font-family:var(--display);font-size:28px;font-weight:700;" id="thDrawdown">—</div></div>
-          <div><div class="mini-ring-label">Cuenta #</div><div style="font-family:var(--display);font-size:28px;font-weight:700;" id="thAccountId">—</div></div>
-        </div>
-
-        <!-- ═══ SALUD DEL SISTEMA ═══
-             Qué está corriendo, cuándo fue la última vez y si algo falló. Antes había que
-             abrir el log de GitHub Actions para saberlo. -->
-        <div id="thSalud" style="background:var(--panel2);border:1px solid var(--border);
-          border-radius:12px;padding:14px;margin-top:16px;">
-          <div style="font-size:11px;color:var(--sub);letter-spacing:.5px;margin-bottom:11px;">
-            ⚙️ SALUD DEL SISTEMA</div>
-          <div id="thSaludBody" style="font-size:12.5px;color:var(--sub);">Cargando…</div>
-        </div>
-
-        <div id="thPerf" style="background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:16px;">
-          <div style="font-size:11px;color:var(--sub);letter-spacing:.5px;margin-bottom:10px;">📈 CURVA DE CAPITAL Y CALIDAD</div>
-          <div id="thPerfBody" style="font-size:12.5px;color:var(--sub);">Sin operaciones cerradas todavía.</div>
-        </div>
-
-        <div class="indi-grid" style="margin-top:18px;">
-          <div class="indi-col"><h3>Últimos 7 días</h3><div id="thWeek"></div></div>
-          <div class="indi-col"><h3>Últimos 30 días</h3><div id="thMonth"></div></div>
-          <div class="indi-col"><h3>Racha / mejor / peor</h3><div id="thStreak"></div></div>
-        </div>
-
-        <h3 style="font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--sub);margin:18px 0 10px;">👀 Observando (WATCHING) — esperando confirmación en 15m</h3>
-        <div id="thWatching" class="subrow">Ninguna en este momento.</div>
-
-        <h3 style="font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--sub);margin:18px 0 10px;">🟢 Operaciones activas</h3>
-        <div id="thActive" class="subrow">Ninguna en este momento.</div>
-
-        <h3 style="font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--sub);margin:18px 0 10px;">🏆 Rendimiento por Dios (memoria estadística)</h3>
-        <div class="hint" style="margin-top:0;">Cuenta, de las veces que cada especialista votó en la misma dirección que terminó tomando la operación, cuántas ganaron. Solo cuenta a partir de las operaciones confirmadas con esta versión (las anteriores no tienen esta foto guardada).</div>
-        <div id="thGodPerformance" class="subrow" style="margin-top:8px;">Sin datos suficientes todavía.</div>
-
-        <h3 style="font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--sub);margin:18px 0 10px;">📊 Estadísticas desglosadas</h3>
-        <div class="indi-cols" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
-          <div class="indi-col"><h3>Por tipo de setup</h3><div id="thStatsSetup" class="subrow">Sin datos todavía.</div></div>
-          <div class="indi-col"><h3>Por moneda</h3><div id="thStatsMoneda" class="subrow">Sin datos todavía.</div></div>
-          <div class="indi-col"><h3>Por horario (UTC)</h3><div id="thStatsHorario" class="subrow">Sin datos todavía.</div></div>
-        </div>
-
-
-        <h3 style="font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--sub);margin:18px 0 10px;">🧪 Modo Aprendizaje Pasivo: ¿el filtro de confirmación ayuda?</h3>
-        <div class="hint" style="margin-top:0;">Compara el win rate real de las operaciones confirmadas contra el win rate simulado de las tesis que expiraron sin confirmar (si igual se hubiera entrado con el setup teórico de 4h).</div>
-        <div id="thFilterEffectiveness" class="subrow" style="margin-top:8px;">Sin datos suficientes todavía.</div>
-
-        <h3 style="font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--sub);margin:18px 0 10px;">📖 Últimas operaciones cerradas (con diario)</h3>
-        <div id="thClosedTrades"></div>
-
-        <div class="subrow" style="margin-top:14px;" id="thHistoryNote"></div>
-      </div>
+      <h2>TheHaton</h2>
+      <div class="hint" style="margin-top:0;">Cuenta de práctica de $1000, en papel: no hay dinero real. El bot avisa por Telegram cada entrada y cada cierre, y acá ves cómo le va. Cada operación arriesga el 1% del capital.</div>
+      <div id="thehatonStatus" class="subrow">Cargando TheHaton...</div>
+      <div id="thehatonBody" style="display:none;"></div>
     </div>
   </div>
 </div>
@@ -7819,7 +7763,58 @@ document.getElementById('intelTabs')?.addEventListener('click', e=>{
   cargarIntel();
 });
 
+// ================= THEHATON v2 (cuenta de práctica de $1000, en papel) =================
+const H2_CAP0 = 1000, H2_RIESGO = 0.01, H2_SYM = {BTC:'BTCUSDT',ETH:'ETHUSDT',Oro:'XAUUSDT',SOL:'SOLUSDT',BNB:'BNBUSDT',XRP:'XRPUSDT'};
+const H2_MODO = {scalp:'Scalping',intra:'Intradía',trend:'Tendencia'};
+function h2Fmt(p){ p=+p; return p>=1000?p.toLocaleString('en-US',{maximumFractionDigits:1}):p>=1?p.toFixed(2):p.toPrecision(3); }
+function h2Money(v){ return (v<0?'−':'')+'$'+Math.abs(v).toFixed(2); }
+function h2Calc(cer){
+  const ord = cer.slice().sort((a,b)=>(a.cierre||0)-(b.cierre||0));
+  let eq=H2_CAP0, peak=H2_CAP0, dd=0, gp=0, gl=0, w=0, l=0; const curve=[H2_CAP0];
+  for(const t of ord){ const risk=eq*H2_RIESGO; t.riskUsd=risk; t.pnl=t.r*risk; eq+=t.pnl; peak=Math.max(peak,eq); dd=Math.max(dd,(peak-eq)/peak*100); curve.push(eq); if(t.r>0){ w++; gp+=t.r; } else if(t.r<0){ l++; gl+=-t.r; } }
+  return {eq, dd, w, l, n:ord.length, pf: gl>0?gp/gl:(gp>0?Infinity:0), curve, ord};
+}
+function h2Spark(c){
+  if(c.length<2) return '<div class="subrow">Todavía no hay operaciones cerradas.</div>';
+  const W=320,H=90,mn=Math.min(...c),mx=Math.max(...c),rg=(mx-mn)||1, pts=c.map((v,i)=>[i/(c.length-1)*W, H-6-(v-mn)/rg*(H-12)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '), up=c[c.length-1]>=H2_CAP0, col=up?'#10b981':'#ef4444', y0=H-6-(H2_CAP0-mn)/rg*(H-12);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="90" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="#8b98a8" stroke-opacity=".35" stroke-dasharray="3 4"/><path d="${d} L${W} ${H} L0 ${H} Z" fill="${col}" fill-opacity=".10"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+function h2Group(ord, key){
+  const m={}; for(const t of ord){ const k=key(t), o=m[k]||(m[k]={n:0,w:0,R:0,pnl:0}); o.n++; if(t.r>0) o.w++; o.R+=t.r; o.pnl+=t.pnl; }
+  return Object.entries(m).sort((a,b)=>b[1].n-a[1].n);
+}
+function h2Rows(arr){
+  if(!arr.length) return '<div class="subrow">Sin datos todavía.</div>';
+  return arr.map(([k,o])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;"><span>${k}</span><span style="color:var(--sub);">${o.n} op · ${(o.w/o.n*100).toFixed(0)}% ganadas</span><span style="font-family:'JetBrains Mono',monospace;color:${o.R>=0?'var(--teal)':'var(--rose)'};">${o.R>=0?'+':''}${o.R.toFixed(1)}R</span></div>`).join('');
+}
+function h2Sec(t){ return `<h3 style="font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--sub);margin:22px 0 8px;">${t}</h3>`; }
 async function loadTheHaton(){
+  const st=document.getElementById('thehatonStatus'), body=document.getElementById('thehatonBody'); if(!st||!body) return;
+  st.textContent='Cargando TheHaton...'; body.style.display='none';
+  let state=null; try{ const r=await fetch(THEHATON_STATE_URL+'?t='+Date.now(),{cache:'no-store'}); if(r.ok) state=await r.json(); }catch(e){}
+  const h=state&&state.h2;
+  if(!h){ st.textContent='Esperando al bot nuevo: todavía no guardó su primer estado. Cuando suba y corra, acá aparece la cuenta de $1000.'; return; }
+  const cer=(h.cerradas||[]).map(t=>({...t})), abi=(h.abiertas||[]).map(t=>({...t})), C=h2Calc(cer);
+  const pl=C.eq-H2_CAP0, plp=pl/H2_CAP0*100, wr=C.n?C.w/(C.w+C.l||1)*100:0;
+  // precio actual de las abiertas (solo cripto)
+  await Promise.all(abi.map(async t=>{ const s=H2_SYM[t.activo]; if(!s) return; try{ const r=await fetch('https://fapi.binance.com/fapi/v1/ticker/price?symbol='+s); if(r.ok){ t.px=+(await r.json()).price; } }catch(e){} }));
+  const K=(k,v,col)=>`<div style="flex:1 1 30%;min-width:96px;"><div class="mini-ring-label">${k}</div><div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;${col?'color:'+col:''}">${v}</div></div>`;
+  let html=`<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;">${K('Capital',h2Money(C.eq),pl>=0?'var(--teal)':'var(--rose)')}${K('Resultado',(pl>=0?'+':'')+plp.toFixed(2)+'%',pl>=0?'var(--teal)':'var(--rose)')}${K('Ganadas',C.n?wr.toFixed(0)+'%':'—')}${K('Factor de ganancia',C.n?(C.pf===Infinity?'∞':C.pf.toFixed(2)):'—')}${K('Operaciones',C.n)}${K('Caída máx.',C.n?C.dd.toFixed(1)+'%':'—')}</div>`;
+  html+=h2Sec('Evolución del capital')+h2Spark(C.curve);
+  html+=h2Sec('Abiertas ahora ('+abi.length+')');
+  if(!abi.length) html+='<div class="subrow">Ninguna en este momento.</div>';
+  else html+=abi.map(t=>{ const long=t.dir==='L', R0=Math.abs(t.entry-(t.sl0??t.sl)), live=t.px!=null&&R0>0?(long?t.px-t.entry:t.entry-t.px)/R0:null, risk=C.eq*H2_RIESGO, notional=risk/(R0/t.entry);
+    return `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);"><div style="display:flex;justify-content:space-between;align-items:baseline;"><b style="color:${long?'var(--teal)':'var(--rose)'};">${long?'▲ LONG':'▼ SHORT'} ${t.activo}</b><span style="color:var(--sub);font-size:12px;">${H2_MODO[t.modo]||t.modo} · calidad ${t.pts}</span>${live!=null?`<span style="font-family:'JetBrains Mono',monospace;color:${live>=0?'var(--teal)':'var(--rose)'};">${live>=0?'+':''}${live.toFixed(2)}R</span>`:''}</div><div class="subrow" style="margin-top:4px;">Entrada ${h2Fmt(t.entry)} · Stop ${h2Fmt(t.sl)}${t.be?' (en break-even)':''} · Objetivo ${h2Fmt(t.tp)} (${(+t.rr).toFixed(1)}R) · tamaño ≈ ${h2Money(notional)} · arriesga ${h2Money(risk)}</div><div class="subrow" style="margin-top:2px;">${(t.por||[]).join(' · ')}</div></div>`; }).join('');
+  html+=h2Sec('Por modo')+h2Rows(h2Group(C.ord,t=>H2_MODO[t.modo]||t.modo));
+  html+=h2Sec('Por activo')+h2Rows(h2Group(C.ord,t=>t.activo));
+  html+=h2Sec('Últimas cerradas');
+  const ult=C.ord.slice(-25).reverse();
+  html+=ult.length?ult.map(t=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;"><span><b style="color:${t.dir==='L'?'var(--teal)':'var(--rose)'};">${t.dir==='L'?'▲':'▼'}</b> ${t.activo} <span style="color:var(--sub);">${H2_MODO[t.modo]||t.modo} · ${t.motivo||''}</span></span><span style="font-family:'JetBrains Mono',monospace;color:${t.r>=0?'var(--teal)':'var(--rose)'};">${t.r>0?'+':''}${(+t.r).toFixed(1)}R · ${t.pnl>=0?'+':''}${h2Money(t.pnl)}</span></div>`).join(''):'<div class="subrow">Todavía no cerró ninguna.</div>';
+  html+=`<div class="subrow" style="margin-top:16px;">Es una cuenta de práctica. Las señales se miden por R (cuánto se gana o pierde respecto a lo que se arriesga). Antes de usar plata real conviene ver al menos 50 operaciones cerradas.</div>`;
+  body.innerHTML=html; st.style.display='none'; body.style.display='block';
+}
+async function loadTheHatonOld(){
   const statusEl4 = document.getElementById('thehatonStatus');
   const body = document.getElementById('thehatonBody');
   statusEl4.textContent = 'Cargando estado de TheHaton...';
