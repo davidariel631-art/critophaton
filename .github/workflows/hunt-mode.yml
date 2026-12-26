@@ -1,8 +1,16 @@
-name: TheHaton - Señales Telegram
+name: Fortress Hunt Mode - Telegram Signals
 on:
   schedule:
-    - cron: '7,37 * * * *'   # cada 30 min, en los minutos :07 y :37 (GitHub atrasa menos que en punto)
+    - cron: '7,37 * * * *'   # cada 30 min, pero en los minutos :07 y :37 (no en punto) — GitHub atrasa
+                              # más los horarios "en punto" (:00/:30) por la carga alta de todos los
+                              # repos del mundo disparando al mismo tiempo; correr descolgado ayuda,
+                              # aunque GitHub igual no garantiza el horario exacto (limitación conocida).
   workflow_dispatch:
+    inputs:
+      force_test_trade:
+        description: '¿Forzar una operación de PRUEBA en BTC para chequear que todo funcione?'
+        type: boolean
+        default: false
 # la nueva corrida espera a que termine la anterior.
 concurrency:
   group: hunt-mode
@@ -12,16 +20,19 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'   # Node 20 quedó obsoleto en los runners de GitHub Actions
-      - name: Ejecutar TheHaton
+      - name: Instalar dependencias (web-push, para las notificaciones push)
+        run: npm install
+      - name: Ejecutar el escáner y enviar señales a Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE_TEST_TRADE: ${{ github.event.inputs.force_test_trade }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
         run: node telegram-bot/scan.js
       - name: Guardar el estado (para no repetir alertas y no perder la cuenta de TheHaton)
         if: always()
