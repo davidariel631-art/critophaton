@@ -130,6 +130,10 @@ export function analisisDiario(D){
     if(liqLv){ const a = liqLv.shortsArriba, b = liqLv.longsAbajo; const cerca = [a && { t:`Liquidaciones de cortos ≈ $${M(a.usd)} en $${f$(a.p)} (${pc(a.dist)})`, d:Math.abs(a.dist) }, b && { t:`Liquidaciones de largos ≈ $${M(b.usd)} en $${f$(b.p)} (${pc(b.dist)})`, d:Math.abs(b.dist) }].filter(Boolean).sort((x, y) => x.d - y.d)[0]; if(cerca) R_(cerca.d < 2 ? 8 : 4, cerca.t); }
     if(fundingPct != null && (fundingPct > 0.03 || fundingPct < -0.01)) R_(6, fundingPct > 0 ? `Funding alto (${fundingPct.toFixed(3)}%): largos apalancados, riesgo de barrida` : `Funding negativo (${fundingPct.toFixed(3)}%): cortos pagan, combustible para una suba`);
     if(D.bal) R_(6, D.bal);
+    if(D.nuevo && D.nuevo.flu && D.nuevo.flu.sp != null){ const f = Math.sign(D.nuevo.flu.fut), sp = Math.sign(D.nuevo.flu.sp);
+      if(f && f === sp) R_(7, f > 0 ? 'Futuros y spot compran a la vez (48 h): suba con respaldo' : 'Futuros y spot venden a la vez (48 h): caída con respaldo');
+      else if(f > 0 && sp < 0) R_(7, 'Solo los futuros compran y el spot vende (48 h): suba apalancada'); else if(f < 0 && sp > 0) R_(7, 'Los futuros venden y el spot compra (48 h): posible absorción'); }
+    if(D.nuevo && D.nuevo.zonas){ const px0 = D.nuevo.px; const z = D.nuevo.zonas.find(x => x.nm === 'semana'); if(z){ if(px0 > z.vah) R_(6, `Precio sobre la zona de valor semanal ($${f$(z.val)}–$${f$(z.vah)}): aceptación arriba`); else if(px0 < z.val) R_(6, `Precio bajo la zona de valor semanal ($${f$(z.val)}–$${f$(z.vah)}): aceptación abajo`); } }
     const ev0 = (agenda || []).find(e => e.horas < 24 && /alto/i.test(e.impacto)); if(ev0) R_(9, `${ev0.nombre} en ${Math.max(0, ev0.horas).toFixed(0)} h (impacto alto): volatilidad esperable`);
     if(ratio && (ratio.longPct >= 65 || ratio.shortPct >= 65)) R_(4, `Top traders ${ratio.longPct.toFixed(0)}% largos / ${ratio.shortPct.toFixed(0)}% cortos: posicionamiento cargado`);
     if(tdir) R_(5, tdir > 0 ? `Tendencia 4h alcista (sobre EMA20 y EMA50)${s6 <= 0 ? ', pero pierde fuerza' : ''}` : `Tendencia 4h bajista (bajo EMA20 y EMA50)${s6 >= 0 ? ', pero los vendedores aflojan' : ''}`); else R_(3, 'Precio entre las medias: sin tendencia clara en 4h');
@@ -137,11 +141,16 @@ export function analisisDiario(D){
   }catch(e){}
   rel.sort((x, y) => y.peso - x.peso);
   const clave = rel.slice(0, 4).map(x => '• ' + x.t).join('\n');
+  const N_ = D.nuevo; let valor = '';
+  if(N_){ const L_ = []; for(const z of N_.zonas || []) L_.push(`Zona de valor ${z.nm}: $${f$(z.val)}–$${f$(z.vah)} · POC $${f$(z.poc)}`);
+    if(N_.vwap7 && N_.vwap30) L_.push(`VWAP 7d $${f$(N_.vwap7)} · 30d $${f$(N_.vwap30)} (precio ${N_.px > N_.vwap30 ? 'sobre' : 'bajo'} el de 30d)`);
+    if(N_.oe && (N_.oe.largos || N_.oe.cortos)) L_.push(`OI abierto por entrada: largos ≈ $${N_.oe.largos ? f$(N_.oe.largos) : '—'} · cortos ≈ $${N_.oe.cortos ? f$(N_.oe.cortos) : '—'}`);
+    if(L_.length) valor = `<b>Zonas de valor y posicionamiento</b>\n${L_.join('\n')}\n\n`; }
   const corto = `<b>BTC · ${tipo === 'cierre' ? 'PLAN PARA MAÑANA' : 'ANTES DE LA APERTURA'}</b>\n<i>${fecha}</i>\n\n` +
     `<code>$${f$(px)}</code> (${pc(chg24)} en 24 h) · <b>${sesgo}</b> (${up} a favor / ${dn} en contra)\n\n` +
     `<b>Lo importante ahora</b>\n${clave || 'Sin señales fuertes.'}\n\n` +
     `<b>Niveles</b> · Soporte $${f$(m4h.support)} · Resistencia $${f$(m4h.resistance)}${nd ? ` · Ayer $${f$(nd.prevL)}–$${f$(nd.prevH)}` : ''}\n\n` +
-    `<b>Plan</b>\n↑ Sobre $${f$(m4h.resistance)} con volumen → objetivo $${f$(objUp)}. Se invalida bajo $${f$(m4h.support)}.\n↓ Bajo $${f$(m4h.support)} con volumen → objetivo $${f$(objDn)}. Se invalida sobre $${f$(m4h.resistance)}.\n` +
+    valor + `<b>Plan</b>\n↑ Sobre $${f$(m4h.resistance)} con volumen → objetivo $${f$(objUp)}. Se invalida bajo $${f$(m4h.support)}.\n↓ Bajo $${f$(m4h.support)} con volumen → objetivo $${f$(objDn)}. Se invalida sobre $${f$(m4h.resistance)}.\n` +
     `Entre ambos: lateral con barridos en los extremos.` + (ag.length ? `\n\n<b>Agenda</b> · ${ag.slice(0, 2).join(' · ')}` : '') +
     `\n\n<i>Informativo, no es señal de entrada.</i>`;
 
