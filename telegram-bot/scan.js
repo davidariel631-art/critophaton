@@ -3930,11 +3930,75 @@ function graficoSenal(s) {
     `<text x="${xr}" y="${H - 8}" fill="#4a566a" font-size="11" text-anchor="end">TheHaton · cuenta de práctica · no es asesoramiento</text></svg>`;
   return o;
 }
+// ── Paneles de flujo (precio, ETH/BTC, OI, CVD futuros, CVD spot, liquidaciones, funding) con lectura automática ──
+async function datosPaneles(sym, tf = '30m', n = 96) {
+  const par = sym === 'ETH' ? 'BTC' : 'ETH', F = s => getJSON(`https://fapi.binance.com/fapi/v1/klines?symbol=${s}USDT&interval=${tf}&limit=${n}`).then(d => d.map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], tb: +k[9] }))).catch(() => null);
+  const [K, P, S, OI, FU] = await Promise.all([F(sym), F(par),
+    getJSON(`https://api.binance.com/api/v3/klines?symbol=${sym}USDT&interval=${tf}&limit=${n}`).then(d => d.map(k => ({ t: +k[0], v: +k[5], tb: +k[9] }))).catch(() => null),
+    getJSON(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${sym}USDT&period=${tf}&limit=${n}`).then(d => d.map(r => ({ t: +r.timestamp, v: +r.sumOpenInterestValue }))).catch(() => null),
+    getJSON(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${sym}USDT&limit=40`).then(d => d.map(r => ({ t: +r.fundingTime, v: +r.fundingRate * 100 }))).catch(() => null)]);
+  if (!K || K.length < 40) return null;
+  return { sym, par, tf, K, P, S, OI, FU };
+}
+function leerPaneles(D) {
+  const { K, S, OI, FU } = D, n = K.length, ch = a => a[a.length - 1] / a[0] - 1;
+  const cum = a => { let s = 0; return a.map(k => (s += 2 * k.tb - k.v)); };
+  const cf = cum(K), cs = S && S.length >= n - 4 ? cum(S.slice(-n)) : null, N = [];
+  const px = ch(K.map(k => k.c)) * 100, h = n >> 1;
+  // liquidaciones estimadas: caída de OI en velas con rango grande (el dato real de liquidaciones no tiene histórico público)
+  const liq = []; if (OI && OI.length >= n - 4) { const rg = K.map(k => (k.h - k.l) / k.c), m = rg.reduce((a, b) => a + b, 0) / n; OI.slice(-n).forEach((o, i, A) => { const kk = K[K.length - A.length + i], d = i ? o.v - A[i - 1].v : 0; liq.push({ t: kk.t, v: d < 0 && (kk.h - kk.l) / kk.c > m * 1.3 ? d : 0, s: kk.c >= kk.o ? 'cortos' : 'largos' }); }); }
+  if (OI && OI.length > 10) { const o = ch(OI.map(x => x.v)) * 100;
+    if (Math.abs(o) < 0.4) N.push(['oi', 'OI estable: no entra ni sale apalancamiento']); else if (o > 0 && px < -0.2) N.push(['oi', 'OI sube con precio cayendo = cortos entrando en mínimos']); else if (o > 0) N.push(['oi', 'OI sube con precio subiendo = suba con apalancamiento nuevo']); else if (px > 0.2) N.push(['oi', 'OI baja con precio subiendo = suba por cierre de cortos']); else N.push(['oi', 'OI baja con precio cayendo = limpieza de largos']); }
+  const lo1 = Math.min(...K.slice(0, h).map(k => k.l)), lo2 = Math.min(...K.slice(h).map(k => k.l)), hi1 = Math.max(...K.slice(0, h).map(k => k.h)), hi2 = Math.max(...K.slice(h).map(k => k.h));
+  const cmin1 = Math.min(...cf.slice(0, h)), cmin2 = Math.min(...cf.slice(h)), cmax1 = Math.max(...cf.slice(0, h)), cmax2 = Math.max(...cf.slice(h));
+  N.push(['cf', lo2 < lo1 && cmin2 > cmin1 ? 'Divergencia alcista de CVD: el precio hace mínimo más bajo y las ventas pierden fuerza' : hi2 > hi1 && cmax2 < cmax1 ? 'Divergencia bajista de CVD: el precio hace máximo más alto sin compras que lo respalden' : 'Sin divergencias de CVD']);
+  if (cs) { const a = Math.sign(cf[n - 1] - cf[n - 13]), b = Math.sign(cs[n - 1] - cs[n - 13]); N.push(['cs', a === b ? (a > 0 ? 'Spot y futuros compran juntos: flujo sano' : 'Spot y futuros venden juntos') : (b > 0 ? 'Spot compra y futuros venden: acumulación en spot' : 'Futuros compran y spot vende: suba frágil, impulsada por apalancamiento')]); }
+  const rec = liq.slice(-6).reduce((a, b) => a + b.v, 0); const gr = liq.length ? Math.min(...liq.map(x => x.v)) : 0;
+  if (liq.length) N.push(['liq', rec < gr * 0.5 && rec < 0 ? 'Inicio de liquidaciones en las últimas velas' : 'Sin liquidaciones fuertes recientes']);
+  if (FU && FU.length) { const f = FU[FU.length - 1].v; N.push(['fu', f <= 0.003 ? 'Funding bajo o negativo: posicionamiento corto, combustible para un squeeze' : f >= 0.03 ? 'Funding alto: largos muy cargados, riesgo de barrida' : 'Funding neutro']); }
+  return { N, cf, cs, liq };
+}
+function graficoPaneles(D, s) {
+  const { K, P } = D, R = leerPaneles(D), nt = Object.fromEntries(R.N), n = K.length, W = 1280, ml = 20, mr = 110, pw = W - ml - mr;
+  const hs = [310, 150, 120, 120, 120, 100, 100], gap = 6, top = 62; let H = top + hs.reduce((a, b) => a + b + gap, 0) + 30;
+  const UP = '#26c6a2', DN = '#ef5a6b', SUB = '#8b98a8', TXT = '#e6edf3', xr = ml + pw, slot = pw / (n + 4), X = i => ml + (i + .5) * slot;
+  const fm = v => v < 0 ? '−' + fm(-v) : v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : (+v).toFixed(Math.abs(v) < 10 ? 3 : 1);
+  const arg = t => new Date(t).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false });
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="DejaVu Sans, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#0b0f17"/>`;
+  o += `<text x="${ml}" y="26" fill="${TXT}" font-size="20" font-weight="700">${D.sym}/USDT · ${D.tf} · panorama de flujo</text><text x="${ml}" y="46" fill="${SUB}" font-size="12.5">Precio, ${D.par}, interés abierto, CVD de futuros y spot, liquidaciones estimadas y funding, con la lectura de cada panel</text>`;
+  let y = top;
+  const pane = (h, titulo, val, fn, nota, rango) => { // rango [min,max]
+    const [a, b] = rango, Y = v => y + 8 + (b - v) / ((b - a) || 1) * (h - 16);
+    o += `<rect x="${ml}" y="${y}" width="${pw}" height="${h}" fill="#0f1420" stroke="#1d2535"/>`;
+    for (let g = 0; g <= 2; g++) { const v = a + (b - a) * g / 2; o += `<line x1="${ml}" x2="${xr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#18202f"/><text x="${xr + 8}" y="${Y(v) + 4}" fill="#5d6b80" font-size="11">${fm(v)}</text>`; }
+    o += `<text x="${ml + 8}" y="${y + 17}" fill="${SUB}" font-size="12">${titulo}${val != null ? `  <tspan fill="${TXT}" font-weight="700">${val}</tspan>` : ''}</text>` + fn(Y);
+    if (nota) o += `<text x="${xr - 10}" y="${y + h - 10}" fill="#6aa8ff" font-size="14" font-weight="700" text-anchor="end">${nota}</text>`; y += h + gap; };
+  const line = (arr, Y, col) => `<polyline fill="none" stroke="${col}" stroke-width="2" points="${arr.map((v, i) => `${X(n - arr.length + i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`;
+  const velas = (Kx, Y) => Kx.map((k, i) => { const up = k.c >= k.o, c = up ? UP : DN, w = Math.max(2, slot * .62); return `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(k.h)}" y2="${Y(k.l)}" stroke="${c}"/><rect x="${X(i) - w / 2}" y="${Y(Math.max(k.o, k.c))}" width="${w}" height="${Math.max(1, Math.abs(Y(k.o) - Y(k.c)))}" fill="${c}"/>`; }).join('');
+  const rg = Kx => [Math.min(...Kx.map(k => k.l)), Math.max(...Kx.map(k => k.h))];
+  let r1 = rg(K); if (s) { r1 = [Math.min(r1[0], s.sl), Math.max(r1[1], s.tp)]; } const pd = (r1[1] - r1[0]) * .05; r1 = [r1[0] - pd, r1[1] + pd];
+  pane(hs[0], `${D.sym}/USDT`, fm(K[n - 1].c), Y => velas(K, Y) + (s ? [[s.tp, UP, 'Objetivo'], [s.entry, '#e6edf3', 'Entrada'], [s.sl, DN, 'Stop']].map(([p, c, t]) => `<line x1="${ml}" x2="${xr}" y1="${Y(p)}" y2="${Y(p)}" stroke="${c}" stroke-dasharray="6 4" opacity=".8"/><text x="${xr - 6}" y="${Y(p) - 4}" fill="${c}" font-size="12" font-weight="700" text-anchor="end">${t} ${fm(p)}</text>`).join('') : ''), null, r1);
+  if (P && P.length >= n - 4) { const Pk = P.slice(-n); pane(hs[1], `${D.par}/USDT`, fm(Pk[Pk.length - 1].c), Y => velas(Pk, Y), null, rg(Pk)); }
+  const sr = a => { const m = Math.min(...a), M = Math.max(...a), p = (M - m) * .1 || 1; return [m - p, M + p]; };
+  if (D.OI && D.OI.length > 10) { const a = D.OI.slice(-n).map(x => x.v); pane(hs[2], 'Interés abierto (USD)', fm(a[a.length - 1]), Y => line(a, Y, '#8fd3c8'), nt.oi, sr(a)); }
+  pane(hs[3], 'CVD futuros', fm(R.cf[n - 1]), Y => line(R.cf, Y, '#f59e0b'), nt.cf, sr(R.cf));
+  if (R.cs) pane(hs[4], 'CVD spot', fm(R.cs[n - 1]), Y => line(R.cs, Y, '#b4727f'), nt.cs, sr(R.cs));
+  if (R.liq.length) { const mx = Math.max(1, ...R.liq.map(x => -x.v)); pane(hs[5], 'Liquidaciones estimadas (caída de OI en velas fuertes)', null, Y => R.liq.map((x, i) => x.v ? `<rect x="${X(i) - 2.5}" y="${Y(0)}" width="5" height="${Math.max(2, -x.v / mx * (hs[5] - 40))}" fill="${x.s === 'largos' ? DN : UP}" opacity=".9"/>` : '').join(''), nt.liq, [-mx, 0]); }
+  if (D.FU && D.FU.length) { const a = D.FU, m = Math.min(0, ...a.map(f => f.v)), M = Math.max(0.01, ...a.map(f => f.v)); pane(hs[6], 'Funding (cada 8 h, %)', a[a.length - 1].v.toFixed(4) + '%', Y => a.map(f => { const i = K.findIndex(k => k.t >= f.t); if (i < 0) return ''; const w = Math.min(slot * 15, xr - X(i)); return `<rect x="${X(i)}" y="${Math.min(Y(f.v), Y(0))}" width="${w}" height="${Math.max(1.5, Math.abs(Y(f.v) - Y(0)))}" fill="${f.v >= 0 ? '#79c58a' : DN}" opacity=".85"/>`; }).join(''), nt.fu, [m, M]); }
+  const st = Math.ceil(n / 8); for (let i = 0; i < n; i += st) o += `<text x="${X(i)}" y="${H - 12}" fill="#6b7a8f" font-size="11.5" text-anchor="middle">${arg(K[i].t)}</text>`;
+  return o + '</svg>';
+}
+async function enviarPaneles(sym, s, titulo) {
+  try { const D = await datosPaneles(sym); if (!D) return false; const R = leerPaneles(D); const png = await svgAPng(graficoPaneles(D, s)); if (!png) return false;
+    const cap = `<b>${esc(titulo || sym + ' · panorama de flujo')}</b>\n` + R.N.map(x => '• ' + esc(x[1])).join('\n') + '\n<i>Liquidaciones: estimadas por caída de OI; no hay histórico público de liquidaciones reales.</i>';
+    return await sendTelegramImagen(png, cap.slice(0, 1000)); } catch (e) { console.error('paneles:', e.message); return false; }
+}
 async function enviarEntrada(s, S) {
   const eq = cuenta(S), cap = captionEntrada(s, eq);
   let png = null; try { png = await svgAPng(graficoSenal(s)); } catch (e) { console.error('gráfico de señal:', e.message); }
-  if (png && BOT_TOKEN && CHAT_ID) { const ok = await sendTelegramImagen(png, cap); if (ok) return; }
-  await enviar(cap);
+  let ok = false; if (png && BOT_TOKEN && CHAT_ID) ok = await sendTelegramImagen(png, cap);
+  if (!ok) await enviar(cap);
+  if (['BTC', 'ETH', 'SOL', 'BNB', 'XRP'].includes(s.activo)) await enviarPaneles(s.activo, s, s.activo + ' · flujo detrás de la señal');
 }
 function msgCierre(t, ev, eq0, eq1) {
   const M = MODOS[t.modo], R = ev.r, L = t.dir === 'L', pnl = eq1 - eq0, salida = ev.salida;
@@ -4009,7 +4073,7 @@ async function run(state) {
     const [oiR, spot] = await Promise.all([getJSON(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${a.s}&period=1h&limit=500`).catch(() => null), getJSON(`https://api.binance.com/api/v3/klines?symbol=${a.s}&interval=1h&limit=48`).then(d => d.map(k => ({ t: +k[0], v: +k[5], tb: +k[9] }))).catch(() => null)]);
     return { px, zonas, vwap7: vwap(h1.slice(-168)), vwap30: vwap(h1.slice(-720)), oe: oiEntrada(h1, oiR), flu: flujo(h1, spot, oiR) };
   }
-  return { run, contexto, klines, perfil, colorVol, atr, fmt, esc, pcnt, sg };
+  return { run, contexto, enviarPaneles, datosPaneles, leerPaneles, graficoPaneles, klines, perfil, colorVol, atr, fmt, esc, pcnt, sg };
 })();
 
 // ═══════════ NOTICIAS MACRO: aviso previo con gráfico + reacción posterior ═══════════
@@ -4121,6 +4185,7 @@ async function runNoticias(state){
       let cap = ''; for(let lim = 5; lim >= 1; lim--){ cap = partes.filter(p => p[0] <= lim && p[1]).map(p => p[1]).join('\n'); if(cap.length <= 1000) break; }
       const png = await svgAPng(svg);
       if(png && await sendTelegramImagen(png, cap)) console.log(`  Noticia macro enviada: ${ev.nombre}`); else { await sendTelegram(cap, { permitirRepetido: true }); }
+      await H2.enviarPaneles('BTC', null, 'BTC · cómo llega el mercado al dato').catch(() => {});
     }catch(e){ console.log('  ⚠️ Noticia macro falló:', e.message); delete state.noticias.pre[clave]; }
   }
   // ── Reacción posterior: una vez, entre 2 y 14 h después de un evento muy importante ──
