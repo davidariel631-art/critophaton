@@ -1,0 +1,49 @@
+name: Recolector de datos
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recolector
+  cancel-in-progress: false
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Los datos viven en una rama aparte ("datos") para no ensuciar la principal
+      - name: Preparar rama de datos
+        run: |
+          git fetch origin datos || true
+          if git rev-parse --verify origin/datos >/dev/null 2>&1; then
+            git worktree add ../datos-wt origin/datos
+            git -C ../datos-wt checkout -B datos
+          else
+            git worktree add --detach ../datos-wt
+            git -C ../datos-wt checkout --orphan datos
+            git -C ../datos-wt rm -rf . >/dev/null 2>&1 || true
+          fi
+      - name: Recolectar
+        env:
+          DATOS_DIR: ../datos-wt/datos
+          ESCUCHAR_S: '270'
+        run: node --input-type=module < telegram-bot/recolector.js
+      - name: Guardar
+        run: |
+          cd ../datos-wt
+          git config user.name "recolector"; git config user.email "recolector@users.noreply.github.com"
+          git add -A datos
+          git diff --cached --quiet && exit 0
+          git commit -m "datos $(date -u +%F\ %H:%M)"
+          git pull --rebase origin datos || true
+          git push origin datos
