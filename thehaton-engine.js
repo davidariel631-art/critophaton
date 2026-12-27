@@ -920,6 +920,15 @@ const FOMC_ANNOUNCEMENTS_UTC = [
   '2026-09-16T18:00:00Z',
   '2026-10-28T18:00:00Z',
   '2026-12-09T19:00:00Z', // EST de nuevo (UTC-5)
+  // 2027 — calendario oficial revisado por la Fed el 12/11/2026 (decisión = 2.º día; el 26-27/10 es de estrategia)
+  '2027-01-27T19:00:00Z',
+  '2027-03-17T18:00:00Z',
+  '2027-04-28T18:00:00Z',
+  '2027-06-09T18:00:00Z',
+  '2027-07-28T18:00:00Z',
+  '2027-09-15T18:00:00Z',
+  '2027-10-27T18:00:00Z',
+  '2027-11-17T19:00:00Z',
 ];
 // ═══ CALENDARIO MACRO CON FECHAS REALES ═══
 // Estos datos mueven el precio más que cualquier indicador técnico, y las fechas son públicas
@@ -932,16 +941,16 @@ const FOMC_ANNOUNCEMENTS_UTC = [
 //
 // Se marca lo que es fecha EXACTA y lo que es ventana estimada, para no dar por seguro
 // algo que no lo es.
-const FOMC_2026 = [   // fechas oficiales publicadas por la Reserva Federal
-  '2026-01-28','2026-03-18','2026-04-29','2026-06-17','2026-07-29','2026-09-16','2026-11-04','2026-12-16',
+const FOMC_2026 = [   // fechas oficiales de la decisión (2.º día de cada reunión), publicadas por la Reserva Federal
+  '2026-01-28','2026-03-18','2026-04-29','2026-06-17','2026-07-29','2026-09-16','2026-10-28','2026-12-09',
 ];
 // ═══ 2027 ═══
 // La Fed publica el calendario del año siguiente cada septiembre. Estas son las fechas
 // habituales (ocho reuniones, cada seis semanas aprox.) y hay que reemplazarlas por las
 // oficiales cuando salgan. Sin esto, a partir de enero de 2027 el calendario queda vacío
 // y el bot deja de avisar de las reuniones.
-const FOMC_2027 = [
-  '2027-01-27','2027-03-17','2027-04-28','2027-06-16','2027-07-28','2027-09-22','2027-11-03','2027-12-15',
+const FOMC_2027 = [   // calendario oficial revisado el 12/11/2026
+  '2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-10-27','2027-11-17',
 ];
 const TODAS_FOMC = [...FOMC_2026, ...FOMC_2027];
 // Las minutas salen 3 semanas después de cada reunión
@@ -949,6 +958,7 @@ const MINUTAS_2026 = TODAS_FOMC.map(d => {
   const x = new Date(d + 'T19:00:00Z'); x.setUTCDate(x.getUTCDate() + 21); return x.toISOString().slice(0,10);
 });
 
+const _horaFomc = fecha => { const a = FOMC_ANNOUNCEMENTS_UTC.find(x => x.startsWith(fecha)); return a ? +a.slice(11,13) : 19; };
 export function calendarioMacro(ahora = new Date()){
   const eventos = [];
   const hoy = new Date(ahora);
@@ -964,8 +974,8 @@ export function calendarioMacro(ahora = new Date()){
     const fecha = iso(d), dia = d.getUTCDay(), diaMes = d.getUTCDate();
 
     if(TODAS_FOMC.includes(fecha)) eventos.push({
-      fecha, hora:'19:00 UTC', nombre:'Decisión de tasas de la Fed (FOMC)', impacto:'MUY ALTO', exacta:true,
-      horas: enHoras(fecha,19),
+      fecha, hora:`${_horaFomc(fecha)}:00 UTC`, nombre:'Decisión de tasas de la Fed (FOMC)', impacto:'MUY ALTO', exacta:true,
+      horas: enHoras(fecha,_horaFomc(fecha)),
       queEs:'La Fed anuncia si sube, baja o mantiene las tasas. Es el evento que más mueve todo: dólar, oro, acciones y cripto.' });
 
     if(MINUTAS_2026.includes(fecha)) eventos.push({
@@ -982,6 +992,11 @@ export function calendarioMacro(ahora = new Date()){
       fecha, hora:'15:30 UTC', nombre:'Inventarios de petróleo', impacto:'MEDIO', exacta:true,
       horas: enHoras(fecha,15,30),
       queEs:'Mueve fuerte al sector energético y de ahí puede arrastrar al resto del mercado.' });
+
+    if(dia === 5 && diaMes <= 7) eventos.push({   // primer viernes del mes
+      fecha, hora:'13:30 UTC', nombre:'Empleo de EE.UU. (nóminas no agrícolas, NFP)', impacto:'MUY ALTO', exacta:true,
+      horas: enHoras(fecha,13,30),
+      queEs:'Cuántos empleos se crearon el mes pasado y cuánto desempleo hay. Define si la economía enfría o no, y con eso cuánto margen tiene la Fed para bajar tasas.' });
 
     if(diaMes >= 10 && diaMes <= 13 && dia >= 1 && dia <= 5) eventos.push({
       fecha, hora:'13:30 UTC', nombre:'CPI — inflación de EE.UU.', impacto:'MUY ALTO', exacta:false,
