@@ -73,6 +73,7 @@ export function analisisDiario(D){
   if(p7){ add(p7.poc, 'POC 7d', 'poc'); niv.push(`POC 7 días $${f$(p7.poc)} (${px > p7.poc ? 'precio arriba' : 'precio abajo'})`); }
   if(p30){ add(p30.poc, 'POC 30d', 'poc'); niv.push(`POC 30 días $${f$(p30.poc)}`); }
   if(v7){ add(v7, 'VWAP 7d', 'poc'); niv.push(`VWAP 7 días $${f$(v7)} (${px > v7 ? 'precio arriba: compradores en ganancia' : 'precio abajo: compradores recientes en pérdida'})`); if(px > v7) sum(1, 'VWAP'); else sum(-1, 'VWAP'); }
+  if(D.nuevo){ for(const z of D.nuevo.zonas || []){ if(z.nm === 'día' || z.nm === 'semana' || z.nm === 'mes') add(z.poc, 'POC ' + z.nm, 'poc'); if(z.nm === 'semana'){ add(z.vah, 'VAH semanal', 'ref'); add(z.val, 'VAL semanal', 'ref'); } } if(D.nuevo.vwap30) add(D.nuevo.vwap30, 'VWAP 30d', 'poc'); }
   niv.unshift(`Resistencia 4h $${f$(m4h.resistance)} · Soporte 4h $${f$(m4h.support)}`);
 
   // 6) LIQUIDEZ
