@@ -958,56 +958,51 @@ const MINUTAS_2026 = TODAS_FOMC.map(d => {
   const x = new Date(d + 'T19:00:00Z'); x.setUTCDate(x.getUTCDate() + 21); return x.toISOString().slice(0,10);
 });
 
-const _horaFomc = fecha => { const a = FOMC_ANNOUNCEMENTS_UTC.find(x => x.startsWith(fecha)); return a ? +a.slice(11,13) : 19; };
+// ═══ FECHAS OFICIALES (BLS y Fed) — verificadas el 31/12/2026 ═══
+// Hora publicada en horario del Este (ET). Se convierte a UTC según el horario de verano de EE.UU.,
+// así que no hay horas fijas que se desfasen en marzo/noviembre.
+const _etAUtc = (fecha, h, m=0) => {
+  let t = Date.UTC(+fecha.slice(0,4), +fecha.slice(5,7)-1, +fecha.slice(8,10), h, m);
+  const f = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  for(let i=0;i<2;i++){
+    const p = Object.fromEntries(f.formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+    const visto = Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute);
+    t += (Date.UTC(+fecha.slice(0,4), +fecha.slice(5,7)-1, +fecha.slice(8,10), h, m) - visto);
+  }
+  return new Date(t);
+};
+// Empleo (NFP) y CPI: calendario oficial BLS, 08:30 ET. Fuente: bls.gov/schedule
+const BLS_EMPLEO = ['2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-05-07','2027-06-04','2027-07-02','2027-08-06','2027-09-03','2027-10-08','2027-11-05','2027-12-03'];
+const BLS_CPI = ['2027-01-13','2027-02-11','2027-03-10','2027-04-13','2027-05-12','2027-06-10','2027-07-14','2027-08-11','2027-09-14','2027-10-14','2027-11-10','2027-12-10'];
 export function calendarioMacro(ahora = new Date()){
   const eventos = [];
   const hoy = new Date(ahora);
   const iso = d => d.toISOString().slice(0,10);
-  const enHoras = (fecha, h, m=0) => {
-    const d = new Date(fecha + `T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00Z`);
-    return (d - hoy) / 3600000;
+  const push = (fecha, h, m, o) => {
+    const d = _etAUtc(fecha, h, m);
+    eventos.push({ fecha: iso(d), hora: d.toISOString().slice(11,16)+' UTC', exacta:true, horas:(d-hoy)/3600000, ...o });
   };
-
-  // Próximos 10 días
+  for(const f of TODAS_FOMC) push(f,14,0,{ nombre:'Decisión de tasas de la Fed (FOMC)', impacto:'MUY ALTO',
+    queEs:'La Fed anuncia si sube, baja o mantiene las tasas (14:00 ET), seguida de la conferencia del presidente. Es el evento que más mueve dólar, oro, acciones y cripto.' });
+  for(const f of MINUTAS_2026) push(f,14,0,{ nombre:'Minutas de la Fed', impacto:'ALTO',
+    queEs:'El detalle de qué discutieron en la última reunión (se publican 3 semanas después). Cambia las expectativas de tasas y suele mover dólar, oro y BTC.' });
+  for(const f of BLS_EMPLEO) push(f,8,30,{ nombre:'Empleo de EE.UU. (NFP)', impacto:'MUY ALTO',
+    queEs:'Empleos creados el mes pasado y tasa de desempleo (BLS). Define cuánto margen tiene la Fed para bajar tasas.' });
+  for(const f of BLS_CPI) push(f,8,30,{ nombre:'CPI — inflación de EE.UU.', impacto:'MUY ALTO',
+    queEs:'Inflación mensual (BLS). Es el dato que más define qué hará la Fed con las tasas.' });
+  // Semanales (calendario regular; puede correrse un día en feriados de EE.UU.)
   for(let i = 0; i <= 10; i++){
     const d = new Date(hoy); d.setUTCDate(d.getUTCDate() + i);
-    const fecha = iso(d), dia = d.getUTCDay(), diaMes = d.getUTCDate();
-
-    if(TODAS_FOMC.includes(fecha)) eventos.push({
-      fecha, hora:`${_horaFomc(fecha)}:00 UTC`, nombre:'Decisión de tasas de la Fed (FOMC)', impacto:'MUY ALTO', exacta:true,
-      horas: enHoras(fecha,_horaFomc(fecha)),
-      queEs:'La Fed anuncia si sube, baja o mantiene las tasas. Es el evento que más mueve todo: dólar, oro, acciones y cripto.' });
-
-    if(MINUTAS_2026.includes(fecha)) eventos.push({
-      fecha, hora:'19:00 UTC', nombre:'Minutas de la Fed', impacto:'ALTO', exacta:true,
-      horas: enHoras(fecha,19),
-      queEs:'El detalle de qué discutieron en la última reunión. Cambia las expectativas sobre las próximas tasas y suele sacudir al dólar, al oro y a BTC.' });
-
-    if(dia === 4) eventos.push({   // jueves
-      fecha, hora:'13:30 UTC', nombre:'Peticiones de subsidio por desempleo', impacto:'MEDIO', exacta:true,
-      horas: enHoras(fecha,13,30),
-      queEs:'Mide la solidez del empleo en Estados Unidos. Si salen peores de lo esperado hay más margen para una Fed flexible (bueno para riesgo); si salen mejores, lo contrario.' });
-
-    if(dia === 3) eventos.push({   // miércoles
-      fecha, hora:'15:30 UTC', nombre:'Inventarios de petróleo', impacto:'MEDIO', exacta:true,
-      horas: enHoras(fecha,15,30),
-      queEs:'Mueve fuerte al sector energético y de ahí puede arrastrar al resto del mercado.' });
-
-    if(dia === 5 && diaMes <= 7) eventos.push({   // primer viernes del mes
-      fecha, hora:'13:30 UTC', nombre:'Empleo de EE.UU. (nóminas no agrícolas, NFP)', impacto:'MUY ALTO', exacta:true,
-      horas: enHoras(fecha,13,30),
-      queEs:'Cuántos empleos se crearon el mes pasado y cuánto desempleo hay. Define si la economía enfría o no, y con eso cuánto margen tiene la Fed para bajar tasas.' });
-
-    if(diaMes >= 10 && diaMes <= 13 && dia >= 1 && dia <= 5) eventos.push({
-      fecha, hora:'13:30 UTC', nombre:'CPI — inflación de EE.UU.', impacto:'MUY ALTO', exacta:false,
-      horas: enHoras(fecha,13,30),
-      queEs:'La inflación. Es el dato que más define qué va a hacer la Fed con las tasas.' });
-
-    if(diaMes >= 22 && diaMes <= 24 && dia >= 1 && dia <= 5) eventos.push({
-      fecha, hora:'14:45 UTC', nombre:'PMI (actividad económica)', impacto:'ALTO', exacta:false,
-      horas: enHoras(fecha,14,45),
-      queEs:'Mide la actividad de las empresas. Importa sobre todo cuando el dato real se aparta mucho de lo que se esperaba.' });
+    const fecha = iso(d), dia = d.getUTCDay();
+    if(dia === 4) push(fecha,8,30,{ nombre:'Peticiones de subsidio por desempleo', impacto:'MEDIO',
+      queEs:'Pedidos semanales de subsidio (Dept. de Trabajo). Mide la solidez del empleo; sale los jueves, salvo feriados.' });
+    if(dia === 3) push(fecha,10,30,{ nombre:'Inventarios de petróleo (EIA)', impacto:'MEDIO',
+      queEs:'Reservas semanales de crudo de EE.UU. Mueve al sector energético; sale los miércoles, salvo feriados.' });
   }
+  const ventana = x => x.horas > -48 && x.horas < 24*45;
+  const unicos = []; const vistos = new Set();
+  for(const e of eventos.filter(ventana)){ const k = e.nombre+e.fecha+e.hora; if(!vistos.has(k)){ vistos.add(k); unicos.push(e); } }
+  eventos.length = 0; eventos.push(...unicos);
 
   eventos.sort((a,b)=>a.horas-b.horas);
   const proximos = eventos.filter(e => e.horas > -2);
