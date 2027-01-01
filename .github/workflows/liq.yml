@@ -1,0 +1,29 @@
+name: Registrar liquidaciones (5 exchanges, varias monedas)
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: liq-recorder
+  cancel-in-progress: false
+jobs:
+  rec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        run: |
+          mkdir -p rec && cp liq-recorder.js rec/ && cd rec
+          echo '{"type":"module","private":true}' > package.json
+          npm i ws
+      - name: Grabar
+        working-directory: rec
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node liq-recorder.js
