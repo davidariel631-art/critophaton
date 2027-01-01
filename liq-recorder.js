@@ -1,6 +1,8 @@
 // Graba liquidaciones REALES de varias monedas y 5 exchanges (Binance, Bybit, OKX, BitMEX, Deribit),
 // aunque la app esté cerrada. Guarda en la rama "liq-data" del repo (un archivo por moneda: liq-BTC.json),
 // sobrescribiendo un solo commit: el repo no crece. Se corre desde GitHub Actions (.github/workflows/liq.yml).
+// Además, cada 5 min guarda una foto del mercado por moneda (snap-BTC.json): precio, interés abierto, funding,
+// long/short de minoristas y de ballenas, flujo agresivo y profundidad del libro, de cada exchange que responda.
 // Prueba local: DRY=1 RUN_MIN=1 node liq-recorder.js
 import WebSocket from 'ws';
 import { execSync } from 'node:child_process';
@@ -45,6 +47,44 @@ function connect(x, url, onopen, onmsg) {
   go();
   return () => { dead = true; try { ws.close(); } catch (e) {} };
 }
+
+// ===== Fotos del mercado (cada SNAP_S segundos) =====
+const SNAP_S = +(process.env.SNAP_S || 300), SNAP_KEEP = 2100;   // 7 días a 5 min
+const SN = {}; COINS.forEach(c => SN[c] = []);
+const jget = async (u) => { try { const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(9000) }); if (!r.ok) return null; return await r.json(); } catch (e) { return null; } };
+const num = v => { const n = +v; return isFinite(n) && v !== null && v !== '' && v !== undefined ? n : null; };
+const r2 = (v, d = 4) => v == null ? null : Math.round(v * 10 ** d) / 10 ** d;
+export const pBinance = (prem, oi, gl, top, tk) => ({
+  px: num(prem && prem.markPrice), f: num(prem && prem.lastFundingRate), oi: oi && num(oi.openInterest),
+  ls: gl && gl[0] ? r2(num(gl[0].longShortRatio)) : null, lsL: gl && gl[0] ? r2(num(gl[0].longAccount)) : null,
+  top: top && top[0] ? r2(num(top[0].longShortRatio)) : null, tk: tk && tk[0] ? r2(num(tk[0].buySellRatio)) : null });
+export const pBybit = (tk, ar) => { const t = tk && tk.result && tk.result.list && tk.result.list[0], a = ar && ar.result && ar.result.list && ar.result.list[0];
+  return { px: num(t && t.lastPrice), f: num(t && t.fundingRate), oiUsd: num(t && t.openInterestValue), ls: a ? r2(num(a.buyRatio) / num(a.sellRatio)) : null, lsL: a ? r2(num(a.buyRatio)) : null }; };
+export const pOkx = (oi, fr, ls, tk) => { const o = oi && oi.data && oi.data[0], f = fr && fr.data && fr.data[0], l = ls && ls.data && ls.data[0], t = tk && tk.data && tk.data[0];
+  return { px: num(t && t.last), f: num(f && f.fundingRate), oiUsd: num(o && o.oiUsd), ls: l ? r2(num(l[1])) : null }; };
+export function depth(bids, asks, px) { if (!px || !bids || !asks) return null; const lo = px * .99, hi = px * 1.01; let b = 0, a = 0; bids.forEach(x => { if (+x[0] >= lo) b += +x[0] * +x[1]; }); asks.forEach(x => { if (+x[0] <= hi) a += +x[0] * +x[1]; }); return [Math.round(b), Math.round(a)]; }
+async function snapCoin(c) {
+  const S = c + 'USDT', o = { t: sec() };
+  const [prem, oi, gl, top, tk, byT, byA, byB, okO, okF, okL, okT, okB, cb] = await Promise.all([
+    jget(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${S}`), jget(`https://fapi.binance.com/fapi/v1/openInterest?symbol=${S}`),
+    jget(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${S}&period=5m&limit=1`), jget(`https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol=${S}&period=5m&limit=1`),
+    jget(`https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=${S}&period=5m&limit=1`),
+    jget(`https://api.bybit.com/v5/market/tickers?category=linear&symbol=${S}`), jget(`https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=${S}&period=5min&limit=1`), jget(`https://api.bybit.com/v5/market/orderbook?category=linear&symbol=${S}&limit=200`),
+    jget(`https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=${c}-USDT-SWAP`), jget(`https://www.okx.com/api/v5/public/funding-rate?instId=${c}-USDT-SWAP`),
+    jget(`https://www.okx.com/api/v5/rubik/stream/trading-data/long-short-account-ratio?ccy=${c}&period=5m`), jget(`https://www.okx.com/api/v5/market/ticker?instId=${c}-USDT-SWAP`),
+    jget(`https://www.okx.com/api/v5/market/books?instId=${c}-USDT-SWAP&sz=400`), jget(`https://api.exchange.coinbase.com/products/${c}-USD/ticker`)]);
+  const bn = pBinance(prem, oi, gl, top, tk), by = pBybit(byT, byA), ok = pOkx(okO, okF, okL, okT);
+  if (bn.px && bn.oi) bn.oiUsd = Math.round(bn.oi * bn.px);
+  const px = bn.px || by.px || ok.px || num(cb && cb.price); if (!px) return null;
+  o.px = px; o.cb = num(cb && cb.price);
+  o.bn = { f: bn.f, oi: bn.oiUsd || null, ls: bn.ls, lsL: bn.lsL, top: bn.top, tk: bn.tk };
+  o.by = { f: by.f, oi: by.oiUsd && Math.round(by.oiUsd), ls: by.ls, lsL: by.lsL, bd: depth(byB && byB.result && byB.result.b, byB && byB.result && byB.result.a, px) };
+  o.ok = { f: ok.f, oi: ok.oiUsd && Math.round(ok.oiUsd), ls: ok.ls, bd: depth(okB && okB.data && okB.data[0] && okB.data[0].bids, okB && okB.data && okB.data[0] && okB.data[0].asks, px) };
+  o.oi = Math.round((o.bn.oi || 0) + (o.by.oi || 0) + (o.ok.oi || 0));
+  return o;
+}
+async function snapAll() { for (const c of COINS) { try { const o = await snapCoin(c); if (o) { SN[c].push(o); if (SN[c].length > SNAP_KEEP) SN[c].splice(0, SN[c].length - SNAP_KEEP); } } catch (e) {} } }
+
 function sh(cmd, cwd) { return execSync(cmd, { cwd, stdio: ['ignore', 'pipe', 'pipe'] }).toString(); }
 
 function loadOld() {
@@ -53,13 +93,14 @@ function loadOld() {
     const dir = fs.mkdtempSync('/tmp/liqold-');
     sh(`git clone --depth 1 -b liq-data https://x-access-token:${TOKEN}@github.com/${REPO}.git ${dir}`);
     for (const c of COINS) { const f = path.join(dir, `liq-${c}.json`); if (fs.existsSync(f)) { const j = JSON.parse(fs.readFileSync(f, 'utf8')); (j.ev || []).forEach(e => { if (Array.isArray(e)) { const k = c + e[4] + e[0] + '_' + Math.round(e[1]) + '_' + Math.round(e[2]); seen.add(k); D[c].push(e); } }); } }
+    for (const c of COINS) { const f = path.join(dir, `snap-${c}.json`); if (fs.existsSync(f)) { try { SN[c] = JSON.parse(fs.readFileSync(f, 'utf8')).s || []; } catch (e) {} } }
     console.log('historial anterior cargado');
   } catch (e) { console.log('sin historial anterior (primera vez)'); }
 }
 function snap(c) { const lim = sec() - KEEP_H * 3600; D[c] = D[c].filter(e => e[0] >= lim).sort((a, b) => a[0] - b[0]).slice(-(CAP[c] || CAP_DEF)); return { ev: D[c], updated: sec(), status }; }
 function flush() {
   fs.mkdirSync(OUT, { recursive: true });
-  let n = 0; for (const c of COINS) { const j = snap(c); n += j.ev.length; fs.writeFileSync(path.join(OUT, `liq-${c}.json`), JSON.stringify(j)); }
+  let n = 0; for (const c of COINS) { const j = snap(c); n += j.ev.length; fs.writeFileSync(path.join(OUT, `liq-${c}.json`), JSON.stringify(j)); if (SN[c].length) fs.writeFileSync(path.join(OUT, `snap-${c}.json`), JSON.stringify({ s: SN[c], updated: sec() })); }
   console.log(new Date().toISOString(), 'eventos:', n, JSON.stringify(Object.fromEntries(Object.entries(status).map(([k, v]) => [k, v.ok]))));
   if (DRY || !REPO || !TOKEN) return;
   try {
@@ -81,9 +122,10 @@ async function main() {
     connect('bm', 'wss://ws.bitmex.com/realtime?subscribe=liquidation', null, m => parseBitmex(m)),
     connect('dr', 'wss://www.deribit.com/ws/api/v2', w => { w.send(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'public/subscribe', params: { channels: ['BTC', 'ETH'].filter(c => COINS.includes(c)).map(c => `trades.${c}-PERPETUAL.raw`) } })); }, m => parseDeribit(m)),
   ];
+  snapAll(); const sv = setInterval(snapAll, SNAP_S * 1000);
   const iv = setInterval(flush, FLUSH_S * 1000);
   await new Promise(r => setTimeout(r, RUN_MIN * 60000));
-  clearInterval(iv); stops.forEach(f => f()); flush();
+  clearInterval(iv); clearInterval(sv); stops.forEach(f => f()); flush();
   process.exit(0);
 }
 if (process.argv[1] && process.argv[1].endsWith('liq-recorder.js')) main();
